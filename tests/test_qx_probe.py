@@ -626,5 +626,82 @@ class TestOutputFormat(unittest.TestCase):
         self.assertEqual(rc_ko, 1)
 
 
+class RemovedKernelCalls(unittest.TestCase):
+    def findings(self, source):
+        return [f for f in qx_probe.analyse("driver.c", source) if f.code == "QX020"]
+
+    def test_only_explicitly_removed_interrupt_calls(self):
+        names = ("InterruptAttach", "InterruptAttachArray",
+                 "InterruptHookIdle2", "InterruptHookTrace")
+        source = "void run(void) {\n" + "".join(f"  {name}();\n" for name in names)
+        source += "  InterruptAttachEvent(); MsgKeyData(); ClockPeriod();\n}\n"
+        found = self.findings(source)
+        self.assertEqual([(f.level, f.line) for f in found],
+                         [("ERROR", line) for line in range(2, 6)])
+        for name, finding in zip(names, found):
+            self.assertIn("The following functions have been removed:", finding.message)
+            self.assertIn(f"{name}()", finding.message)
+        self.assertIn("InterruptAttachThread()", found[0].message)
+        self.assertIn("InterruptAttachThread()", found[1].message)
+        self.assertNotIn("InterruptAttachThread()", found[2].message)
+        self.assertNotIn("InterruptAttachThread()", found[3].message)
+
+    def test_version_conditional_branches(self):
+        source = """void run(void) {
+#if defined(__QNXNTO__) && \\
+    (_NTO_VERSION < 800)
+#ifdef ENABLE_IRQ
+    InterruptAttach();
+#endif
+#else
+    InterruptHookIdle2();
+#endif
+#if OTHER
+    InterruptAttach();
+#elif _NTO_VERSION < 800
+    InterruptAttachArray();
+#endif
+    InterruptHookTrace();
+}
+"""
+        self.assertEqual([(f.level, f.line) for f in self.findings(source)],
+                         [("INFO", 5), ("INFO", 8), ("ERROR", 11),
+                          ("INFO", 13), ("ERROR", 15)])
+
+    def test_local_definition_downgrades_calls_only(self):
+        source = """extern int InterruptAttach(int);
+void run(void) { InterruptAttach(0); }
+static unsigned long
+InterruptAttach(int irq) { return irq; }
+"""
+        self.assertEqual([(f.level, f.line) for f in self.findings(source)],
+                         [("INFO", 2)])
+
+    def test_ignores_non_calls(self):
+        source = """extern int InterruptAttach(int);
+void run(void) {
+    extern int InterruptHookIdle2(void);
+    // InterruptAttach(0);
+    const char *s = "InterruptAttach(0)";
+    void *p = &InterruptAttach;
+    ops.InterruptAttach(0);
+    ops->InterruptAttach(0);
+#if 0
+    InterruptAttach(0);
+#endif
+}
+"""
+        self.assertEqual(self.findings(source), [])
+
+    def test_calls_in_expressions(self):
+        source = """int run(int enabled) {
+    if (enabled) InterruptAttach(0);
+    return enabled ? InterruptAttach(1) : InterruptHookTrace();
+}
+"""
+        self.assertEqual([(f.level, f.line) for f in self.findings(source)],
+                         [("ERROR", 2), ("ERROR", 3), ("ERROR", 3)])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

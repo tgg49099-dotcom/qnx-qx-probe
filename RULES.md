@@ -1,11 +1,11 @@
 # The rules of QX-PROBE and their official QNX 8.0 sources
 
 > The French counterpart of this file is in
-> [`docs/RULES.fr.md`](docs/RULES.fr.md), updated with it: the same eleven
-> rules and the same official QNX 8.0 sources.
+> [`docs/RULES.fr.md`](docs/RULES.fr.md), for the eleven resource-manager
+> rules. QX020 is documented below.
 
 Every rule of the linter is backed by a page of the official **BlackBerry
-QNX SDP 8.0** documentation (QNX OS 8.0 C Library Reference). The 14 pages
+QNX SDP 8.0** documentation. The 14 QNX OS 8.0 C Library Reference pages
 cited below were re-read on **12 and 14 November 2026** and re-verified on **17 November 2026**: all 14 answered HTTP 200,
 and each one carries the update date QNX put on it (`Page updated:
 November 05, 2026`). The date each page carries is printed by
@@ -354,6 +354,31 @@ gives way — never the canonical QNX code.
   defined.
 
 ---
+
+## QX020 — call removed in QNX 8.0
+
+* **Level:** ERROR for a direct call. INFO within a conditional branch
+  that depends on a preprocessor test of `_NTO_VERSION`, or when the same
+  source file defines the function. The check does not expand macros or
+  evaluate which QNX version selects a branch.
+* **Source:** [QNX SDP 8.0 migration guide, Kernel and process manager, Interrupt handling](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
+* **Live retrieval:** HTTP 200 on 2026-11-28 at 23:43:44 UTC. QNX displays
+  **November 05, 2026** as the page update date. SHA-256 of the downloaded
+  HTML bytes is `a3b329c6f9a04bdd8e8b0d6d29af2987b9ff73c77cbb58d4577ce4ba4d7f6d1c`.
+
+> The following functions have been removed:
+>
+> - `InterruptAttach()`
+> - `InterruptAttachArray()`
+> - `InterruptHookIdle2()`
+> - `InterruptHookTrace()`
+
+> The new InterruptAttachThread() function allows you to attach a thread to an interrupt source.
+
+The diagnostic cites the list verbatim with whitespace normalised. For
+`InterruptAttach()` and `InterruptAttachArray()` it points to
+`InterruptAttachThread()` as the guide's migration direction for attaching
+to interrupts. The two hook findings carry only the removal citation.
 
 ## What was corrected in this version, and how it is proved
 

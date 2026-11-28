@@ -117,6 +117,23 @@ HANDLER_RE = re.compile(
 FUNC_DEF_RE = re.compile(
     r"^[ \t]*(?:static\s+|extern\s+|inline\s+)*int\s+([A-Za-z_]\w*)\s*\(", re.MULTILINE)
 
+# QNX SDP 8.0 migration guide, kernel.html, "Interrupt handling" (see RULES.md).
+REMOVED_KERNEL_CALLS = {
+    "InterruptAttach": "InterruptAttachThread()",
+    "InterruptAttachArray": "InterruptAttachThread()",
+    "InterruptHookIdle2": None,
+    "InterruptHookTrace": None,
+}
+REMOVED_KERNEL_QUOTE = (
+    "The following functions have been removed: "
+    + " ".join(f"{name}()" for name in REMOVED_KERNEL_CALLS)
+)
+REMOVED_KERNEL_CALL_RE = re.compile(
+    r"\b(" + "|".join(REMOVED_KERNEL_CALLS) + r")\s*\(")
+PP_DIRECTIVE_RE = re.compile(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", re.MULTILINE)
+DECL_PREFIX_RE = re.compile(r"[A-Za-z_]\w*[\w\s*]*")
+
+
 # C keywords that are not function calls.
 C_KEYWORDS = frozenset((
     "if", "else", "for", "while", "switch", "case", "return", "sizeof",
@@ -670,6 +687,69 @@ def gate_present(body: str, want: str, src: str, depth: int = 0,
     return False
 
 
+def removed_kernel_findings(path: str, src: str) -> list[Finding]:
+    """Find direct calls while retaining source offsets and version guards."""
+    code = blank_strings(src)
+    if not REMOVED_KERNEL_CALL_RE.search(code):
+        return []
+    versions: list[bool] = []
+    guarded_lines: set[int] = set()
+    chunks = []
+    start = 0
+    line = 1
+    for directive in PP_DIRECTIVE_RE.finditer(code):
+        chunk = code[start:directive.start()]
+        next_line = line + chunk.count("\n")
+        if any(versions):
+            guarded_lines.update(range(line, next_line))
+        chunks.append(chunk)
+        chunks.append(re.sub(r"[^\n]", " ", directive.group()))
+        start = directive.end()
+        line = next_line + directive.group().count("\n")
+
+        condition = PP_LINE_RE.match(directive.group().replace("\\\n", " "))
+        if condition:
+            kind, expr = condition.groups()
+            tests_version = bool(re.search(r"\b_NTO_VERSION\b", expr))
+            if kind in ("if", "ifdef", "ifndef"):
+                versions.append(tests_version)
+            elif versions and kind == "elif":
+                # A later branch also depends on the preceding conditions.
+                versions[-1] |= tests_version
+            elif versions and kind == "endif":
+                versions.pop()
+    chunks.append(code[start:])
+    if any(versions):
+        guarded_lines.update(range(line, line + code[start:].count("\n") + 1))
+    code = "".join(chunks)
+
+    definitions: set[str] = set()
+    calls = []
+    for match in REMOVED_KERNEL_CALL_RE.finditer(code):
+        name = match.group(1)
+        prefix = code[:match.start()].rstrip()
+        if prefix.endswith((".", "->", "::")):
+            continue
+        boundary = max(prefix.rfind(c) for c in ";{}")
+        declarator = prefix[boundary + 1:].strip()
+        if (DECL_PREFIX_RE.fullmatch(declarator)
+                and declarator.split()[0] not in C_KEYWORDS):
+            if function_body(code, name, match.end() - 1) is not None:
+                definitions.add(name)
+            continue
+        calls.append((name, line_of(code, match.start())))
+
+    findings = []
+    for name, line in calls:
+        level = "INFO" if line in guarded_lines or name in definitions else "ERROR"
+        message = f'{name}(): "{REMOVED_KERNEL_QUOTE}"'
+        replacement = REMOVED_KERNEL_CALLS[name]
+        if replacement:
+            message += f". For interrupt attachment, see {replacement}."
+        findings.append(Finding(level, "QX020", path, message, line))
+    return findings
+
+
 def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
             project_has_loop: bool = False,
             project_has_handler: bool = False,
@@ -685,8 +765,8 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
     `other_src`: the code of the other analysed files, where QX004 also looks
     for a helper that runs the access gate.
     """
-    f: list[Finding] = []
     src = strip_dead_code(strip_comments(raw))
+    f = removed_kernel_findings(path, src)
 
     headers = [h for h in QNX_HEADERS if h in src]
     is_resmgr = "resmgr" in src or "dispatch" in src
@@ -979,6 +1059,7 @@ RULE_HEADINGS = {
     "QX009": 'QX009 — the reply returns more parts than the IOV holds',
     "QX010": 'QX010 — the number of slots of `iofunc_func_init()` is a macro',
     "QX011": 'QX011 — an automatic dispatch table is never initialised',
+    "QX020": "QX020 — call removed in QNX 8.0",
 }
 
 

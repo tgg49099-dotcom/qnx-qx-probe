@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Re-reads the 14 official QNX 8.0 pages cited by the rules and checks that
+"""Re-reads the official QNX 8.0 pages cited by the rules and checks that
 the sentence each rule depends on is still on the page.
 
 WHAT THIS SCRIPT IS FOR
@@ -17,7 +17,7 @@ RULES OF THE SCRIPT (they are the point)
   never `OK`.  A page whose sentence could not be found is `QUOTE NOT FOUND`,
   never `OK`.  The verdict of the run is decided by the pages that were
   actually read.
-* **Twelve requests, one per page, one run.**  Exactly one HTTP GET per cited
+* **One request per page, one run.**  Exactly one HTTP GET per cited
   page, no retry: a page that fails is reported as NOT CHECKED.
 * **One domain only.**  Every URL must start with
   `https://www.qnx.com/developers/docs/8.0/`; the script refuses to read
@@ -70,11 +70,13 @@ import urllib.request
 
 UA = ("QX-PROBE-citation-check/1.0 "
       "(+https://github.com/tgg49099-dotcom/qnx-qx-probe)")
-BASE = "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/"
+DOCS = "https://www.qnx.com/developers/docs/8.0/"
+BASE = "com.qnx.doc.neutrino.lib_ref/topic/"
+KERNEL = "com.qnx.doc.qnxsdp.migration/topic/kernel"
 TIMEOUT = 25
 
 # --------------------------------------------------------------------------
-# The 14 pages cited by RULES.md, and the sentences the rules depend on.
+# The pages cited by RULES.md, and the sentences the rules depend on.
 # Every quotation below is a sentence of the official page (measured on
 # 07/11/2026) and is written verbatim in RULES.md: the checker prints a
 # "not written verbatim in RULES.md" note for every quotation that is not.
@@ -175,6 +177,12 @@ CITATIONS: list[tuple[str, str, tuple[str, ...]]] = [
         "The resmgr_attach() function should set attr->nparts_max to be the "
         "maximum value for num .",
     )),
+    ("kernel.html", "com.qnx.doc.qnxsdp.migration/topic/kernel", (
+        "The following functions have been removed: InterruptAttach() "
+        "InterruptAttachArray() InterruptHookIdle2() InterruptHookTrace()",
+        "The new InterruptAttachThread() function allows you to attach a thread "
+        "to an interrupt source.",
+    )),
 ]
 
 # The rules that cite each page (for the readable output).
@@ -193,6 +201,7 @@ USERS: dict[str, str] = {
     "dispatch_handler": "QX007",
     "resmgr_context_t": "QX009",
     "_resmgr_nparts": "QX009",
+    "kernel.html": "QX020",
 }
 
 
@@ -227,8 +236,8 @@ def page_updated(raw: str) -> str:
 def fetch(url: str) -> tuple[str | None, str]:
     """One GET.  Returns (raw_html, status).  `raw_html` is None when the
     page could not be read: the caller must then report NOT CHECKED."""
-    if not url.startswith(BASE):
-        raise ValueError(f"refusing to read a URL outside {BASE}: {url}")
+    if not url.startswith(DOCS):
+        raise ValueError(f"refusing to read a URL outside {DOCS}: {url}")
     request = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
@@ -264,6 +273,8 @@ def rules_text(repo: str) -> str:
         stripped = line.lstrip()
         while stripped.startswith(">"):
             stripped = stripped[1:].lstrip()
+        if line.lstrip().startswith(">") and stripped.startswith("- "):
+            stripped = stripped[2:]
         lines.append(stripped)
     return squash("\n".join(lines).replace("**", ""))
 
@@ -272,7 +283,7 @@ def rules_text(repo: str) -> str:
 def check_page(name: str, path: str, quotes: tuple[str, ...],
                repo: str, fetcher=None) -> dict:
     """Reads one page and checks its quotations.  One HTTP request."""
-    url = BASE + path + ".html"
+    url = DOCS + (path if path == KERNEL else BASE + path) + ".html"
     raw, status = (fetcher or fetch)(url)
     result = {"name": name, "url": url, "status": status,
               "updated": "-", "found": 0, "missing": [], "read": raw is not None}
@@ -295,7 +306,7 @@ def check_page(name: str, path: str, quotes: tuple[str, ...],
 
 def run(repo: str) -> int:
     print("=" * 78)
-    print("QX-PROBE - verification of the 14 official QNX 8.0 citations")
+    print(f"QX-PROBE - verification of {len(CITATIONS)} official QNX 8.0 pages")
     print("=" * 78)
     print(f"User-Agent : {UA}")
     print(f"one request per page, no retry; {len(CITATIONS)} pages, "
