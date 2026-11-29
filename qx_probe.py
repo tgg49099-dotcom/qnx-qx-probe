@@ -1121,6 +1121,37 @@ def to_sarif(findings: list[Finding]) -> str:
                   "results": results}]}, indent=2)
 
 
+def analyse_sources(sources: list[tuple[str, str]]) -> list[Finding]:
+    """Analyse a set of C translation units with their shared project context."""
+    # The symbols defined in ALL the analysed files: a handler may
+    # legitimately be defined in another translation unit.
+    known: set[str] = set()
+    for _p, raw in sources:
+        known |= set(HANDLER_RE.findall(strip_comments(raw)))
+    # A message loop in ANY analysed file serves the whole resource manager.
+    loop_re = re.compile(r"\b(?:dispatch_block|resmgr_block)\b")
+    hand_re = re.compile(r"\b(?:dispatch_handler|resmgr_handler)\b")
+    codes = {p: strip_comments(blank_strings(strip_dead_code(strip_comments(raw))))
+             for p, raw in sources}
+    live = {p: strip_dead_code(strip_comments(raw)) for p, raw in sources}
+    looped = {p for p, c in codes.items() if loop_re.search(c)}
+    handled = {p for p, c in codes.items() if hand_re.search(c)}
+    findings: list[Finding] = []
+    seen: set[tuple] = set()
+    for p, raw in sources:
+        for x in analyse(p, raw, known, project_has_loop=bool(looped - {p}),
+                         project_has_handler=bool(handled - {p}),
+                         other_src="\n".join(live[q] for q, _r in sources if q != p)):
+            key = (x.level, x.code, x.where, x.line, x.message)
+            if key not in seen:          # one finding is reported once
+                seen.add(key)
+                findings.append(x)
+
+    order = {"ERROR": 0, "WARN": 1, "INFO": 2}
+    findings.sort(key=lambda x: (order[x.level], x.code, file_of(x.where), x.line))
+    return findings
+
+
 def main(argv: list[str] | None = None) -> int:
     # argv defaults to sys.argv so that the console entry point declared in
     # pyproject.toml (the `qx-probe` command) can call main() with no
@@ -1159,32 +1190,7 @@ def main(argv: list[str] | None = None) -> int:
         except OSError as e:
             print(f"qx_probe: cannot read '{p}': {e.strerror}", file=sys.stderr)
             return 2
-    # The symbols defined in ALL the analysed files: a handler may
-    # legitimately be defined in another translation unit.
-    known: set[str] = set()
-    for _p, raw in sources:
-        known |= set(HANDLER_RE.findall(strip_comments(raw)))
-    # A message loop in ANY analysed file serves the whole resource manager.
-    loop_re = re.compile(r"\b(?:dispatch_block|resmgr_block)\b")
-    hand_re = re.compile(r"\b(?:dispatch_handler|resmgr_handler)\b")
-    codes = {p: strip_comments(blank_strings(strip_dead_code(strip_comments(raw))))
-             for p, raw in sources}
-    live = {p: strip_dead_code(strip_comments(raw)) for p, raw in sources}
-    looped = {p for p, c in codes.items() if loop_re.search(c)}
-    handled = {p for p, c in codes.items() if hand_re.search(c)}
-    findings: list[Finding] = []
-    seen: set[tuple] = set()
-    for p, raw in sources:
-        for x in analyse(p, raw, known, project_has_loop=bool(looped - {p}),
-                         project_has_handler=bool(handled - {p}),
-                         other_src="\n".join(live[q] for q, _r in sources if q != p)):
-            key = (x.level, x.code, x.where, x.line, x.message)
-            if key not in seen:          # one finding is reported once
-                seen.add(key)
-                findings.append(x)
-
-    order = {"ERROR": 0, "WARN": 1, "INFO": 2}
-    findings.sort(key=lambda x: (order[x.level], x.code, file_of(x.where), x.line))
+    findings = analyse_sources(sources)
     n_err = sum(1 for f in findings if f.level == "ERROR")
     n_warn = sum(1 for f in findings if f.level == "WARN")
     if fmt == "json":
