@@ -637,10 +637,13 @@ class RemovedKernelCalls(unittest.TestCase):
         source += "  InterruptAttachEvent(); MsgKeyData(); ClockPeriod();\n}\n"
         found = self.findings(source)
         self.assertEqual([(f.level, f.line) for f in found],
-                         [("ERROR", line) for line in range(2, 6)])
+                         [("INFO", line) for line in range(2, 6)])
         for name, finding in zip(names, found):
-            self.assertIn("The following functions have been removed:", finding.message)
+            self.assertIn(qx_probe.QNX8_KERNEL_MIGRATION, finding.message)
             self.assertIn(f"{name}()", finding.message)
+        self.assertIn("compiled and linked", found[0].message)
+        self.assertIn("no longer supports interrupt service routines", found[0].message)
+        self.assertNotIn("compiled and linked", found[1].message)
         self.assertIn("InterruptAttachThread()", found[0].message)
         self.assertIn("InterruptAttachThread()", found[1].message)
         self.assertNotIn("InterruptAttachThread()", found[2].message)
@@ -665,10 +668,12 @@ class RemovedKernelCalls(unittest.TestCase):
 }
 """
         self.assertEqual([(f.level, f.line) for f in self.findings(source)],
-                         [("INFO", 5), ("INFO", 8), ("ERROR", 11),
-                          ("INFO", 13), ("ERROR", 15)])
+                         [("INFO", 5), ("INFO", 8), ("INFO", 11),
+                          ("INFO", 13), ("INFO", 15)])
+        self.assertEqual(["_NTO_VERSION-guarded" in f.message for f in self.findings(source)],
+                         [True, True, False, True, False])
 
-    def test_local_definition_downgrades_calls_only(self):
+    def test_local_definition_marks_the_call(self):
         source = """extern int InterruptAttach(int);
 void run(void) { InterruptAttach(0); }
 static unsigned long
@@ -676,6 +681,7 @@ InterruptAttach(int irq) { return irq; }
 """
         self.assertEqual([(f.level, f.line) for f in self.findings(source)],
                          [("INFO", 2)])
+        self.assertIn("Same-named definition", self.findings(source)[0].message)
 
     def test_ignores_non_calls(self):
         source = """extern int InterruptAttach(int);
@@ -700,7 +706,7 @@ void run(void) {
 }
 """
         self.assertEqual([(f.level, f.line) for f in self.findings(source)],
-                         [("ERROR", 2), ("ERROR", 3), ("ERROR", 3)])
+                         [("INFO", 2), ("INFO", 3), ("INFO", 3)])
 
 
 if __name__ == "__main__":

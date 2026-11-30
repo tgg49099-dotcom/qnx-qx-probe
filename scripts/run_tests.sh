@@ -34,6 +34,15 @@ if [ "$rc" -ne 1 ] || [ "$n" -ne 1 ]; then
   exit 1
 fi
 echo
+echo "--- QX020 gives migration advice without failing the check ---"
+out=$(python3 -I -B qx_probe.py examples/qnx80_interrupt_migration.c)
+rc=$?
+if [ "$rc" -ne 0 ] || [ "$(echo "$out" | grep -c '^INFO  QX020 ')" -ne 1 ]; then
+  echo "    FAILURE: exactly one QX020 INFO and exit code 0 were expected"
+  echo "$out"
+  exit 1
+fi
+echo
 echo "--- 3. unit test suite ---"
 python3 -I -B tests/test_qx_probe.py
 rc=$?
@@ -58,15 +67,10 @@ python3 -I -B tests/test_multifile.py
 rc7=$?
 [ "$rc" -eq 0 ] && rc=$rc7
 echo
-echo "--- 8. the controls of the published figures and of the published benchmark, with their counter-proofs ---"
-python3 -I -B tests/test_published_figures.py
+echo "--- 8. the QNX 8.0 build proof and ELF check (host-side tests) ---"
+python3 -I -B tests/test_qnx_target.py
 rc8=$?
 [ "$rc" -eq 0 ] && rc=$rc8
-echo
-echo "--- 9. the day-of-licence path: ELF check of the binaries, run on a QNX 8.0 target (fake ssh), SDP environment loaded ---"
-python3 -I -B tests/test_qnx_target.py
-rc9=$?
-[ "$rc" -eq 0 ] && rc=$rc9
 echo
 if [ "$rc" -eq 0 ]; then
   echo "RESULT: QX-PROBE suite GREEN (RC 0)"

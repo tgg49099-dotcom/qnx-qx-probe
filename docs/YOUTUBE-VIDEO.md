@@ -64,7 +64,7 @@ Written with AI assistance (the tool, its rules and this documentation); every Q
 |---|---|
 | File | `media/qx-demo-v3.mp4` (in the public repository) |
 | Download | https://raw.githubusercontent.com/tgg49099-dotcom/qnx-qx-probe/main/media/qx-demo-v3.mp4 |
-| Local copy | `/work/qnx/depot-public/media/qx-demo-v3.mp4` |
+| Local copy | `media/qx-demo-v3.mp4` |
 | MD5 | `98ec689d13bed874bf2b144538a43d91` |
 | Size | 1 417 251 bytes |
 | Duration (measured with ffprobe) | **89.72 s** — the limit is 180 s, the target 60–120 s |
@@ -82,7 +82,7 @@ Check the MD5 after the download, before the upload:
 |---|---|
 | File | `media/qx-demo-thumbnail.png` (in the public repository) |
 | Download | https://raw.githubusercontent.com/tgg49099-dotcom/qnx-qx-probe/main/media/qx-demo-thumbnail.png |
-| Local copy | `/work/qnx/depot-public/media/qx-demo-thumbnail.png` |
+| Local copy | `media/qx-demo-thumbnail.png` |
 | MD5 | `d2d5ddea71f5f9c538f10c1a7b9031b8` |
 | Size | 404 633 bytes |
 | Image | PNG, 1280x720 |

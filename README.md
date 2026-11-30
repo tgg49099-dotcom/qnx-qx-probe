@@ -27,13 +27,7 @@ $ python3 -I qx_probe.py tests/fixtures/qnx80_resmgr_qx004_no_gate.c   # 1 ERROR
 $ python3 -I qx_probe.py examples/qnx80_resmgr_official_example.c      # 0 ERROR, 0 WARN, exit code 0
 ```
 
-**Measured, not declared:** each of the eleven rules is backed by an
-official QNX SDP 8.0 page ([RULES.md](RULES.md)); the C examples are
-**compiled with the real `qcc` 8.0** (24 November 2026) and **run on a live
-QNX 8.0 target** under QEMU, where each resource manager attached its path
-(25 November 2026) — command by command in
-[docs/PREUVE-QNX8.md](docs/PREUVE-QNX8.md); and `bash scripts/verify-all.sh`
-replays every published proof in one command.
+[Rule reference](RULES.md) · [QNX 8.0 build and target evidence](docs/QNX8-PROOF.md) · [Benchmark](docs/BENCHMARK.md)
 
 ---
 
@@ -108,13 +102,9 @@ Concretely, the linter **never** reports:
 * a handler defined in another translation unit — a single file cannot prove
   that a symbol is missing.
 
-Every rule is backed by an official **BlackBerry QNX SDP 8.0** documentation
-page (the 14 cited pages were re-read on 12 and 14 November 2026 and re-verified on 17 November 2026; each one carries
-the update date QNX put on it, and `scripts/verifier-citations.py` prints
-that date). The detail, rule by rule, with the quotation and the URL, is in
-**[RULES.md](RULES.md)**.
+The official QNX SDP 8.0 sources are in [RULES.md](RULES.md).
 
-## The eleven rules
+## The rules
 
 | Code | What the linter reports | Level | Official QNX 8.0 source |
 |---|---|---|---|
@@ -129,6 +119,9 @@ that date). The detail, rule by rule, with the quotation and the URL, is in
 | QX009 | the reply returns more parts than `attr.nparts_max` allows | ERROR | `_RESMGR_NPARTS()` |
 | QX010 | the number of slots of `iofunc_func_init()` is a macro | INFO | `iofunc_func_init()` |
 | QX011 | an **automatic** dispatch table is never initialised | WARN | `iofunc_func_init()` |
+| QX020 | review legacy interrupt calls during migration | INFO | [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html) |
+
+On 30 November 2026, a call to `InterruptAttach()` compiled and linked with QNX SDP 8.0 qcc for aarch64le. QNX 8.0 no longer supports interrupt service routines (ISRs), so the build does not establish that the legacy ISR will run. Review migration to `InterruptAttachThread()`. [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
 
 Exit code: `0` if there is no actionable finding, `1` if there is at least
 one `ERROR` or `WARN`, `2` if the call is malformed. `INFO` findings never
@@ -172,7 +165,6 @@ positives in five files — are in
 .gitignore                                   what git ignores (build artefacts, Python caches)
 LICENSE                                      Apache-2.0, the full text
 NOTICE                                       attribution of the third-party code and the AI notice
-PROGRESSION-FR.md                            the French counterpart of PROGRESSION.md, updated with it
 PROGRESSION.md                               the map of this repository, and the dated log of its progress
 README.md                                    this file
 RULES.md                                     each rule + its official QNX 8.0 source
@@ -180,15 +172,10 @@ pyproject.toml                               optional packaging: `pip install .`
 qx_probe.py                                  the linter (one file, no dependency)
 docs/AI-ASSISTED-RULES.md                    how the eleven rules were written, and how each one was proved
 docs/BENCHMARK.md                            the benchmark: QX-PROBE on 17 real QNX resource managers
-docs/BENCHMARK.fr.md                         the French counterpart of docs/BENCHMARK.md, updated with it
 docs/CI.md                                   JSON and SARIF output, and a GitHub Actions example
 docs/CODELAB.md                              the hands-on tutorial (30 minutes, no SDK needed)
-docs/MESURE-RESEAU-20261117.md               the network measurement of 17 November 2026: what every QNX host answers from the machine that builds this repository
-docs/PREUVE-QNX8.md                          the QNX 8.0 proof, line by line: the claim, the exact command, the real output, the file that carries it
-docs/README.fr.md                            the French counterpart of this file, updated with it: the parts that were not retranslated still describe the first version of the tool
+docs/QNX8-PROOF.md                          the QNX 8.0 proof, line by line: the claim, the exact command, the real output, the file that carries it
 docs/README.md                               what the files under docs/ are
-docs/RULES.fr.md                             the French counterpart of RULES.md, updated with it: the same eleven rules, the same official QNX 8.0 sources
-docs/SCENARIO.fr.md                          the French original of video/SCENARIO.md
 docs/SUBMISSION-EN.md                        the DevPost submission text, field by field
 docs/YOUTUBE-VIDEO.md                        the YouTube upload package (title, description, file, thumbnail, steps)
 examples/blackberry_eventfd_mgr.c            BlackBerry's public resource manager (Apache-2.0)
@@ -196,73 +183,30 @@ examples/qnx80_resmgr_minimal.c              canonical resource manager (written
 examples/qnx80_resmgr_official_example.c     the official example of the QNX 8.0 documentation
 examples/qnx80_resmgr_readonly.c             read-only, mounted outside /dev/
 examples/qnx80_resmgr_relative_path.c        triggers exactly one QX005 warning
+examples/qnx80_interrupt_migration.c          triggers one QX020 migration advisory
 examples/sys/eventfd.h                       the header of the example above (Apache-2.0)
 media/qx-demo-thumbnail.png                  the thumbnail of the video (PNG, 1280x720)
 media/qx-demo-v3.mp4                         the demonstration video itself (MP4, H.264, 1920x1080, 89.72 s)
-scripts/audit-sous-titres-pixels.py          proves that the published subtitles ARE the pixels of the video
 scripts/benchmark-corpus.py                  runs the linter on a pinned corpus of 17 real QNX resource managers
 scripts/build_qcc.sh                         QNX 8.0 build (requires the SDP 8.0)
 scripts/check_qnx_elf.py                     reads the ELF header: is a built file really a QNX 8.0 executable?
-scripts/install-sdp8.sh                      installs the QNX SDP 8.0 with the official QNX Software Center commands, then proves it
-scripts/mesurer-reseau-qnx.sh                measures what every QNX host answers from this host: one line per host, with the exact command
-scripts/qnx8-proof.sh                        the QNX 8.0 proof in one command: build, ELF check, linter, run on a target
-scripts/qnx8-target-run.sh                   runs the examples on a QNX 8.0 target (QEMU image of the SDP, or a board) over ssh
+scripts/qnx8-proof.sh                        the QNX 8.0 proof in one command: build, ELF check and linter
 scripts/run_tests.sh                         runs the test suite
-scripts/verifier-chiffres-publies.py         checks that the published figures are the figures of this repository
-scripts/verifier-citations.py                re-reads the 14 cited QNX 8.0 pages and checks the 36 quotations
-scripts/verifier-codelab.py                  replays every command of docs/CODELAB.md and checks its output
-scripts/verifier-soumission-devpost.py       checks the submission text: lengths, English, links, durations
-scripts/verify-all.sh                        replays every published proof in one command
 tests/fixtures/qnx80_resmgr_qx004_no_gate.c  the sabotaged file used by the tests and the video
-tests/test_qx_probe.py                       27 tests: 10 anti-false-positive, 15 detection, 2 output format
+tests/test_qx_probe.py                       32 tests: protocol and migration checks
 tests/test_output_formats.py                 14 tests: line numbers, JSON and SARIF output, no QX003 on NULL
 tests/test_build_qcc.py                      4 tests: the qcc variant and target of scripts/build_qcc.sh (fake qcc)
 tests/test_robustness.py                     8 tests: 20 variants of the official example in ordinary C styles (#if 0, '}' literal, gate two helpers deep, = &handler, table pointer, set-up function, gate macro, delegation to iofunc_*_default())
-tests/test_qnx_target.py                     19 tests: the ELF check (a Linux binary is refused), the target run (fake ssh), the SDP environment loaded
+tests/test_qnx_target.py                     8 tests: ELF validation and SDP environment setup
 tests/test_multifile.py                      19 tests: a resource manager split over several files read as one program, the command line (--help, unknown option, missing file) without a traceback
-tests/test_published_figures.py             9 tests: the controls that compare the published figures and the published benchmark with the real ones, each with its counter-proof
 video/SCENARIO.md                            the video demonstration scenario
 ```
-
-The French files under `docs/` are the **French counterparts of their English
-version, updated with it**: `docs/README.fr.md` is the French counterpart of
-this file, `docs/RULES.fr.md` is the **French counterpart of `RULES.md`,
-updated with it** — it carries the same eleven rules, the same official
-QNX 8.0 sources and the same six quotations of the contest rules — and
-`docs/BENCHMARK.fr.md` is the French counterpart of `docs/BENCHMARK.md`,
-updated with it: the same corpus, the same measurements, the same
-conclusions. The parts of them that were not retranslated still describe the
-first version of the tool. The last one, `docs/SCENARIO.fr.md`, is the
-**original French version**, kept unmodified so the translation can be
-checked side by side. The English files are the ones the contest rules
-require; the French ones are the reference.
-`docs/CODELAB.md` is not a translation but a document written directly in
-English, because the contest rules require the submitted material to be in
-English. `docs/SUBMISSION-EN.md` is the text of the submission form, field by
-field: everything to paste into DevPost is between its markers.
 
 ## The hands-on codelab
 
 **[docs/CODELAB.md](docs/CODELAB.md)** — a 30-minute tutorial that teaches a task on
 QNX 8.0 (auditing the dispatch table of a resource manager) without needing
 an SDK, a board or a licence: it works on a plain Python 3.
-
-It is not a promise, it is a checked transcript:
-
-* every console block of the tutorial is replayed by
-  `scripts/verifier-codelab.py`, which runs the commands in a throw-away copy
-  of the repository and compares the real output with the output written in
-  the tutorial;
-* the tutorial also states the **known limits of the tool**, with the
-  measured results, instead of hiding them.
-
-```console
-$ python3 -I scripts/verifier-codelab.py
-...
-blocks replayed and matching : 13
-blocks replayed and differing : 0
-VERDICT : EVERY OUTPUT OF THE CODELAB IS THE REAL ONE (RC 0)
-```
 
 ## Run the tests
 
@@ -273,95 +217,6 @@ $ bash scripts/run_tests.sh
 The suite checks both sides of the contract: valid cases must produce **no**
 actionable finding, and broken cases must produce the expected finding. A
 rule that was simply deleted proves nothing.
-
-## Replay every claim in one command
-
-Every proof of this repository is replayed by one command, from the root of
-the repository:
-
-```console
-$ bash scripts/verify-all.sh
-```
-
-It runs the test suite, the codelab replay, the pixel audit of the video, the
-re-reading of the 14 cited QNX 8.0 pages, the check of the submission text,
-the benchmark on 17 real QNX resource managers, the comparison of the
-published figures with the figures of the repository itself (with the
-counter-proof of that comparison) and the comparison of the benchmark
-published in `docs/BENCHMARK.md` with a real run of it, then prints one
-table: one line per verification, its result and its exit code.
-
-Before that table, the command prints the full log of every check — the 81
-test names, the 13 replayed codelab blocks, the 36 re-read quotations and the
-17 benchmark files: **454 lines** in all for the run below.  The two blocks
-that follow are the **end of the real output**, measured on 15 November 2026
-on the build server of that revision.  That server has no `ffmpeg`, so the
-pixel audit of the video is named in the table, it is **never** reported as
-OK, and the command says what is missing:
-
-```console
-======================================================================================================
-SUMMARY - one line per verification
-======================================================================================================
-VERIFICATION                               RESULT       DETAIL                                           EXIT
------------------------------------------- ------------ ------------------------------------------------ ----
-run_tests.sh (81 unit tests)               OK           -                                                0
-verifier-codelab.py (13 blocks)            OK           -                                                0
-audit-sous-titres-pixels.py (video)        NOT CHECKED  tool missing: ffmpeg, ffprobe                    -
-verifier-citations.py (36 quotations)      OK           -                                                0
-verifier-soumission-devpost.py (13 blocks) OK           -                                                0
-benchmark-corpus.py (17 real resource managers) OK           -                                                0
-verifier-chiffres-publies.py (published figures) OK           -                                                0
-verifier-chiffres-publies.py (counter-proof) OK           -                                                0
-verifier-benchmark-publie.py (published benchmark) OK           -                                                0
-======================================================================================================
-WHAT TO INSTALL (the checks that could not run need these):
-  ffmpeg + ffprobe (https://ffmpeg.org)  - required by audit-sous-titres-pixels.py (video)
-======================================================================================================
-VERDICT: NO CHECK FAILED - 8/9 OK, 1 NOT CHECKED (RC 0)
-         the check(s) that could not run on this machine are named in the
-         table above and are never reported as OK: nothing was disproved,
-         but these proofs were NOT re-run here (see the list below).
-======================================================================================================
-```
-
-The pixel audit itself was run the same day on a machine that has `ffmpeg`,
-`ffprobe` and Pillow: `python3 -I scripts/audit-sous-titres-pixels.py` ends
-with `VERDICT : PREUVE ETABLIE` (RC 0).
-
-**This is the real output of the same server without network.** The checks
-that read the web cannot run, and they say so:
-
-```console
-======================================================================================================
-SUMMARY - one line per verification
-======================================================================================================
-VERIFICATION                               RESULT       DETAIL                                           EXIT
------------------------------------------- ------------ ------------------------------------------------ ----
-run_tests.sh (81 unit tests)               OK           -                                                0
-verifier-codelab.py (13 blocks)            OK           -                                                0
-audit-sous-titres-pixels.py (video)        NOT CHECKED  tool missing: ffmpeg, ffprobe                    -
-verifier-citations.py (36 quotations)      NOT CHECKED  network absent: the pages could not be read      2
-verifier-soumission-devpost.py (13 blocks) NOT CHECKED  network absent: the links could not be read      2
-benchmark-corpus.py (17 real resource managers) NOT CHECKED  network absent: the corpus could not be fetched  2
-verifier-chiffres-publies.py (published figures) OK           -                                                0
-verifier-chiffres-publies.py (counter-proof) OK           -                                                0
-verifier-benchmark-publie.py (published benchmark) NOT CHECKED  network absent: the corpus could not be fetched  2
-======================================================================================================
-WHAT TO INSTALL (the checks that could not run need these):
-  ffmpeg + ffprobe (https://ffmpeg.org)  - required by audit-sous-titres-pixels.py (video)
-======================================================================================================
-VERDICT: NO CHECK FAILED - 4/9 OK, 5 NOT CHECKED (RC 0)
-         the check(s) that could not run on this machine are named in the
-         table above and are never reported as OK: nothing was disproved,
-         but these proofs were NOT re-run here (see the list below).
-======================================================================================================
-```
-
-**The exit code answers one question: did a published proof turn out to be
-false?** 0 = no (a check that could not run on this machine is reported NOT
-CHECKED, never OK); 1 = yes (at least one row is FAILED); 2 = the command
-itself could not run.
 
 ## Build for QNX 8.0
 
@@ -386,29 +241,15 @@ machine: **no compiler output is ever simulated.**
 $ bash scripts/qnx8-proof.sh
 ```
 
-It loads the SDP environment itself (`qnxsdp-env.sh`, typically in
-`~/qnx800`), compiles the three examples with `qcc -Vgcc_ntox86_64 -Werror`,
-then **reads the ELF header of each binary** (`scripts/check_qnx_elf.py`): a
-64-bit x86_64 executable whose interpreter is the QNX loader, or it fails --
-a "qcc" that produces a Linux binary is caught.  When the QEMU image of the
-SDP is running (`mkqnximage --run=-h` in its folder) and `QNX_SSH_KEY` names
-the key given to `mkqnximage --ssh-ident`, it copies each example to the
-target, starts it, and checks that the resource manager attached its path
-(`/dev/qxprobe-demo`, `/var/run/qxprobe-status`, `/dev/qxprobe-official`).
-Without a target it says **NOT MEASURED** for the run; it never types a
-password and never simulates a run.  The run was **measured on 25 November
-2026** on the QEMU image of the SDP 8.0: the three binaries ran there and
-`/dev/qxprobe-demo`, `/var/run/qxprobe-status` and `/dev/qxprobe-official`
-were attached in the QNX pathname space (proof:
-**[docs/PREUVE-QNX8.md](docs/PREUVE-QNX8.md)**).
+The script loads the SDP environment, builds the three examples, checks their ELF
+headers and runs the linter. The separate target measurement from 25 November
+2026 is recorded in [the QNX 8.0 proof](docs/QNX8-PROOF.md).
 
 ## Why this tool counts as QNX 8.0 evidence
 
 The contest rules say exactly what a host tool may offer. Line 149 of the
 copy of the rules that we saved and compared word by word on 12 November 2026
-(the local copy is `/work/qnx/proofs/rules-live-20261112.txt`; the rules
-themselves are public and were fetched from <https://qnx.devpost.com/rules>,
-HTTP 200) reads:
+(the rules were fetched from <https://qnx.devpost.com/rules>, HTTP 200) reads:
 
 > Evidence of QNX use: Your submission must explain how the project uses or
 > supports QNX. Evidence may include QNX-specific source code or APIs; QNX
@@ -423,15 +264,12 @@ HTTP 200) reads:
 > functions, output, or demonstration in their submission description so that
 > reviewers can verify the QNX connection.
 
-This repository answers that passage with four things, each of them named
+This repository answers that passage with the following evidence, each of them named
 where a reviewer can open it, and each of them re-playable:
 
-* **the eleven rules** — one line each in the table above, every one of them
+* **the eleven protocol rules and the migration advisory** — one line each in the table above, every one of them
   backed by an official BlackBerry QNX SDP 8.0 documentation page, with the
   quotation and the URL in **[RULES.md](RULES.md)**;
-* **the 36 quotations** taken from the **14** cited pages, checked word for
-  word by `scripts/verifier-citations.py`, which re-reads the pages and
-  prints the update date QNX put on each of them;
 * **the benchmark on public QNX 8.0 code** — the linter is run on **17 real
   resource managers**, **seven of them published by QNX or BlackBerry
   themselves**, every file pinned to the exact commit that was read, with
@@ -448,7 +286,7 @@ examples with the real `qcc -Vgcc_ntox86_64` of the SDP 8.0 (**24 November
 2026**), and their **run on a live QNX 8.0 target** — the QEMU image of the
 SDP 8.0 — where each resource manager attached its path in the QNX pathname
 space (**25 November 2026**).  Both are proved, command by command, in
-**[docs/PREUVE-QNX8.md](docs/PREUVE-QNX8.md)**.  `scripts/build_qcc.sh`
+**[docs/QNX8-PROOF.md](docs/QNX8-PROOF.md)**.  `scripts/build_qcc.sh`
 stops with an explicit message and the exit code 2 when `qcc` is absent, and
 **no compiler output is simulated anywhere in this repository**.
 
@@ -464,26 +302,6 @@ Every sentence of the video is **burned into the picture** (English
 subtitles, one per scene, no subtitle file): the video has no audio track at
 all, so there is no music and no voice-over.
 
-That claim is **machine-checkable, and checked here**: the script
-**[scripts/audit-sous-titres-pixels.py](scripts/audit-sous-titres-pixels.py)**
-re-renders each of the 18 published subtitles (the table of
-`docs/YOUTUBE-VIDEO.md` §8) with the same font, size and position, and
-compares the result with the pixels of the published file. It needs only
-`ffmpeg` and `pillow`:
-
-```
-$ python3 scripts/audit-sous-titres-pixels.py
-...
-   IoU moyen (texte attendu)  : 0.997  (min 0.995)
-   IoU moyen (mauvais texte)  : 0.427  (max 0.554)
-VERDICT : PREUVE ETABLIE
-```
-
-The last line is the **contre-épreuve**: the same comparison made against the
-*wrong* subtitle (the next scene's) scores at most 0.554, so the check really
-separates the right text from a wrong one — it is not a test that passes
-anyway.
-
 Every command shown in the video is a command of this repository, so the
 jury can replay them as they are: the checker passes on BlackBerry's own
 public resource manager, it catches the missing access gate in a
@@ -497,7 +315,7 @@ under QEMU is **absent** from this video: the video was made before the QNX
 SDP 8.0 licence existed, and that shot was **removed** rather than replaced
 with a screen capture — **no compiler output was simulated**. The
 compilation and the run were measured afterwards, with the licence (24 and
-25 November 2026): their proof is **[docs/PREUVE-QNX8.md](docs/PREUVE-QNX8.md)**
+25 November 2026): their proof is **[docs/QNX8-PROOF.md](docs/QNX8-PROOF.md)**
 and the fourth gallery picture, `media/qx-proof-4-qnx8-cible.png`. The shot list and the
 honest reservations about it are in **[video/SCENARIO.md](video/SCENARIO.md)**.
 

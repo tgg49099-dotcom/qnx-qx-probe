@@ -5,9 +5,7 @@ Host tool: reads C code and reports structural facts about the QNX 8.0
 resource-manager (resmgr) protocol. No dependency, no QNX SDK required.
 
 EVERY RULE IS BACKED BY AN OFFICIAL PAGE of the BlackBerry QNX SDP 8.0
-documentation (C Library Reference). The official URLs are quoted in the
-comment of each rule and collected in RULES.md; scripts/verifier-citations.py
-re-reads those pages and prints the update date each one carries.  Golden
+documentation. The official URLs are collected in RULES.md.  Golden
 rule: ZERO false positives — a rule that misreports canonical QNX 8.0 code
 is worse than a missing rule.
 
@@ -124,10 +122,7 @@ REMOVED_KERNEL_CALLS = {
     "InterruptHookIdle2": None,
     "InterruptHookTrace": None,
 }
-REMOVED_KERNEL_QUOTE = (
-    "The following functions have been removed: "
-    + " ".join(f"{name}()" for name in REMOVED_KERNEL_CALLS)
-)
+QNX8_KERNEL_MIGRATION = "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html"
 REMOVED_KERNEL_CALL_RE = re.compile(
     r"\b(" + "|".join(REMOVED_KERNEL_CALLS) + r")\s*\(")
 PP_DIRECTIVE_RE = re.compile(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", re.MULTILINE)
@@ -741,12 +736,23 @@ def removed_kernel_findings(path: str, src: str) -> list[Finding]:
 
     findings = []
     for name, line in calls:
-        level = "INFO" if line in guarded_lines or name in definitions else "ERROR"
-        message = f'{name}(): "{REMOVED_KERNEL_QUOTE}"'
+        context = ""
+        if name in definitions:
+            context = "Same-named definition in this file. For the QNX API: "
+        elif line in guarded_lines:
+            context = "_NTO_VERSION-guarded call. If used on QNX 8.0: "
+        message = f"{context}{name}(): "
+        if name == "InterruptAttach":
+            message += "qcc 8.0 (aarch64le) compiled and linked a call in the 2026-11-30 check. "
         replacement = REMOVED_KERNEL_CALLS[name]
         if replacement:
-            message += f". For interrupt attachment, see {replacement}."
-        findings.append(Finding(level, "QX020", path, message, line))
+            message += (
+                "QNX 8.0 no longer supports interrupt service routines (ISRs). "
+                f"Review migration to an interrupt service thread with {replacement}."
+            )
+        else:
+            message += "The QNX SDP 8.0 migration guide lists this hook as removed. Review its use."
+        findings.append(Finding("INFO", "QX020", path, f"{message} {QNX8_KERNEL_MIGRATION}", line))
     return findings
 
 
@@ -1059,7 +1065,7 @@ RULE_HEADINGS = {
     "QX009": 'QX009 — the reply returns more parts than the IOV holds',
     "QX010": 'QX010 — the number of slots of `iofunc_func_init()` is a macro',
     "QX011": 'QX011 — an automatic dispatch table is never initialised',
-    "QX020": "QX020 — call removed in QNX 8.0",
+    "QX020": "QX020 — review legacy interrupt calls for QNX 8.0",
 }
 
 

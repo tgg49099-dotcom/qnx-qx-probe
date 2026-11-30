@@ -374,10 +374,9 @@ and `aarch64` (QNX 8.0 is 64-bit only).
 > Everywhere licence), the three examples compile with the real
 > `qcc -Vgcc_ntox86_64` of the SDP 8.0, and the output above is the one it
 > prints. The line `#needs-qcc` says that this block can only be replayed
-> on a machine that has the SDK: `scripts/verifier-codelab.py` reports it as
-> **not checked** elsewhere — never as a success, never as a failure.
+> on a machine that has the SDK.
 > The proof of that build, with the checksums of the binaries, is in
-> [`docs/PREUVE-QNX8.md`](PREUVE-QNX8.md).
+> [`docs/QNX8-PROOF.md`](QNX8-PROOF.md).
 
 Without the SDK, the script says so and stops — and it never invents a
 compiler message. This block is replayed **everywhere**: the `PATH` it uses
@@ -409,9 +408,7 @@ would then read it with `cat /dev/qxprobe-demo`.
 
 Do them on copies, in the `lab/` directory. The expected results below are
 the **measured** ones: they were produced by running the tool on the edited
-files. The script `scripts/verifier-codelab.py` replays every command of
-this tutorial and compares the output with what is written here, so a
-tutorial that drifts from the tool is caught by a single command.
+files.
 
 1. **Make the tool report a missing dispatch table (QX001).** Delete the two
    table declarations, the `iofunc_func_init()` call, the two slot
@@ -561,6 +558,13 @@ state their limits in the same sections, in prose.
   cites an official page; every rule has a test that fails on the previous
   version of the code).
 * How to turn a static check into a CI gate with a single exit code.
+
+## Interrupt migration advice
+
+Run `python3 -I -B qx_probe.py examples/qnx80_interrupt_migration.c` from the
+repository root. Expect one `INFO QX020` line and exit code 0. See the
+[QX020 rule](../RULES.md#qx020--review-legacy-interrupt-calls-for-qnx-80)
+for the QNX 8.0 build observation and the documented change from ISRs to ISTs.
 
 ## References — the official QNX 8.0 pages used here
 

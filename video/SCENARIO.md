@@ -1,10 +1,5 @@
 # Scenario of the QX-PROBE demonstration video
 
-> The French original of the **first** scenario is kept unmodified in
-> [`docs/SCENARIO.fr.md`](../docs/SCENARIO.fr.md). It describes the first
-> recording (the French one, `qx-demo-v0.mp4`), which is **not** published
-> here; this file describes the video that is published.
-
 **Status:** video **PUBLISHED** (`media/qx-demo-v3.mp4`, 1 417 251 bytes, md5
 `98ec689d13bed874bf2b144538a43d91`, 89.72 s, 1920x1080, H.264, 25 fps,
 2 243 frames, **no audio track**, **English subtitles burned into the
@@ -138,8 +133,7 @@ scene.
   eligible category "Developer Tooling & Host Tools" as "a host-based tool
   running on Windows, macOS, or Linux that builds, tests, analyzes, or
   otherwise supports software targeting QNX 8.0". The argument is written out
-  in [`../RULES.md`](../RULES.md) and in
-  [`../docs/RULES.fr.md`](../docs/RULES.fr.md).
+  in [`../RULES.md`](../RULES.md).
 * Everything else was filmed for real: no screen capture, no simulated
   compiler output, no fabricated terminal, no filler image.
 

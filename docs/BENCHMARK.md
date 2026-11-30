@@ -1,9 +1,5 @@
 # The benchmark: QX-PROBE on 17 real QNX resource managers
 
-> The French counterpart of this file is in
-> [`docs/BENCHMARK.fr.md`](docs/BENCHMARK.fr.md), updated with it: the same
-> corpus, the same measurements, the same conclusions.
-
 The examples of this repository are **examples**. A linter that only ever
 sees its own examples proves nothing about the code of other people. This
 document is the measurement of QX-PROBE on **17 resource managers written by
@@ -391,8 +387,7 @@ Honesty about the limits is part of the measurement:
   repositories show that the tool behaves on real code; they do not show
   that it is right on every possible code. The claim of this repository is
   narrower and checkable: **every rule is backed by an official QNX 8.0
-  page**, and every citation is re-checked by
-  `scripts/verifier-citations.py`.
+  page**, cited in `RULES.md`.
 * **The corpus is a snapshot.** Every file is pinned to a commit; a later
   version of the same project may be different. The pins are in the
   manifest, so anyone can re-run the measurement on the same bytes.
@@ -418,7 +413,7 @@ form; with `--only <project>` a single entry of the corpus is measured.
 The two checks of the repository that must stay green:
 
 ```console
-$ bash scripts/verify-all.sh
+$ bash scripts/run_tests.sh
 $ python3 -I tests/test_qx_probe.py
 ```
 

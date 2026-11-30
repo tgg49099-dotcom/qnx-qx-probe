@@ -1,15 +1,10 @@
 # The rules of QX-PROBE and their official QNX 8.0 sources
 
-> The French counterpart of this file is in
-> [`docs/RULES.fr.md`](docs/RULES.fr.md), for the eleven resource-manager
-> rules. QX020 is documented below.
-
 Every rule of the linter is backed by a page of the official **BlackBerry
 QNX SDP 8.0** documentation. The 14 QNX OS 8.0 C Library Reference pages
 cited below were re-read on **12 and 14 November 2026** and re-verified on **17 November 2026**: all 14 answered HTTP 200,
 and each one carries the update date QNX put on it (`Page updated:
-November 05, 2026`). The date each page carries is printed by
-`scripts/verifier-citations.py`, so a judge can read it for himself.
+November 05, 2026`).
 
 Reading convention: **a rule without an official source is a rule that does
 not exist.** When the documentation contradicts a rule, it is the rule that
@@ -75,9 +70,7 @@ gives way — never the canonical QNX code.
   longer reported; a NULL `connect_funcs` still is (the mount callout lives
   there). Measured on the code of the 37 pages of that guide that carry
   resource-manager code: 1 false ERROR before (this example), 0 after
-  (2 more tests in the same class, both red on v9). This page is quoted
-  here but is not read by `scripts/verifier-citations.py`, which covers the
-  C Library Reference only.
+  (2 more tests in the same class, both red on v9).
 
 ## QX002 — `iofunc_func_init()` is asked to fill more entries than the table holds
 * **Level:** ERROR
@@ -355,30 +348,26 @@ gives way — never the canonical QNX code.
 
 ---
 
-## QX020 — call removed in QNX 8.0
+## QX020 — review legacy interrupt calls for QNX 8.0
 
-* **Level:** ERROR for a direct call. INFO within a conditional branch
-  that depends on a preprocessor test of `_NTO_VERSION`, or when the same
-  source file defines the function. The check does not expand macros or
-  evaluate which QNX version selects a branch.
-* **Source:** [QNX SDP 8.0 migration guide, Kernel and process manager, Interrupt handling](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
-* **Live retrieval:** HTTP 200 on 2026-11-28 at 23:43:44 UTC. QNX displays
-  **November 05, 2026** as the page update date. SHA-256 of the downloaded
-  HTML bytes is `a3b329c6f9a04bdd8e8b0d6d29af2987b9ff73c77cbb58d4577ce4ba4d7f6d1c`.
+**Level:** INFO (migration advice, CLI exit status stays 0 for QX020 alone).
+In SARIF this is a note. The check finds direct calls and marks calls inside
+`_NTO_VERSION` branches and names defined in the same file. It does not expand
+macros or evaluate which QNX version selects a branch.
 
-> The following functions have been removed:
->
-> - `InterruptAttach()`
-> - `InterruptAttachArray()`
-> - `InterruptHookIdle2()`
-> - `InterruptHookTrace()`
+The 2026-11-30 check with QNX SDP 8.0 qcc (aarch64le) compiled and linked a call to `InterruptAttach()`. QNX 8.0 no longer supports interrupt service routines (ISRs), so successful linking does not establish that the legacy ISR will run. Review migration to an interrupt service thread (IST) with `InterruptAttachThread()`. [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
 
-> The new InterruptAttachThread() function allows you to attach a thread to an interrupt source.
+The guide also lists `InterruptAttachArray()` and the hooks
+`InterruptHookIdle2()` and `InterruptHookTrace()` as removed. The compile
+and link observation applies to `InterruptAttach()` alone. QX020 recommends
+reviewing the two interrupt attachment calls for migration to ISTs and
+reviewing the hooks against the guide.
 
-The diagnostic cites the list verbatim with whitespace normalised. For
-`InterruptAttach()` and `InterruptAttachArray()` it points to
-`InterruptAttachThread()` as the guide's migration direction for attaching
-to interrupts. The two hook findings carry only the removal citation.
+```console
+$ python3 -I -B qx_probe.py examples/qnx80_interrupt_migration.c
+INFO QX020  examples/qnx80_interrupt_migration.c:12: InterruptAttach(): qcc 8.0 (aarch64le) compiled and linked a call in the 2026-11-30 check. QNX 8.0 no longer supports interrupt service routines (ISRs). Review migration to an interrupt service thread with InterruptAttachThread(). https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html
+RESULT: 1 finding(s), 0 ERROR, 0 WARN
+```
 
 ## What was corrected in this version, and how it is proved
 

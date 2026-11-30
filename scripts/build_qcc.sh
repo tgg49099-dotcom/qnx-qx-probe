@@ -3,7 +3,7 @@
 #
 # It requires the SDP 8.0 (non-commercial QNX Everywhere licence, myQNX
 # account).  The licence arrived on 24 November 2026: the three examples
-# compile with the real qcc -Vgcc_ntox86_64 (proof: docs/PREUVE-QNX8.md).
+# compile with the real qcc -Vgcc_ntox86_64 (proof: docs/QNX8-PROOF.md).
 #
 # Absolute rule: if qcc is missing, the script stops with an error and invents
 # NO compiler output.  It does not produce a fake binary.
