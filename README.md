@@ -121,7 +121,9 @@ The official QNX SDP 8.0 sources are in [RULES.md](RULES.md).
 | QX011 | an **automatic** dispatch table is never initialised | WARN | `iofunc_func_init()` |
 | QX020 | review legacy interrupt calls during migration | INFO | [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html) |
 
-On 30 November 2026, a call to `InterruptAttach()` compiled and linked with QNX SDP 8.0 qcc for aarch64le. QNX 8.0 no longer supports interrupt service routines (ISRs), so the build does not establish that the legacy ISR will run. Review migration to `InterruptAttachThread()`. [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
+QX020 flags a gap between legacy interrupt code and the QNX 8.0 documentation and advises migration to `InterruptAttachThread()`. QNX 8.0 no longer supports interrupt service routines (ISRs). On 30 November 2026, a call to `InterruptAttach()` compiled and linked with QNX SDP 8.0 qcc for aarch64le. [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
+
+See the [Raspberry Pi driver capture](media/devpost/gallery-qx020.png) and the [command and raw output](medias/PREUVES-QX020.md).
 
 Exit code: `0` if there is no actionable finding, `1` if there is at least
 one `ERROR` or `WARN`, `2` if the call is malformed. `INFO` findings never

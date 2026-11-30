@@ -113,7 +113,7 @@ It is a linter, not a certifier: it reports what its rules can prove and is sile
 
 Install: clone, then run python3 -I qx_probe.py your_resmgr.c. Nothing to build.
 
-QX020 is an informational migration advisory. On 30 November 2026, a call to `InterruptAttach()` compiled and linked with QNX SDP 8.0 qcc for aarch64le. QNX 8.0 no longer supports interrupt service routines (ISRs), so the build does not establish that the legacy ISR will run. Review migration to `InterruptAttachThread()`. [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
+QX020 flags a gap between legacy interrupt code and the QNX 8.0 documentation and advises migration to `InterruptAttachThread()`. QNX 8.0 no longer supports interrupt service routines (ISRs). On 30 November 2026, a call to `InterruptAttach()` compiled and linked with QNX SDP 8.0 qcc for aarch64le. [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
 
 Evaluate it in a minute: bash scripts/run_tests.sh runs 85 tests and exits 0; python3 -I qx_probe.py examples/blackberry_eventfd_mgr.c runs it on BlackBerry's own manager (5 findings, 0 errors, 0 warnings).
 <!-- FIN:WHATITDOES -->
