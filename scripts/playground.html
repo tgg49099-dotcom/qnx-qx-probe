@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; connect-src https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>QX-PROBE · Try it without installing</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f7f8f6; --ink: #172521; --muted: #4a5e57; --accent: #006653;
+  --line: #cbd6d0; --surface: #edf2ef; --warn: #a03125; --on-accent: #fff;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121b18; --ink: #edf6f1; --muted: #a9beb4; --accent: #83e3c3;
+    --line: #3a5349; --surface: #1b2b25; --warn: #ffad9e; --on-accent: #10251d;
+  }
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink) }
+main { width: min(100% - 3rem, 80rem); margin: 0 auto; padding: 3.2rem 0 }
+header { max-width: 60rem }
+h1, h2, h3, p { margin: 0 0 .75rem }
+h1 { font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.05; letter-spacing: -.05em }
+h2 { font-size: 1.35rem; letter-spacing: -.02em }
+h3 { font-size: 1.05rem }
+.brand, .level { color: var(--accent); font: 700 .85rem ui-monospace, monospace; letter-spacing: .07em }
+.subtitle { color: var(--muted); font-size: 1.15rem; margin-top: 1.1rem }
+small, .muted, #runtime { color: var(--muted) }
+nav { display: flex; gap: 1.7rem; border-bottom: 1px solid var(--line); margin: 2rem 0 1.5rem }
+button { font: inherit; cursor: pointer; color: var(--ink); background: transparent }
+nav button { padding: .65rem 0; border: 0; border-bottom: 3px solid transparent }
+nav [aria-selected="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700 }
+.examples { display: flex; flex-wrap: wrap; gap: .55rem; margin: .85rem 0 1.1rem }
+.examples button { border: 1px solid var(--line); border-radius: .3rem; padding: .42rem .75rem }
+.examples button[aria-pressed="true"], .examples button:hover { color: var(--accent); border-color: var(--accent) }
+.workspace { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 2.5rem }
+textarea {
+  display: block; width: 100%; min-height: 24rem; resize: vertical; border: 0;
+  border-radius: .3rem; padding: 1rem; background: var(--surface); color: var(--ink);
+  font: .875rem/1.55 "DejaVu Sans Mono", Consolas, Menlo, monospace; tab-size: 4;
+}
+.run { margin-top: .9rem; padding: .52rem 1rem; border: 0; border-radius: .3rem; background: var(--accent); color: var(--on-accent); font-weight: 700 }
+.run:disabled { opacity: .65; cursor: default }
+a { color: var(--accent); text-underline-offset: .18em }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+#results article { border-top: 1px solid var(--line); padding: .85rem 0 }
+#results article p { overflow-wrap: anywhere }
+#results .actionable { color: var(--warn) }
+.location { display: block; margin: .4rem 0; color: var(--muted); overflow-wrap: anywhere }
+blockquote { border-left: 2px solid var(--line); margin: .6rem 0; padding-left: .85rem; color: var(--muted) }
+details { margin: .7rem 0 }
+summary { cursor: pointer; font-weight: 600 }
+#proofs section + section { margin-top: 1.6rem }
+.table { overflow-x: auto }
+#matrix > .table { max-width: 46rem }
+#matrix > .table :is(th, td) { padding-block: .22rem }
+table { width: 100%; border-collapse: collapse; text-align: left; margin: .5rem 0 }
+th, td { padding: .42rem .65rem .42rem 0; border-bottom: 1px solid var(--line); vertical-align: top }
+th { color: var(--muted) }
+caption { text-align: left; font-weight: 700 }
+@media (max-width: 750px) {
+  main { padding-top: 2rem }
+  .workspace { grid-template-columns: 1fr; gap: 1.6rem }
+  textarea { min-height: 17rem }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="brand">QX-PROBE / QNX SDP 8.0</p>
+  <h1>Try it without installing</h1>
+  <p class="subtitle">Check a C resource manager against the QNX 8.0 protocol.</p>
+  <p class="muted">Pasted code never leaves this page. The only background network requests load Pyodide. Documentation links open when you follow them.</p>
+</header>
+<nav role="tablist" aria-label="Playground views">
+  <button type="button" id="try-tab" role="tab" aria-selected="true" aria-controls="playground">Playground</button>
+  <button type="button" id="proof-tab" role="tab" aria-selected="false" aria-controls="proofs" tabindex="-1">Proven on QNX 8.0</button>
+</nav>
+<section id="playground" role="tabpanel" aria-labelledby="try-tab">
+  <p id="runtime" role="status">Loading verified Pyodide. Saved example results are available now.</p>
+  <div class="examples" aria-label="C examples" role="group"></div>
+  <div class="workspace">
+    <div>
+      <h2><label for="source">C source</label></h2>
+      <textarea id="source" placeholder="Paste one C source file here…" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+      <button class="run" type="button" id="run" disabled>Analyse code</button>
+    </div>
+    <div>
+      <h2>Findings</h2>
+      <p class="muted" id="result-status" role="status">Choose an example or paste C code to start.</p>
+      <div id="results"></div>
+    </div>
+  </div>
+</section>
+<section id="proofs" role="tabpanel" aria-labelledby="proof-tab" hidden>
+  <section>
+    <h2>Interrupt witness</h2>
+    <p class="muted">Archived serial observations from QNX 8.0 x86-64 under QEMU.</p>
+    <div id="captures"></div>
+  </section>
+  <section>
+    <h2>Raspberry Pi thermal driver</h2>
+    <p>The archived static finding is QX004 at <code>rpi_thermal.c:465</code>: the read handler lacks the documented <code>iofunc_read_verify()</code> call. Before/after measurements on QNX 8.0 are pending.</p>
+    <p><a href="https://gitlab.com/qnx/projects/rpi-thermal/-/blob/4ba4fdc/rpi_thermal.c#L465">View rpi_thermal.c at QNX</a> · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html">QNX 8.0 access-check reference</a></p>
+  </section>
+  <section>
+    <h2>Resource-manager witness matrix</h2>
+    <div id="matrix"></div>
+  </section>
+</section>
+<noscript><p>Enable JavaScript to view examples and archived evidence.</p></noscript>
+</main>
+<script type="application/json" id="playground-data">{{PLAYGROUND_DATA}}</script>
+<script>
+"use strict";
+const data = JSON.parse(document.querySelector("#playground-data").textContent);
+const source = document.querySelector("#source");
+const run = document.querySelector("#run");
+const runtime = document.querySelector("#runtime");
+const results = document.querySelector("#results");
+const resultStatus = document.querySelector("#result-status");
+const examples = document.querySelector(".examples");
+let analyse;
+let selected = null;
+
+function element(tag, value) {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+
+function link(url, label) {
+  const node = element("a", label);
+  node.href = url;
+  return node;
+}
+
+function table(headers, rows, title) {
+  const wrapper = element("div");
+  wrapper.className = "table";
+  const grid = element("table");
+  if (title) grid.createCaption().textContent = title;
+  const headerRow = grid.createTHead().insertRow();
+  for (const header of headers) {
+    const cell = element("th", header);
+    cell.scope = "col";
+    headerRow.append(cell);
+  }
+  const body = grid.createTBody();
+  for (const row of rows) {
+    const entry = body.insertRow();
+    for (const value of row) {
+      const cell = entry.insertCell();
+      cell.append(value instanceof Node ? value : String(value));
+    }
+  }
+  wrapper.append(grid);
+  return wrapper;
+}
+
+function showProofs() {
+  const captures = document.querySelector("#captures");
+  captures.append(table(["Capture (UTC)", "InterruptAttach()", "InterruptAttachThread()", "Serial record"],
+    data.proofs.captures.map(({date, results, complete, warning}) => [
+      date.replace(" UTC", ""),
+      results.InterruptAttach || "—", results.InterruptAttachThread || "—",
+      [complete ? "Completed." : "Stopped before API results.", warning].filter(Boolean).join(" ")
+    ])));
+  const matrix = document.querySelector("#matrix");
+  const cases = data.proofs.matrix;
+  if (!cases.length) {
+    matrix.append(element("p", "No archived matrix is available."));
+    return;
+  }
+  matrix.append(element("p", `Serial capture dated ${data.proofs.matrixDate} · x86-64. The archive reached its completion marker. It omits the guest version and contains a missing libm.so.3 warning, so it remains an unverified replay.`));
+  const summary = table(["Fixture", "Passed", "Failed check", "Exit"], cases.map(entry => [
+    entry.case === 0 ? "Reference" : `Mutation ${entry.case}`,
+    `${entry.checks.filter(check => check.verdict === "PASS").length}/${entry.checks.length}`,
+    entry.checks.filter(check => check.verdict === "FAIL").map(check => check.id).join(", ") || "—",
+    entry.exit
+  ]));
+  matrix.append(summary);
+  const detail = element("details");
+  detail.append(element("summary", "Show all recorded checks"));
+  for (const entry of cases) {
+    detail.append(table(["Check", "Verdict", "Value", "errno", "Recorded detail"],
+      entry.checks.map(check => [
+        link(check.source, check.id), check.verdict, check.value, check.errno, check.detail
+      ]), entry.case === 0 ? "Reference" : `Mutation ${entry.case}`));
+  }
+  matrix.append(detail);
+}
+
+function citation(finding) {
+  let key = finding.code;
+  if (key === "QX004" && finding.where.endsWith(":write")) key += "-write";
+  if (key === "QX010" && finding.message.startsWith("connect ")) key += "-connect";
+  return data.sources[key];
+}
+
+function show(output, mode) {
+  results.replaceChildren();
+  const counts = {ERROR: 0, WARN: 0, INFO: 0};
+  for (const finding of output.findings) counts[finding.level]++;
+  const count = (value, word) => `${value} ${word}${value === 1 ? "" : "s"}`;
+  resultStatus.textContent = [count(counts.ERROR, "error"), count(counts.WARN, "warning"),
+    count(counts.INFO, "note"), mode].join(" · ");
+  const notes = element("details");
+  notes.append(element("summary", `Informational findings (${counts.INFO})`));
+  for (const finding of output.findings) {
+    const item = element("article");
+    item.dataset.finding = JSON.stringify(finding);
+    const heading = element("h3", `${finding.level} · ${finding.code}`);
+    heading.className = finding.level === "INFO" ? "level" : "level actionable";
+    const location = element("code", `${finding.file} · line ${finding.line}`);
+    location.className = "location";
+    item.append(heading, location, element("p", finding.message));
+    const [url, quote] = citation(finding);
+    item.append(element("blockquote", quote), link(url, "QNX 8.0 documentation"));
+    (finding.level === "INFO" ? notes : results).append(item);
+  }
+  if (counts.INFO) results.append(notes);
+}
+
+function check() {
+  const example = selected;
+  if (analyse) {
+    try {
+      show(JSON.parse(analyse(example ? example.path : "pasted.c", source.value)), "Live analysis");
+      return;
+    } catch (error) {
+      console.error("Analysis failed", error);
+      if (!example) {
+        results.replaceChildren();
+        resultStatus.textContent = "Analysis failed for this input.";
+        return;
+      }
+    }
+  }
+  if (example) show(example.output, "Saved example result");
+}
+
+for (const example of data.examples) {
+  const button = element("button", example.label);
+  button.type = "button";
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("click", () => {
+    selected = example;
+    source.value = example.source;
+    for (const item of examples.children) item.setAttribute("aria-pressed", String(item === button));
+    run.disabled = !analyse;
+    check();
+    const line = example.output.findings.find(finding => finding.level !== "INFO")?.line;
+    source.scrollTop = line ? Math.max(0, line - 5) * parseFloat(getComputedStyle(source).lineHeight) : 0;
+  });
+  examples.append(button);
+}
+
+source.addEventListener("input", () => {
+  selected = null;
+  for (const button of examples.children) button.setAttribute("aria-pressed", "false");
+  results.replaceChildren();
+  resultStatus.textContent = analyse ? "Ready to analyse the edited code." : "Live analysis is unavailable while Python is offline.";
+  run.disabled = !analyse || !source.value.trim();
+});
+run.addEventListener("click", check);
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(active) {
+  for (const tab of tabs) {
+    tab.setAttribute("aria-selected", String(tab === active));
+    tab.tabIndex = tab === active ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = tab !== active;
+  }
+}
+for (const tab of tabs) {
+  tab.addEventListener("click", () => selectTab(tab));
+  tab.addEventListener("keydown", event => {
+    const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs.at(-1) :
+      ["ArrowLeft", "ArrowRight"].includes(event.key) ? tabs.find(item => item !== tab) : null;
+    if (!next) return;
+    event.preventDefault();
+    selectTab(next);
+    next.focus();
+  });
+}
+
+function loadScript(url, integrity, signal) {
+  return new Promise((resolve, reject) => {
+    const script = element("script");
+    script.src = url;
+    script.integrity = integrity;
+    script.crossOrigin = "anonymous";
+    script.onload = resolve;
+    script.onerror = reject;
+    signal.addEventListener("abort", () => {
+      script.remove();
+      reject(signal.reason);
+    }, {once: true});
+    document.head.append(script);
+  });
+}
+
+async function startPython() {
+  const {base, integrity} = data.pyodide;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
+  const originalFetch = window.fetch;
+  try {
+    const resources = new Map();
+    await Promise.all(Object.entries(integrity).map(async ([name, hash]) => {
+      const url = base + name;
+      if (name.endsWith(".js")) {
+        await loadScript(url, hash, controller.signal);
+      } else {
+        const response = await originalFetch(url, {
+          integrity: hash, mode: "cors", credentials: "omit", signal: controller.signal, redirect: "error"
+        });
+        if (!response.ok) throw new Error(`Pyodide asset failed: ${name}`);
+        resources.set(url, response);
+      }
+    }));
+    // Pyodide's bootstrap consumes only the verified responses fetched above.
+    window.fetch = async url => {
+      if (!resources.has(String(url))) throw new Error("Unexpected Pyodide asset");
+      return resources.get(String(url)).clone();
+    };
+    const python = await Promise.race([
+      loadPyodide({indexURL: base}),
+      new Promise((_, reject) => controller.signal.addEventListener("abort", () => reject(controller.signal.reason), {once: true}))
+    ]);
+    python.FS.writeFile("/qx_probe.py", data.analyser);
+    analyse = python.runPython([
+      "import sys",
+      "sys.path.insert(0, '/')",
+      "from qx_probe import analyse_sources, to_json",
+      "lambda path, source: to_json(analyse_sources([(path, source)]))"
+    ].join("\n"));
+    runtime.textContent = `Python ready · Pyodide ${python.version} · local analysis`;
+    run.disabled = !source.value.trim();
+    if (selected) check();
+    else if (source.value.trim()) resultStatus.textContent = "Ready to analyse the edited code.";
+  } catch (error) {
+    controller.abort();
+    console.warn("Pyodide could not start", error);
+    runtime.textContent = "Python could not load. The three examples use precomputed results. Pasted code requires live Python.";
+  } finally {
+    clearTimeout(timeout);
+    window.fetch = originalFetch;
+  }
+}
+
+showProofs();
+startPython();
+</script>
+</body>
+</html>
