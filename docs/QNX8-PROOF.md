@@ -80,9 +80,9 @@ The terminal commands shown are from the dated captures.
 
 | ID | the image | the command that produced it | the sha256 of the image | what it shows |
 |---|---|---|---|---|
-| C01 | media/qx-proof-1-corpus-reel.png | python3 -I scripts/benchmark-corpus.py | 697e70ad1033c3dca9b96b059c1be38fa3cc5b36448821d8e5b80c89de8fb888 | the linter on 17 real QNX resource managers, one real defect found |
-| C02 | media/qx-proof-2-exemple-officiel.png | python3 -I qx_probe.py examples/qnx80_resmgr_official_example.c | 2ff69e0aaa73cede483a9e360938adc8d7f46df11b74e528c29de7a6ea325320 | the official example of the QNX 8.0 documentation: 0 ERROR, 0 WARN |
-| C04 | media/qx-proof-4-qnx8-cible.png | Archived target run, 25 November 2026 | b6eaf765b4febbb6c6696d7b16655eba26bad7ff13b9ac726d589c023585754e | the three binaries built by the real qcc ran on a live QNX 8.0 target: each resource manager attached its path |
+| C01 | media/qx-proof-1-real-corpus.png | python3 -I scripts/benchmark-corpus.py | 697e70ad1033c3dca9b96b059c1be38fa3cc5b36448821d8e5b80c89de8fb888 | the linter on 17 real QNX resource managers, one real defect found |
+| C02 | media/qx-proof-2-official-example.png | python3 -I qx_probe.py examples/qnx80_resmgr_official_example.c | 2ff69e0aaa73cede483a9e360938adc8d7f46df11b74e528c29de7a6ea325320 | the official example of the QNX 8.0 documentation: 0 ERROR, 0 WARN |
+| C04 | media/qx-proof-4-qnx8-target.png | Archived target run, 25 November 2026 | b6eaf765b4febbb6c6696d7b16655eba26bad7ff13b9ac726d589c023585754e | the three binaries built by the real qcc ran on a live QNX 8.0 target: each resource manager attached its path |
 
 ## The codelab
 

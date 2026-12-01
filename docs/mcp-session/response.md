@@ -1,4 +1,6 @@
-qxprobe a signalé **1 QX005 avant la correction et 0 après**. L’ajout du `/` initial rend le chemin de montage absolu.
+English translation of the original session response.
+
+qxprobe reported **1 QX005 before the correction and 0 after**. Adding the initial `/` makes the mount path absolute.
 
 ```c
 #include <sys/resmgr.h>

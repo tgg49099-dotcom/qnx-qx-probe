@@ -18,7 +18,7 @@ proof.
 | The eleven rules, the checker `qx_probe.py`, the 100 tests, this document | an **AI agent** (Claude), working in the repository of the owner, on the instructions of the owner | every quotation, commit name, file name, test name and figure below was re-read **against the files of this repository** — never from memory — and against the **live official pages** | `git log`, `RULES.md`, `tests/test_qx_probe.py`, `scripts/verifier-citations.py` |
 | The corrections of the five defective rules found on the examples | the same AI agent, in the commit `9706199` (05/11/2026) | by the **counter-proof** of § 4: the current test suite was run against the *previous* code, and the tests that cover the corrections **failed** | `git show 9706199`, `git show 9706199^:qx_probe.py` |
 | The corrections of the two rules the **benchmark on real code** found (QX006, QX007) and of the three false positives of QX011 | the same AI agent, on 11/11/2026, after running the tool on 17 resource managers published by other people | by the same **counter-proof**: the current test suite run against the code of the previous commit (`eeb99e4`) **fails** on 4 assertions, and passes on the current code | `docs/BENCHMARK.md`, `git show eeb99e4:qx_probe.py` |
-| The text submitted to the contest, and the decision to submit | the **owner** (Tgg) | the owner pastes the blocks of `docs/SUBMISSION-EN.md`; every block carries its measured character count | `docs/SUBMISSION-EN.md` |
+| The text submitted to the contest, and the decision to submit | the **project owner** | the owner pastes the blocks of `docs/SUBMISSION-EN.md`; every block carries its measured character count | `docs/SUBMISSION-EN.md` |
 | The QNX 8.0 compilation of the examples, and the run on a QNX 8.0 target | **the AI agent, with the free non-commercial SDP 8.0 licence of the owner** | the compilation was measured on 24 November 2026 (the real `qcc -Vgcc_ntox86_64`, and the ELF header of each binary read: 3/3 are QNX 8.0 x86_64 executables); the run on the QEMU image of the SDP 8.0 was measured on 25 November 2026 (each resource manager attached its path). Both are proved command by command, and re-read by the control | `docs/QNX8-PROOF.md`, `scripts/qnx8-proof.sh`, `scripts/qnx8-target-run.sh` |
 
 The AI assistance is declared in [`../NOTICE`](../NOTICE) and in
@@ -79,8 +79,7 @@ access, that it detects a missing quotation and reports an unreadable page as
 
 For each rule: the official page and the sentence it depends on (quoted from
 `RULES.md`, word for word), the **first draft** (commit, file and the original
-text — the first draft is quoted in French, as it was written, and is *not*
-rewritten to look better), and the test that covers it.
+text translated into English), and the test that covers it.
 
 ### QX001 — no dispatch table wired · **ERROR**
 
@@ -96,12 +95,9 @@ rewritten to look better), and the test that covers it.
 > with your own functions."
 
 **First draft.** Commit `bfad852` (04/11/2026), files `RULES.md` and
-`qx_probe.py`. The original limitation it declared, in French:
+`qx_probe.py`. The original limitation, translated:
 
-> « la detection est lexicale (`.slot = handler`). Un initialiseur de structure
-> C99 (`resmgr_io_funcs_t f = { .read = my_read };`) ou un nom de variable
-> libre n'est pas vu. Une regle plus fine est prevue mais n'est pas
-> implementee : mieux vaut un constat manquant qu'un faux positif. »
+> Detection is lexical (`.slot = handler`). It misses C99 structure initializers and arbitrary variable names. Prefer a missed observation to a false positive while a more precise rule is pending.
 
 **The contradiction.** What the documentation says: `iofunc_func_init()` can
 initialise the table, and the table can then be overridden member by member —
@@ -111,18 +107,17 @@ only recognised `.slot = handler` assignments on a table whose name was one of
 `io_funcs`, `dev_funcs`, `connect_funcs` (regex `ASSIGN_RE` of the first
 draft). The **official example of the documentation** — `my_io_functions.io_read =
 my_io_read;` — was therefore reported as "no dispatch table is assigned". The
-first draft said so itself, in its table *"Regles a relire"*:
+first draft said so itself, in its table *"Rules to review"*:
 
-> « QX001 | les initialiseurs de structure C99 et les noms de variables libres
-> ne sont pas detectes | `resmgr_io_funcs_t()` »
+> QX001 | C99 structure initializers and arbitrary variable names are missed | `resmgr_io_funcs_t()`
 
 **The test that fails on the previous code.**
-`test_qx001_exemple_officiel_de_la_documentation` — it runs the checker on
+`test_qx001_official_documentation_example` — it runs the checker on
 `examples/qnx80_resmgr_official_example.c`, the official example of the
 documentation, and requires **no actionable finding**: the first draft reported
-one. `test_qx001_initialiseur_de_structure_c99` — a table wired by a C99
+one. `test_qx001_c99_struct_initializer` — a table wired by a C99
 initialiser must produce no actionable finding either.
-`test_qx001_table_nulle_a_l_attach` — the opposite side: a `NULL` table passed
+`test_qx001_null_table_at_attach` — the opposite side: a `NULL` table passed
 to `resmgr_attach()` **must** be reported, because the documentation allows
 `NULL` only for `attr` ("or NULL to use the default attributes") and says
 nothing of the sort about the two dispatch tables.
@@ -147,10 +142,8 @@ the current code.
 
 **First draft.** Commit `bfad852`, `RULES.md` and `qx_probe.py`:
 
-> « `nio` designe un **nombre d'entrees a remplir**, pas une borne de tableau. »
-> « Limite connue : la regle compte les slots cables, pas les slots
-> *positionnes* dans la structure. Elle est a relire (voir la section "Regles a
-> relire" du dossier de travail du projet). »
+> `nio` is the number of entries to fill. The array bound is a separate value.
+> Known limitation in the draft: the rule counts wired slots and needs review against initialized entries.
 
 **The contradiction.** What the documentation says: `nio` and `nconnect` are
 the number of entries **to fill**, not the size of the table; the official
@@ -163,14 +156,12 @@ and reported an "overflow" — a false positive on the official example — and 
 never detected the real overflow, a count larger than the table itself. The
 first draft declared it:
 
-> « QX002 | le nombre de slots cables n'est pas le nombre de slots *remplis* ;
-> le mot "overflow" est trompeur | `iofunc_func_init()` ("how many entries this
-> function should fill") »
+> QX002 | wired slots and filled entries count different things. The word “overflow” is misleading | `iofunc_func_init()`
 
 **The test that fails on the previous code.**
-`test_qx002_slots_cables_au_dela_des_entrees_remplies` — wiring more slots
+`test_qx002_wired_slots_beyond_filled_entries` — wiring more slots
 than the number of entries filled is legitimate; the finding `QX002` must
-**not** appear. `test_qx002_debordement_du_tableau` — the real overflow must
+**not** appear. `test_qx002_table_overflow` — the real overflow must
 **appear**: a literal count larger than the table (more than 34 for the io
 table, more than 8 for the connect table), because the library then writes
 past the end of the structure.
@@ -191,9 +182,7 @@ members for `resmgr_io_funcs_t` and `len(CONNECT_FUNC_SLOTS)` = 8 for
 
 **First draft.** Commit `bfad852`:
 
-> « Limite connue : un handler defini dans un autre fichier de compilation est
-> signale a tort. Une forme plus exacte (resolution multi-fichiers) est prevue
-> mais n'est pas implementee. »
+> Known limitation in the draft: a handler defined in a different translation unit is incorrectly flagged. Cross-file resolution is pending.
 
 **The contradiction.** What the documentation says: each member is a function
 pointer, and the link is resolved by the **linker**, over the whole program.
@@ -201,13 +190,12 @@ What the rule did: it searched for the handler in the analysed file only and
 condemned it at **ERROR** level — a single compilation unit cannot prove that a
 symbol is missing. The first draft declared it:
 
-> « QX003 | un handler defini dans un autre fichier est signale a tort |
-> `resmgr_io_funcs_t()` »
+> QX003 | a handler defined in another file is incorrectly flagged | `resmgr_io_funcs_t()`
 
 **The test that fails on the previous code.**
-`test_qx003_handler_dans_une_autre_unite_de_compilation` — a handler defined
+`test_qx003_handler_in_another_translation_unit` — a handler defined
 in another translation unit must produce **no actionable finding**; the first
-draft produced an ERROR. `test_qx003_handler_non_defini` — the opposite side: a
+draft produced an ERROR. `test_qx003_undefined_handler` — the opposite side: a
 handler that is nowhere to be found must still be reported, and the finding
 states the exact condition ("if it is not defined in another translation unit,
 the link will fail").
@@ -227,9 +215,7 @@ as soon as the handler is defined somewhere in the analysed set.
 
 **First draft.** Commit `bfad852`:
 
-> « Limite connue : la recherche est textuelle ; un controle delegue a une
-> fonction auxiliaire, ou le nom de la fonction cite dans une chaine de
-> caracteres, ne sont pas distingues. »
+> Known limitation in the draft: a textual search cannot distinguish a check delegated to a helper from a name mentioned in a string.
 
 **The contradiction.** What the documentation says: a read handler *should*
 start with the gate call; a delegated check is still a check, and a gate
@@ -239,17 +225,16 @@ delegated to a helper of the same file was reported as a missing gate (a false
 positive), and the name of the gate quoted inside an error message was taken
 for a verification (a false negative). The first draft declared it:
 
-> « QX004 | la recherche est textuelle (chaine de caracteres, verification
-> deleguee) | `iofunc_read_verify()` »
+> QX004 | the search relies on raw text and mishandles strings and delegated checks | `iofunc_read_verify()`
 
 **The test that fails on the previous code.**
-`test_qx004_porte_deleguee_a_un_helper` — a gate delegated to a helper of the
+`test_qx004_gate_delegated_to_helper` — a gate delegated to a helper of the
 same file must produce no `QX004` finding.
-`test_qx004_porte_citee_dans_une_chaine` — a gate quoted inside a string
+`test_qx004_gate_named_in_string` — a gate quoted inside a string
 literal must **not** count as a verification.
 
 **The fix.** Commit `9706199`. The strings and the comments are blanked before
-the search, and a delegated call counts. `test_qx004_porte_acces_absente` —
+the search, and a delegated call counts. `test_qx004_missing_access_gate` —
 the detection side — still requires the finding when no gate is called at all.
 
 ### QX005 — the path mounted by `resmgr_attach()` is relative · **WARN**
@@ -266,19 +251,15 @@ the detection side — still requires the finding when no gate is called at all.
 
 **First draft.** Commit `bfad852`. The rule already existed in this form in
 the first public commit, and it already carried the reason why it is narrow —
-in French:
+in the original notes:
 
-> « une version anterieure de l'outil exigeait un point de montage sous
-> `/dev/`. C'etait **faux** : le pathname space de QNX est general, et
-> `/var/run/...`, `/tmp/...`, `/etc/...` sont des points de montage valides.
-> Signaler ces cas etait un faux positif sur du code canonique — le pire genre
-> d'erreur pour cet outil. »
+> An earlier version incorrectly required a mount point under `/dev/`. QNX supports mount points in the general pathname space. Reporting valid paths produced false positives on canonical code.
 
 That earlier version is **not** in the public git history: the public history
 starts at `bfad852`, with the rule already corrected. The statement is kept
 here because it is the reason the rule is narrow.
 
-**The test.** `test_qx005_chemin_relatif` — a relative path produces exactly
+**The test.** `test_qx005_relative_path` — a relative path produces exactly
 one WARN; `scripts/run_tests.sh` checks the same case on the example file
 (`examples/qnx80_resmgr_relative_path.c`: 1 WARN, exit code 1). **No
 correction was needed for this rule**: the test passes on the first draft and
@@ -293,11 +274,9 @@ and "is a special case of `dispatch_block()`".
 
 **First draft.** Commit `bfad852`, unchanged since:
 
-> « Pourquoi les deux API sont acceptees : l'exemple de reference de la
-> documentation QNX 8.0 utilise `resmgr_block()`, pas `dispatch_block()`.
-> Exiger l'un des deux produirait un faux positif sur le code de reference. »
+> Both APIs count. The official example uses `resmgr_block()`. Requiring `dispatch_block()` would flag the reference code.
 
-**The test.** `test_qx006_boucle_de_messages_absente` — a file that calls
+**The test.** `test_qx006_missing_message_loop` — a file that calls
 neither must be reported. It passes on the first draft and on the current code.
 
 **What the benchmark changed (11/11/2026).** The rule was written on examples
@@ -311,7 +290,7 @@ positive and changed the **level** from ERROR to **WARN**, because a file that
 holds the handlers but not the loop is a valid architecture. The message now
 says *in this file* and names `pool_attr.block_func`. The measurement is in
 [`docs/BENCHMARK.md`](BENCHMARK.md) §6; the proof that the old code fails and
-the new code passes is `test_api_resmgr_block_et_resmgr_handler`, which
+the new code passes is `test_resmgr_block_and_resmgr_handler`, which
 asserts the delegated case and the level in the same test.
 
 ### QX007 — the loop blocks but no handler is called · **WARN**
@@ -323,10 +302,9 @@ received in `ctp`" and "is a special case of `dispatch_handler()`".
 
 **First draft.** Commit `bfad852`, unchanged since:
 
-> « Sans appel a l'un des deux, le message reste en attente et le client ne
-> recoit jamais de reponse. »
+> When neither API dispatches the message, it stays pending and the client waits for a reply.
 
-**The test.** `test_qx007_dispatch_absent`. It passes on the first draft and on
+**The test.** `test_qx007_missing_dispatch`. It passes on the first draft and on
 the current code.
 
 **What the benchmark changed (11/11/2026).** Same limit as QX006: the handler
@@ -350,12 +328,9 @@ and the message says *in this file*. A delegated handler
 **First draft.** Commit `bfad852`. The level was already INFO, and the reason
 was already written:
 
-> « Pourquoi INFO et pas ERROR : un gestionnaire en **lecture seule** (pas de
-> `write`) ou en **ecriture seule** (pas de `read`) est parfaitement valide.
-> Exiger `read` et `write` en ERROR bloquait des gestionnaires valides — c'etait
-> un faux positif fatal. »
+> The slots can be left unwired for a read-only or write-only manager. Requiring both slots produced false positives on valid managers.
 
-**The test.** `test_qx008_slot_non_cable_reste_info` — an unwired slot must
+**The test.** `test_qx008_unwired_slot_remains_info` — an unwired slot must
 stay an **INFO** finding and must not change the exit code. This test did not
 exist before commit `9706199`: `RULES.md` says so — "Two rules (QX008 … and
 QX010 …) had no test of their own until this version; they have one now." It
@@ -379,12 +354,10 @@ initialiser, and report unwired slots **per table** instead of per file.
 
 **First draft.** Commit `bfad852`, unchanged since:
 
-> « Preuve de non-faux-positif : le `k` n'est retenu que s'il est connu sans
-> ambiguite (litteral, ou une seule affectation dans le handler). Dans le doute,
-> la regle ne dit rien. »
+> The rule uses the return count only when a literal or a single assignment in the handler establishes its value.
 
-**The tests.** `test_qx009_parts_superieures_a_nparts_max` (the finding must
-appear when `k > nparts_max`) and `test_qx009_parts_conformes` (it must not
+**The tests.** `test_qx009_parts_exceed_nparts_max` (the finding must
+appear when `k > nparts_max`) and `test_qx009_valid_parts_count` (it must not
 appear otherwise). Both pass on the first draft and on the current code: this
 rule was never defective.
 
@@ -398,11 +371,10 @@ rule was never defective.
 
 **First draft.** Commit `bfad852`:
 
-> « C'est le cas normal ; la sonde le signale comme information, et n'en tire
-> aucune conclusion (pas de faux "overflow"). »
+> The checker reports the usual macro form at informational level.
 
-**The tests.** `test_qx010_nombre_de_slots_est_une_macro` and
-`test_qx010_nombre_de_slots_litteral`. The first was added by commit
+**The tests.** `test_qx010_slot_count_is_macro` and
+`test_qx010_literal_slot_count`. The first was added by commit
 `9706199` (the rule had no test of its own before) and passes on the first
 draft as well: it locks the behaviour, it does not prove a correction.
 
@@ -415,13 +387,9 @@ draft as well: it locks the behaviour, it does not prove a correction.
 > "The `iofunc_func_init()` function initializes the passed connect and io
 > structures with the POSIX-layer default functions."
 
-**First draft.** Commit `bfad852`. The rule was then titled *"aucune table
-n'est initialisee par `iofunc_func_init()`"* and declared:
+**First draft.** Commit `bfad852`. The rule was then titled *"no table is initialized by `iofunc_func_init()`"* and declared:
 
-> « Limite connue : une initialisation statique a zero, ou un `memset` de la
-> table, est un choix architectural legitime (gestionnaire qui renvoie ENOSYS) ;
-> la regle produit alors un avertissement injustifie. Une forme plus fine est
-> prevue mais n'est pas implementee. »
+> Static zero initialization or `memset` is valid for a manager returning ENOSYS. The draft incorrectly warned on these cases.
 
 **The contradiction.** What the documentation says: `iofunc_func_init()`
 initialises the structures with the POSIX defaults — it is one way of
@@ -429,16 +397,15 @@ initialising a table among others, not the only one. What the rule did: it
 reported **every** table that was not filled by `iofunc_func_init()`, including
 the static ones, which C zero-initialises. The first draft declared it:
 
-> « QX011 | une table mise a zero statiquement produit un avertissement
-> injustifie | `iofunc_func_init()` »
+> QX011 | a statically zero-initialized table produces an unjustified warning | `iofunc_func_init()`
 
 **The test that fails on the previous code.**
-`test_qx011_table_mise_a_zero_statique` — a static table zeroed by C is a
+`test_qx011_statically_zero_initialized_table` — a static table zeroed by C is a
 deliberate choice; the finding `QX011` must **not** appear.
 
 **The fix.** Commit `9706199`. The rule now fires only on an **automatic**
 table that is never initialised. The other test of the rule,
-`test_qx011_table_automatique_non_initialisee`, passes on **both** versions —
+`test_qx011_uninitialized_automatic_table`, passes on **both** versions —
 by design: it is the case the rule must keep catching, and a rule that stops
 catching its own case would prove nothing.
 
@@ -456,7 +423,7 @@ itself:
 
 The rule now computes the storage duration of the declaration, reduces a
 member expression to the table it designates, and iterates over **every**
-call. The three cases are asserted in `test_qx011_table_mise_a_zero_statique`
+call. The three cases are asserted in `test_qx011_statically_zero_initialized_table`
 (the same test, so that the suite keeps its published size) and the
 measurement is in [`docs/BENCHMARK.md`](BENCHMARK.md) §6.
 
@@ -466,13 +433,13 @@ measurement is in [`docs/BENCHMARK.md`](BENCHMARK.md) §6.
 
 | Rule | What the documentation said | What the rule did | The test that failed on the previous code | Commit |
 |---|---|---|---|---|
-| QX001 | a table can be wired in four documented ways | only `.slot = handler` on a table named `io_funcs`/`dev_funcs`/`connect_funcs` → the official example was reported | `test_qx001_exemple_officiel_de_la_documentation`, `test_qx001_initialiseur_de_structure_c99` | `9706199` |
-| QX002 | `nio`/`nconnect` = entries **to fill** | compared the wired slots with the filled entries → false positive, real overflow never detected | `test_qx002_slots_cables_au_dela_des_entrees_remplies`, `test_qx002_debordement_du_tableau` | `9706199` |
-| QX003 | the link is resolved by the linker, over the whole program | condemned a handler defined in another translation unit, at ERROR level | `test_qx003_handler_dans_une_autre_unite_de_compilation`, `test_qx003_handler_non_defini` | `9706199` |
-| QX004 | a delegated check is a check; a gate quoted in a string is not | purely textual search: false positive on a delegated check, false negative on a quoted name | `test_qx004_porte_deleguee_a_un_helper`, `test_qx004_porte_citee_dans_une_chaine` | `9706199` |
-| QX006 | the loop may be delegated to a thread pool; a project may hold it in another file | looked for a **call** only, and condemned the absence of a loop at ERROR level | `test_api_resmgr_block_et_resmgr_handler` (delegated case) | 11/11/2026 |
-| QX007 | the handler may live in another translation unit | condemned the absence of a handler at ERROR level | `test_api_resmgr_block_et_resmgr_handler` (level) | 11/11/2026 |
-| QX011 | `iofunc_func_init()` is one way of initialising a table | warned about every table not filled by it, including the static ones (zero-initialised by C), the tables that are members of a structure, and the tables filled by a second call | `test_qx011_table_mise_a_zero_statique` | `9706199` (extended 11/11/2026) |
+| QX001 | a table can be wired in four documented ways | only `.slot = handler` on a table named `io_funcs`/`dev_funcs`/`connect_funcs` → the official example was reported | `test_qx001_official_documentation_example`, `test_qx001_c99_struct_initializer` | `9706199` |
+| QX002 | `nio`/`nconnect` = entries **to fill** | compared the wired slots with the filled entries → false positive, real overflow never detected | `test_qx002_wired_slots_beyond_filled_entries`, `test_qx002_table_overflow` | `9706199` |
+| QX003 | the link is resolved by the linker, over the whole program | condemned a handler defined in another translation unit, at ERROR level | `test_qx003_handler_in_another_translation_unit`, `test_qx003_undefined_handler` | `9706199` |
+| QX004 | a delegated check is a check; a gate quoted in a string is not | purely textual search: false positive on a delegated check, false negative on a quoted name | `test_qx004_gate_delegated_to_helper`, `test_qx004_gate_named_in_string` | `9706199` |
+| QX006 | the loop may be delegated to a thread pool; a project may hold it in another file | looked for a **call** only, and condemned the absence of a loop at ERROR level | `test_resmgr_block_and_resmgr_handler` (delegated case) | 11/11/2026 |
+| QX007 | the handler may live in another translation unit | condemned the absence of a handler at ERROR level | `test_resmgr_block_and_resmgr_handler` (level) | 11/11/2026 |
+| QX011 | `iofunc_func_init()` is one way of initialising a table | warned about every table not filled by it, including the static ones (zero-initialised by C), the tables that are members of a structure, and the tables filled by a second call | `test_qx011_statically_zero_initialized_table` | `9706199` (extended 11/11/2026) |
 
 The commit column says **which version corrected the rule**: the five first
 rows were corrected by `9706199` (the examples); the two last rows and the
@@ -502,7 +469,7 @@ FAILED (failures=11)
 
 The **eleven** failures are the ten tests that cover the five corrected rules
 (the nine named in the table of § 3, plus
-`test_qx001_table_nulle_a_l_attach`), plus `test_summary_line_is_english` (the
+`test_qx001_null_table_at_attach`), plus `test_summary_line_is_english` (the
 first draft printed `RESULTAT: 5 constat(s), 0 ERROR, 0 WARN`; the current code
 prints `RESULT: 5 finding(s), 0 ERROR, 0 WARN` — the same commit made the tool
 English-only, which the contest rules require).
@@ -584,7 +551,7 @@ their messages and their tests are untouched: the same 27 tests pass.
 
 **A test that passes on both versions is not a proof of a correction.** That
 is why the table of § 3 names, for each corrected rule, the test that
-**failed** on the previous code — and why `test_qx011_table_automatique_non_initialisee`
+**failed** on the previous code — and why `test_qx011_uninitialized_automatic_table`
 is described above as a test that passes on both: it guards the case the rule
 must keep catching, not a correction.
 

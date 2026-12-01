@@ -1,0 +1,20 @@
+name: QX-PROBE pull request scan
+description: Analyze changed C files and write a SARIF report
+outputs:
+  sarif:
+    description: Path to the generated SARIF report
+    value: ${{ steps.scan.outputs.sarif }}
+runs:
+  using: composite
+  steps:
+    - name: Scan changed C files
+      id: scan
+      if: github.event_name == 'pull_request'
+      shell: bash
+      env:
+        QX_ACTION_PATH: ${{ github.action_path }}
+        QX_BASE: ${{ github.event.pull_request.base.sha }}
+        QX_HEAD: ${{ github.event.pull_request.head.sha }}
+      run: |
+        python -B "$QX_ACTION_PATH/scripts/pr_sarif.py" "$QX_BASE" "$QX_HEAD"
+        echo 'sarif=qx-probe.sarif' >> "$GITHUB_OUTPUT"

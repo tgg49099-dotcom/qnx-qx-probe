@@ -378,16 +378,16 @@ code**:
 
 | Rule | Defect corrected | Test that proves it |
 |---|---|---|
-| QX001 | the official example of the documentation was reported; C99 initialisers were invisible | `test_qx001_exemple_officiel_de_la_documentation`, `test_qx001_initialiseur_de_structure_c99`, `test_qx001_table_nulle_a_l_attach` |
-| QX002 | "slots wired" was compared to "entries filled"; the real overflow was never detected | `test_qx002_slots_cables_au_dela_des_entrees_remplies`, `test_qx002_debordement_du_tableau` |
-| QX003 | a handler defined in another translation unit was condemned | `test_qx003_handler_dans_une_autre_unite_de_compilation`, `test_qx003_handler_non_defini` |
-| QX004 | a delegated check was missed; a gate quoted in a string counted | `test_qx004_porte_deleguee_a_un_helper`, `test_qx004_porte_citee_dans_une_chaine` |
-| QX006 | a loop delegated to a thread pool (`pool_attr.block_func = &resmgr_block`) was not recognised; a resource manager split over several files was condemned at ERROR level | `test_api_resmgr_block_et_resmgr_handler` (the delegated case is asserted in the same test), `test_qx006_boucle_de_messages_absente` |
-| QX007 | the same limit as QX006: the handler may live in another translation unit | `test_api_resmgr_block_et_resmgr_handler`, `test_qx007_dispatch_absent` |
+| QX001 | the official example of the documentation was reported; C99 initialisers were invisible | `test_qx001_official_documentation_example`, `test_qx001_c99_struct_initializer`, `test_qx001_null_table_at_attach` |
+| QX002 | "slots wired" was compared to "entries filled"; the real overflow was never detected | `test_qx002_wired_slots_beyond_filled_entries`, `test_qx002_table_overflow` |
+| QX003 | a handler defined in another translation unit was condemned | `test_qx003_handler_in_another_translation_unit`, `test_qx003_undefined_handler` |
+| QX004 | a delegated check was missed; a gate quoted in a string counted | `test_qx004_gate_delegated_to_helper`, `test_qx004_gate_named_in_string` |
+| QX006 | a loop delegated to a thread pool (`pool_attr.block_func = &resmgr_block`) was not recognised; a resource manager split over several files was condemned at ERROR level | `test_resmgr_block_and_resmgr_handler` (the delegated case is asserted in the same test), `test_qx006_missing_message_loop` |
+| QX007 | the same limit as QX006: the handler may live in another translation unit | `test_resmgr_block_and_resmgr_handler`, `test_qx007_missing_dispatch` |
 | QX001, QX004, QX005, QX006, QX007, QX011 (v8) | measured on 9 resource managers of a published QNX 6.4 source tree: 21 false ERROR and 10 false WARN on correct code (the one ERROR left is real) (handler files, a loop or a gate helper in another file, the root path `""`, a block-scope `extern` table, an OCB of its own) | `tests/test_multifile.py` (19 tests, 15 red on v7) |
 | QX001 (v9) | `resmgr_attach()` with a NULL path (framework set-up only, no table bound) was reported twice in procnto | `tests/test_multifile.py`, class `FrameworkOnlyAttach` (4 tests, 1 red on v8) |
 | QX001 (v10) | the mount-only registration of the official guide (`_FTYPE_MOUNT`, `_RESMGR_FLAG_FTYPEONLY`, no I/O table) was reported | same class, 2 more tests (red on v9) |
-| QX011 | a static (zero-initialised) table was warned about; a table that is a member of a structure was called "automatic"; only the first `iofunc_func_init()` call was read | `test_qx011_table_mise_a_zero_statique` (it also covers the member case and the second call), `test_qx011_table_automatique_non_initialisee` |
+| QX011 | a static (zero-initialised) table was warned about; a table that is a member of a structure was called "automatic"; only the first `iofunc_func_init()` call was read | `test_qx011_statically_zero_initialized_table` (it also covers the member case and the second call), `test_qx011_uninitialized_automatic_table` |
 
 The last three rows come from the **benchmark on real code** — 17 resource
 managers written by other people, seven of them published by QNX or

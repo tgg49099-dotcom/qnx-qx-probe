@@ -33,7 +33,7 @@
  *                 gate is missing
  *   exit code 1
  *
- * The file is used by tests/test_qx_probe.py (test_qx004_porte_acces_absente)
+ * The file is used by tests/test_qx_probe.py (test_qx004_missing_access_gate)
  * and by the demonstration video, so that both can be replayed from the
  * public repository.
  */

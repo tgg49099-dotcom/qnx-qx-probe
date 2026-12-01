@@ -1,82 +1,43 @@
-# QX-PROBE — a static checker for the QNX 8.0 resource-manager protocol
+# QX-PROBE
 
-**The bug it catches.** In a QNX 8.0 resource manager, a `read` handler
-that never calls `iofunc_read_verify()` serves data to a client that opened
-the device **for writing only**. The compiler says nothing and the tests
-pass. QX-PROBE found exactly that in **QNX's own public code**
-([rpi-thermal](https://gitlab.com/qnx/projects/rpi-thermal), commit
-`4ba4fdc`, the file read from its public repository, nothing run):
+QX-PROBE flags deviations from the documented QNX 8.0 resource-manager protocol in C before you boot the target.
 
-```console
-ERROR QX004 rpi-thermal/rpi_thermal.c:465: resmgr_read() never calls iofunc_read_verify(): the access gate is missing
-```
+## See it in 2 minutes
 
-That file is one of **17 real resource managers written by other people**
-(seven of them by QNX or BlackBerry) in the benchmark: **one true positive,
-no false positive** on the current version
-([docs/BENCHMARK.md](docs/BENCHMARK.md), section 5 says what it does and
-does not mean).
-
-**Watch it:** [the demonstration video on YouTube](https://youtu.be/KV9WrWV5h7k)
-(1 min 30). **Try it in three commands**, with Python 3 only — no QNX SDK,
-no board, nothing to install:
-
-```console
-$ git clone https://github.com/tgg49099-dotcom/qnx-qx-probe && cd qnx-qx-probe
-$ python3 -I qx_probe.py tests/fixtures/qnx80_resmgr_qx004_no_gate.c   # 1 ERROR, exit code 1
-$ python3 -I qx_probe.py examples/qnx80_resmgr_official_example.c      # 0 ERROR, 0 WARN, exit code 0
-```
-
-[Rule reference](RULES.md) · [QNX 8.0 build and target evidence](docs/QNX8-PROOF.md) · [Benchmark](docs/BENCHMARK.md)
-
----
-
-QX-PROBE reads C code and reports the **resource-manager bugs you cannot
-afford** in a QNX 8.0 driver: a read handler that never calls
-`iofunc_read_verify()`, a message loop that blocks without dispatching, a
-reply that returns more parts than the IOV holds.
-
-It is a **host** tool: it runs on Linux, macOS or Windows, it has **no
-dependency** and it asks for **neither a QNX SDK nor a QNX board**. That is
-what makes it usable in a continuous-integration chain, or for a jury that
-has no hardware.
-
-```console
-$ python3 -I qx_probe.py tests/fixtures/qnx80_resmgr_qx004_no_gate.c
-ERROR QX004  tests/fixtures/qnx80_resmgr_qx004_no_gate.c:52: qx_read() never calls iofunc_read_verify(): the access gate is missing
-...
-RESULT: 6 finding(s), 1 ERROR, 0 WARN
-```
-
-Nothing has to be installed to use it. If you prefer a command of its own,
-`pip install .` reads `pyproject.toml` and gives you the `qx-probe` entry
-point — the same tool, the same exit codes. Recent Debian, Ubuntu and
-Homebrew Pythons refuse a bare `pip install` outside a virtual environment
-(PEP 668, "externally-managed-environment"), so create one first (on
-Windows: `py -m venv .venv` then `.venv\Scripts\activate`):
-
-```console
-$ python3 -m venv .venv
-$ . .venv/bin/activate
-$ pip install .
-$ qx-probe tests/fixtures/qnx80_resmgr_qx004_no_gate.c
-ERROR QX004  tests/fixtures/qnx80_resmgr_qx004_no_gate.c:52: qx_read() never calls iofunc_read_verify(): the access gate is missing
-...
-RESULT: 6 finding(s), 1 ERROR, 0 WARN
-```
-
-Every finding points at a line (`file:line:`, the gcc format), so a click in
-VS Code, in the Eclipse-based QNX Momentics IDE or in a CI log opens the
-source line. On the official QNX example, the same command reports nothing
-actionable (`0 ERROR, 0 WARN`, exit code 0).
-
-The three things the contest rules ask a submission to state:
-
-| | |
+| Route | Start here |
 |---|---|
-| **QNX version** | **QNX SDP 8.0** — every rule is backed by a page of the BlackBerry QNX SDP 8.0 C Library Reference (14 pages, 36 quotations, re-read on 12 and 14 November 2026 and re-verified on 17 November 2026) |
-| **Target** | the tool itself is a **host** tool (Linux, macOS, Windows); the C examples target **QNX 8.0 on QEMU x86_64** (`qcc -Vgcc_ntox86_64`) |
-| **Toolchain** | **Python 3, standard library only**, for the tool; **`qcc` from the SDP 8.0**, for the C examples — whose compilation is **MEASURED** since 24 November 2026 (the free non-commercial *QNX Everywhere* licence): the three examples compile with `qcc -Vgcc_ntox86_64`, and the binaries are QNX 8.0 ELF executables |
+| Page | Run `python3 -B demo/serve.py`, then open [the local judge page](http://127.0.0.1:8765/). Pick an example, paste C, or expand the dated target evidence. |
+| Offline terminal | Run `python3 qx_probe.py --demo` for the faulty handler, corrected handler, official example and archived serial replay. |
+| Live QNX target | Run `./demo.sh` after loading the QNX SDK environment or setting `QNX_SDP` to the SDK root. The script uses QEMU and a serial console. Without the SDK, it runs the offline demo. |
+
+## For judges
+
+| Criterion | Evidence | Repository file |
+|---|---|---|
+| Technological Implementation | Golden, regression and output-format tests run without the SDK. | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+| Design | The local page puts editable examples and dated target output together. | [demo/index.html](demo/index.html) |
+| Potential Impact | A pinned public corpus shows where the checker finds a missing documented read check. | [docs/BENCHMARK.md](docs/BENCHMARK.md) |
+| Innovation & AI Creativity | The AI-assisted rule review records where corpus evidence overturned initial assumptions. | [docs/AI-ASSISTED-RULES.md](docs/AI-ASSISTED-RULES.md) |
+| Bonus QNX-specific | The serial capture records both interrupt API return values on the x86-64 target. | [Dated serial capture](proofs/target-2026-12/2026-12-01T083932Z-x86_64-serial.log) |
+| Bonus Codelab | A hands-on exercise walks through a resource manager and its diagnostics. | [docs/CODELAB.md](docs/CODELAB.md) |
+
+| Build detail | Configuration |
+|---|---|
+| QNX version | QNX SDP 8.0 and QNX OS 8.0. [Build and target evidence](docs/QNX8-PROOF.md) |
+| Target | QEMU x86-64 using a serial console. [Live demo](demo.sh) |
+| Toolchain | Python standard library for PROBE and `qcc -Vgcc_ntox86_64` for the live witness. [Live demo](demo.sh) |
+
+The static finding in `rpi-thermal` is a deviation from the documented pattern.
+The upstream report and a before/after target measurement are pending.
+
+[Rule reference](RULES.md) · [CI and SARIF](docs/CI.md) · [Archived target evidence](proofs/target-2026-12/README.md)
+
+```console
+$ python3 qx_probe.py tests/fixtures/qnx80_resmgr_qx004_no_gate.c
+ERROR QX004  tests/fixtures/qnx80_resmgr_qx004_no_gate.c:52: qx_read() never calls iofunc_read_verify(): the access gate is missing
+```
+
+The Python CLI also supports `--format json` and `--format sarif`.
 
 ## The golden rule: zero false positives
 
@@ -123,7 +84,7 @@ The official QNX SDP 8.0 sources are in [RULES.md](RULES.md).
 
 QX020 flags a gap between legacy interrupt code and the QNX 8.0 documentation and advises migration to `InterruptAttachThread()`. QNX 8.0 no longer supports interrupt service routines (ISRs). On 30 November 2026, a call to `InterruptAttach()` compiled and linked with QNX SDP 8.0 qcc for aarch64le. [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
 
-See the [Raspberry Pi driver capture](media/devpost/gallery-qx020.png) and the [command and raw output](medias/PREUVES-QX020.md).
+See the [Raspberry Pi driver capture](media/devpost/gallery-qx020.png) and the [command and raw output](medias/QX020-EVIDENCE.md).
 
 Exit code: `0` if there is no actionable finding, `1` if there is at least
 one `ERROR` or `WARN`, `2` if the call is malformed. `INFO` findings never
@@ -318,7 +279,7 @@ SDP 8.0 licence existed, and that shot was **removed** rather than replaced
 with a screen capture — **no compiler output was simulated**. The
 compilation and the run were measured afterwards, with the licence (24 and
 25 November 2026): their proof is **[docs/QNX8-PROOF.md](docs/QNX8-PROOF.md)**
-and the fourth gallery picture, `media/qx-proof-4-qnx8-cible.png`. The shot list and the
+and the fourth gallery picture, `media/qx-proof-4-qnx8-target.png`. The shot list and the
 honest reservations about it are in **[video/SCENARIO.md](video/SCENARIO.md)**.
 
 ## Licence

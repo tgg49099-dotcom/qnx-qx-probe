@@ -203,7 +203,7 @@ It needs `ffmpeg` and `pillow` (`pip install pillow`), nothing else — no QNX
 SDK, no board, no licence. It reads the table above, reads the second public
 copy of the same 18 sentences (`video/SCENARIO.md`), checks that they agree,
 extracts the 18 frames from `media/qx-demo-v3.mp4`, re-renders the expected
-text and compares the pixels; then it runs the contre-épreuve against the
+text and compares the pixels; then it runs the negative control against the
 wrong text and refuses to pass if the two are not clearly separated.
 
 ## 9. AI — no clause to declare

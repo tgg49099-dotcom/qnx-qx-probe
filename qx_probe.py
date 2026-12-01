@@ -10,6 +10,7 @@ rule: ZERO false positives — a rule that misreports canonical QNX 8.0 code
 is worse than a missing rule.
 
 Usage:  python3 -I qx_probe.py [--format text|json|sarif] <file.c> [file.c ...]
+        python3 qx_probe.py --demo
 Exit:   0 = no actionable finding, 1 = at least one ERROR or WARN finding,
         2 = bad usage.  INFO never changes the exit code.
 """
@@ -1158,6 +1159,54 @@ def analyse_sources(sources: list[tuple[str, str]]) -> list[Finding]:
     return findings
 
 
+DEMO_CASES = (
+    ("Faulty resource manager", "tests/fixtures/qnx80_resmgr_qx004_no_gate.c"),
+    ("Corrected resource manager", "examples/qnx80_resmgr_minimal.c"),
+    ("Official documentation example", "examples/qnx80_resmgr_official_example.c"),
+)
+
+
+def demo_cases(root):
+    for title, path in DEMO_CASES:
+        yield title, path, (root / path).read_text(encoding="utf-8")
+
+
+def replay_logs(root):
+    proofs = root / "proofs"
+    paths = [*proofs.glob("target-*/*-serial.log"), *proofs.glob("rpi-thermal/*-serial.log")]
+    for path in sorted(paths, key=lambda p: p.name):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{6}Z-[\w-]+-serial\.log", path.name):
+            continue
+        # The serial stream may contain terminal control bytes from startup.
+        data = path.read_text(encoding="utf-8", errors="replace")
+        display = "".join(c for c in data if c in "\n\t" or c.isprintable())
+        yield path.relative_to(proofs).as_posix(), display
+
+
+def demo() -> int:
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent
+    for act, (title, path, source) in enumerate(demo_cases(root), 1):
+        print(f"Act {act} - {title} ({path})")
+        findings = analyse_sources([(path, source)])
+        actionable = [f for f in findings if f.level in {"ERROR", "WARN"}]
+        for finding in actionable:
+            print(f"{finding.level} {finding.code} {finding.loc()}: {finding.message}")
+        print(f"Actionable findings: {len(actionable)}\n")
+
+    print("Act 4 - REPLAY of archived QNX target logs (UTC)")
+    logs = list(replay_logs(root))
+    if not logs:
+        print("No archived target serial logs are available.")
+    for name, display in logs:
+        print(f"--- {name} ---")
+        print(display.rstrip())
+    if not any(name.startswith("rpi-thermal/") for name, _ in logs):
+        print("No archived rpi-thermal before/after target measurement is included.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     # argv defaults to sys.argv so that the console entry point declared in
     # pyproject.toml (the `qx-probe` command) can call main() with no
@@ -1165,6 +1214,8 @@ def main(argv: list[str] | None = None) -> int:
     if argv is None:
         argv = sys.argv
     args = argv[1:]
+    if args == ["--demo"]:
+        return demo()
     fmt = "text"
     paths = []
     k = 0

@@ -62,3 +62,17 @@ This workflow is an example for your project: it is **not run** in this
 repository, and it has not been measured on GitHub. What is measured here is
 the SARIF document itself (`tests/test_output_formats.py`, and the schema
 check above).
+
+## Pull request composite action
+
+Run the repository's [composite action](../action.yml) in a `pull_request`
+workflow with Python on `PATH` and a checkout using `fetch-depth: 0`.
+Use `permissions: contents: read` and disable persisted checkout credentials.
+The scan reads the changed C blobs from the PR head and writes
+`qx-probe.sarif` in the workspace. Its `sarif` output is the relative path
+for a subsequent artifact or code scanning step. Findings remain in the
+report and do not fail the action. Keep the workflow on the ordinary
+`pull_request` event when scanning contributions.
+
+The [offline CI matrix](../.github/workflows/ci.yml) uses the standard-library
+test runner. Windows runs the Python checks and skips the POSIX shell fixtures.

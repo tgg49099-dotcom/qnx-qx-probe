@@ -29,6 +29,7 @@ exit 0
 """
 
 
+@unittest.skipUnless(os.name == "posix", "requires a POSIX shell fixture")
 class BuildScript(unittest.TestCase):
 
     def run_build(self, target, variants="gcc_ntox86_64 gcc_ntoaarch64le"):

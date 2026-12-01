@@ -1,6 +1,6 @@
-# Artefacts de compilation
+# Build artifacts
 build/
-proofs/
+proofs/*
 *.o
 *.so
 *.elf
@@ -10,7 +10,7 @@ __pycache__/
 *.pyc
 *.egg-info/
 
-# Fichiers temporaires
+# Temporary files
 *.tmp
 *.log
 
@@ -22,3 +22,12 @@ qnx-setup-*.run
 qnx-setup-*.run.part
 /qnx800/
 /qnx/
+
+# Archived serial evidence
+!proofs/target-*/
+!proofs/target-*/*-serial.log
+!proofs/target-*/README.md
+/qx-probe.sarif
+!proofs/rpi-thermal/
+!proofs/rpi-thermal/*-serial.log
+!proofs/rpi-thermal/RESULT.md

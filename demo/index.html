@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QX-PROBE · Judge walkthrough</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui; background: #10191d; color: #e5eeed; }
+  body { margin: 3rem auto; padding: 0 1.2rem; max-width: 62rem; }
+  h1 { font-size: clamp(2.4rem, 8vw, 4.5rem); margin: 0; letter-spacing: -.06em; }
+  h2 { margin-top: 2rem; }
+  p, label { color: #b6c8c8; }
+  button, select { font: inherit; padding: .55rem .8rem; border-radius: .4rem; border: 1px solid #47716d; }
+  button { background: #99e4cc; color: #102620; font-weight: 700; cursor: pointer; }
+  textarea, pre { background: #17252a; border: 1px solid #395358; border-radius: .5rem; padding: .85rem; }
+  textarea { box-sizing: border-box; display: block; width: 100%; margin: .8rem 0; font: .9rem monospace; }
+  pre { font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  summary { cursor: pointer; color: #99e4cc; }
+  details { margin-bottom: .6rem; }
+  table { width: 100%; text-align: left; border-collapse: collapse; }
+  th, td { padding: .65rem .5rem; border-bottom: 1px solid #395358; }
+</style>
+<main>
+<h1>QX-PROBE</h1>
+<p>Check QNX 8.0 resource-manager code against the documented protocol.</p>
+<section aria-labelledby="check">
+<h2 id="check">Try the checker</h2>
+<label for="examples">Example</label>
+<select id="examples"></select>
+<textarea id="source" aria-label="C source" rows="12" spellcheck="false"></textarea>
+<button id="analyse" type="button" disabled>Analyze C source</button>
+<pre id="result" aria-live="polite">Loading examples…</pre>
+</section>
+<section>
+<h2>QNX target evidence</h2>
+<p>Archived serial output in UTC. Open a row to read the run.</p>
+<table>
+<thead><tr><th scope="col">Capture</th><th scope="col">Serial output</th></tr></thead>
+<tbody id="logs"></tbody>
+</table>
+<p id="rpi-status" hidden>No archived rpi-thermal before/after target measurement is included.</p>
+</section>
+</main>
+<script>
+const pick = document.querySelector('#examples');
+const source = document.querySelector('#source');
+const result = document.querySelector('#result');
+const button = document.querySelector('#analyse');
+const logs = document.querySelector('#logs');
+let examples = [];
+let request = 0;
+
+async function analyze() {
+  const id = ++request;
+  button.disabled = true;
+  try {
+    const response = await fetch('/analyze', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({source: source.value})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    const lines = data.findings.filter(f => f.level !== 'INFO')
+      .map(f => `${f.level} ${f.code} · line ${f.line} · ${f.message}`);
+    if (id !== request) return;
+    result.textContent = [`Actionable findings: ${lines.length}`, ...lines].join('\n');
+  } catch (error) {
+    if (id === request) result.textContent = error.message;
+  } finally {
+    if (id === request) button.disabled = false;
+  }
+}
+
+function showExample() {
+  source.value = examples[Number(pick.value)][1];
+  analyze();
+}
+
+pick.addEventListener('change', showExample);
+button.addEventListener('click', analyze);
+fetch('/data').then(response => response.json()).then(data => {
+  examples = data.examples;
+  examples.forEach(([title], index) => pick.add(new Option(title, index)));
+  if (!data.logs.length) {
+    const cell = logs.insertRow().insertCell();
+    cell.colSpan = 2;
+    cell.textContent = 'No archived target serial logs are available.';
+  }
+  document.querySelector('#rpi-status').hidden =
+    data.logs.some(([name]) => name.startsWith('rpi-thermal/'));
+  for (const [name, content] of data.logs) {
+    const row = logs.insertRow();
+    row.insertCell().textContent = name;
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    const body = document.createElement('pre');
+    summary.textContent = 'REPLAY';
+    body.textContent = content;
+    details.append(summary, body);
+    row.insertCell().append(details);
+  }
+  showExample();
+}).catch(error => { result.textContent = error.message; });
+</script>
+</html>

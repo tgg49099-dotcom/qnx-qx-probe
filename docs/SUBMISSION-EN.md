@@ -56,7 +56,7 @@ _Measured: 48 characters (DevPost limit: 60)._
 ## 2. Tagline
 
 <!-- DEBUT:TAGLINE -->
-A linter for QNX 8.0 resource managers: finds the protocol bugs the compiler cannot see. Every rule cites its official QNX 8.0 page.
+A linter for QNX 8.0 resource managers: finds protocol deviations the compiler cannot see. Every rule cites its official QNX 8.0 page.
 <!-- FIN:TAGLINE -->
 
 _Measured: 132 characters (DevPost limit: 140)._
@@ -101,9 +101,9 @@ Try it out: https://github.com/tgg49099-dotcom/qnx-qx-probe
 ## 5. "What it does" — the description field
 
 <!-- DEBUT:WHATITDOES -->
-QX-PROBE found a real bug in QNX's own code: on 17 resource managers published by other people, 7 by QNX or BlackBerry, it reports one error - a missing access gate in rpi_thermal.c, a file QNX publishes. A client can read what it should not, and the compiler sees nothing.
+QX-PROBE found a deviation from the documented pattern in QNX's public rpi_thermal.c. The read handler omits the documented access check. The upstream report and a before/after target measurement are pending.
 
-That is the class of bug it hunts, in a QNX 8.0 resource manager: drop the iofunc_read_verify() call and a client reads what it must not; block the dispatch loop and the client hangs.
+The checker detects a missing iofunc_read_verify() call or a message loop that blocks without dispatching.
 
 QX-PROBE is a single-file, dependency-free linter for QNX 8.0 resource-manager C code: it runs on Linux, macOS or Windows, needs no SDK or hardware, and fits in CI. Its 11 protocol rules and one migration advisory each cite the official QNX SDP 8.0 page they come from.
 
@@ -136,7 +136,7 @@ no rule and no document, and each one is a complete submission on its own.
 
 A QNX 8.0 resource manager is the part of a system that owns a device: the automotive ECU, the train controller, the medical ventilator. Its protocol is written in prose, and the mistakes that matter most are invisible to the compiler.
 
-Forget the access gate and a client reads what it must not. Block in the dispatch loop without dispatching and the client waits forever. Return more parts than the IOV holds and the reply is corrupted. In each case the code compiles, links, boots and passes review: iofunc_read_verify() is an ordinary function call that returns an int, so the compiler has nothing to say.
+Omitting the documented read check leaves its validation to other code. Block in the dispatch loop without dispatching and the client waits forever. Return more parts than the IOV holds and the reply is corrupted. In each case the code compiles, links, boots and passes review: iofunc_read_verify() is an ordinary function call that returns an int, so the compiler has nothing to say.
 
 The teams who write these drivers are usually small teams whose expertise is the product, not the QNX resource-manager protocol. Nothing in the toolchain tells them that a read handler is missing its access gate, so the defect is found in the field — on a vehicle, in a hospital — instead of in the build.
 
@@ -467,7 +467,7 @@ it in this order:
 | 1 | Thumbnail (step 2) | `media/devpost/thumbnail-3x2.png` | https://raw.githubusercontent.com/tgg49099-dotcom/qnx-qx-probe/main/media/devpost/thumbnail-3x2.png | — |
 | 2 | Image gallery (step 3) | `media/devpost/gallery-1-real-corpus.png` | https://raw.githubusercontent.com/tgg49099-dotcom/qnx-qx-probe/main/media/devpost/gallery-1-real-corpus.png | QX-PROBE on 17 public QNX resource managers, each pinned to a commit: one real missing access gate (QX004). |
 | 3 | Image gallery (step 3) | `media/devpost/gallery-2-official-example.png` | https://raw.githubusercontent.com/tgg49099-dotcom/qnx-qx-probe/main/media/devpost/gallery-2-official-example.png | The official example of the QNX 8.0 documentation: no ERROR, no WARN. |
-| 4 | Image gallery (step 3) | `media/devpost/gallery-3-qnx8-cible.png` | https://raw.githubusercontent.com/tgg49099-dotcom/qnx-qx-probe/main/media/devpost/gallery-3-qnx8-cible.png | RAN ON QNX 8.0: the three binaries attached /dev/qxprobe-demo, /var/run/qxprobe-status and /dev/qxprobe-official on a QNX 8.0.0 x86pc target. |
+| 4 | Image gallery (step 3) | `media/devpost/gallery-3-qnx8-target.png` | https://raw.githubusercontent.com/tgg49099-dotcom/qnx-qx-probe/main/media/devpost/gallery-3-qnx8-target.png | RAN ON QNX 8.0: the three binaries attached /dev/qxprobe-demo, /var/run/qxprobe-status and /dev/qxprobe-official on a QNX 8.0.0 x86pc target. |
 
 The fourth picture is the one a judge most needs: the three binaries built
 by the real `qcc`, run on a live QNX 8.0 target, each resource manager
@@ -524,7 +524,7 @@ This is the mapping, so that nothing is left to chance.
 |---|---|
 | **Technological Implementation** | § 7: a dependency-free analyser, eleven rules each backed by an official QNX 8.0 page, a two-sided host suite of 85 tests, a benchmark on 17 real QNX resource managers, and a QNX 8.0 build and run measured on a live QNX 8.0 target (`qcc -Vgcc_ntox86_64 -Werror`), proved command by command rather than faked. |
 | **Design** | § 5, § 9 and § 12: one command to install, one command to run the public host suite (`bash scripts/run_tests.sh`), one exit code to plug into CI, a repository where the rules, the tutorial and the submission text are written for the judge. |
-| **Potential Impact** | § 6: the access gate that lets a client read what it must not, in the automotive, medical and industrial systems where QNX runs; the check moves from the field to the build, at no cost and without hardware. |
+| **Potential Impact** | § 6: the documented read check, in the automotive, medical and industrial systems where QNX runs; the check moves from the field to the build, at no cost and without hardware. |
 | **Innovation & AI Creativity** | The unusual half of the method: the tool is built so that a rule which cannot be justified by an official QNX 8.0 page is **removed** rather than kept, and the rules known to be imperfect are published as such, limits included. The rules were drafted with an AI agent; each one was kept only if an official QNX 8.0 page justified it, and the removals are human decisions. The AI assistance is declared in the README and in the NOTICE, and it is now a public, replayable proof: `docs/AI-ASSISTED-RULES.md` gives, for each of the 11 rules, the official page and the sentence it relies on, the first draft of the rule, and the test that fails on the previous code (11 failures out of 27 measured on 07/11/2026 against the code before commit `9706199`, 4 failures measured on 11/11/2026 after the benchmark, and 12 failures out of 13 measured on 14/11/2026 against commit `ef17d75` - these three are in `docs/AI-ASSISTED-RULES.md`; a fourth one, 4 failures out of 8 measured on 14/11/2026 against commit `268f157` on the robustness file, is replayed by `git show 268f157:qx_probe.py > qx_probe.py && python3 -I tests/test_robustness.py`) and passes on the current one; `scripts/benchmark-corpus.py` replays the measurement on 17 real resource managers, 7 of them published by QNX or BlackBerry themselves. The only factual sources are the official documentation and the public code of 13 repositories. |
 
 ## 17. Where every figure comes from

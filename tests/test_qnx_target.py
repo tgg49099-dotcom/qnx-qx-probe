@@ -117,6 +117,7 @@ else:
 """
 
 
+@unittest.skipUnless(os.name == "posix", "requires a POSIX shell fixture")
 class ProofScript(unittest.TestCase):
 
     def run_proof(self, mode):
@@ -133,7 +134,7 @@ class ProofScript(unittest.TestCase):
         q.chmod(0o755)
         (sdp / "qnxsdp-env.sh").write_text(
             'QNX_HOST="%s/host"; export QNX_HOST\nPATH="$QNX_HOST/bin:$PATH"; export PATH\n' % sdp)
-        env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp / "home"),
+        env = {"PATH": os.pathsep.join((str(pathlib.Path(sys.executable).parent), os.defpath)), "HOME": str(tmp / "home"),
                "FAKE_QCC_MODE": mode, "FAKE_QCC_HELPER": str(REPO / "tests")}
         r = subprocess.run(["bash", str(repo / "scripts" / "qnx8-proof.sh"),
                             "--out", str(tmp / "proofs")],

@@ -249,9 +249,9 @@ python3 -I "$ROOT/qx_probe.py" \
   "$ROOT/examples/qnx80_resmgr_minimal.c" \
   "$ROOT/examples/qnx80_resmgr_readonly.c" \
   "$ROOT/examples/qnx80_resmgr_official_example.c" \
-  > "$DIR/03-linter-exemples.txt" 2>&1
+  > "$DIR/03-example-findings.txt" 2>&1
 rc_lint=$?
-cat "$DIR/03-linter-exemples.txt"
+cat "$DIR/03-example-findings.txt"
 echo "exit code of the linter: $rc_lint"
 
 echo
@@ -259,8 +259,8 @@ echo "---- 4/6  the checksums of what was built ----"
 {
   echo "# sha256 of the binaries built by qcc -V$VARIANT"
   sha256sum "$ROOT"/build/"$TARGET"/* 2>/dev/null
-} > "$DIR/04-sha256-binaires.txt" 2>&1
-cat "$DIR/04-sha256-binaires.txt"
+} > "$DIR/04-binary-sha256.txt" 2>&1
+cat "$DIR/04-binary-sha256.txt"
 
 echo
 echo "---- 5/6  are they QNX 8.0 executables? (ELF header read by python3) ----"
@@ -283,7 +283,7 @@ fi
 
 echo
 echo "---- 6/6  QNX 8.0 target execution ----"
-echo "NOT MEASURED: this script checks the build and ELF headers." | tee "$DIR/06-run-cible.txt"
+echo "NOT MEASURED: this script checks the build and ELF headers." | tee "$DIR/06-target-run.txt"
 rc_run=3
 
 {
@@ -311,7 +311,7 @@ if [ "$rc_build" -eq 0 ] && [ "$rc_lint" -eq 0 ] && [ "$rc_elf" -eq 0 ]; then
   fi
   echo "VERDICT: THE EXAMPLES BUILD FOR QNX 8.0 ($VARIANT) AND THE LINTER RUNS ON THEM"
   echo "         the 3 binaries are QNX 8.0 $TARGET executables (ELF header checked)"
-  echo "         the run on a QNX 8.0 target is NOT MEASURED (see 06-run-cible.txt)"
+  echo "         the run on a QNX 8.0 target is NOT MEASURED (see 06-target-run.txt)"
   echo "         the real output is in $DIR"
   exit 0
 fi

@@ -62,13 +62,13 @@ def mutate(name, old, new):
 class TestNoFalsePositive(unittest.TestCase):
     """Valid QNX 8.0 code must trigger no actionable finding."""
 
-    def test_exemple_canonique_minimal(self):
+    def test_minimal_canonical_example(self):
         """Canonical resource manager: 0 ERROR, 0 WARN."""
         found = findings("qnx80_resmgr_minimal.c")
         self.assertEqual(actionable(found), [],
                          msg=f"false positive on valid code: {actionable(found)}")
 
-    def test_exemple_lecture_seule_hors_dev(self):
+    def test_read_only_example_outside_dev(self):
         """Read-only + mount point outside /dev/: this was the historical false
         positive.
 
@@ -81,7 +81,7 @@ class TestNoFalsePositive(unittest.TestCase):
         self.assertEqual(codes_of(found, "QX008"), ["QX008"] * 4,
                          msg="the unwired slots must remain INFO findings")
 
-    def test_exemple_blackberry_reference(self):
+    def test_blackberry_reference_example(self):
         """BlackBerry's public resource manager (QNX 8.0) must pass without a
         single finding.
 
@@ -92,7 +92,7 @@ class TestNoFalsePositive(unittest.TestCase):
         self.assertEqual(actionable(found), [],
                          msg=f"false positive on BlackBerry's reference code: {actionable(found)}")
 
-    def test_api_resmgr_block_et_resmgr_handler(self):
+    def test_resmgr_block_and_resmgr_handler(self):
         """resmgr_block()/resmgr_handler() are the canonical idiom of the
         QNX 8.0 documentation.
 
@@ -141,7 +141,7 @@ int start(dispatch_t *dpp)
     # QX001 — the dispatch table
     # ------------------------------------------------------------------
 
-    def test_qx001_exemple_officiel_de_la_documentation(self):
+    def test_qx001_official_documentation_example(self):
         """The official example of iofunc_func_init() must not be reported.
 
         Sources: iofunc_func_init() ("my_io_functions.io_read = my_io_read;"),
@@ -155,7 +155,7 @@ int start(dispatch_t *dpp)
         self.assertEqual(actionable(found), [],
                          msg=f"false positive on the official example of the documentation: {actionable(found)}")
 
-    def test_qx001_initialiseur_de_structure_c99(self):
+    def test_qx001_c99_struct_initializer(self):
         """A C99 initialiser (resmgr_io_funcs_t f = { .read = … }) wires the
         table.
 
@@ -186,7 +186,7 @@ int start(dispatch_t *dpp)
     # QX002 — the number of entries to fill
     # ------------------------------------------------------------------
 
-    def test_qx002_slots_cables_au_dela_des_entrees_remplies(self):
+    def test_qx002_wired_slots_beyond_filled_entries(self):
         """QX002: wiring more slots than the number of entries filled is
         LEGITIMATE: the official example of iofunc_func_init() overrides the
         defaults AFTER the filling.
@@ -218,7 +218,7 @@ int start(dispatch_t *dpp)
     # QX003 — does the handler exist?
     # ------------------------------------------------------------------
 
-    def test_qx003_handler_dans_une_autre_unite_de_compilation(self):
+    def test_qx003_handler_in_another_translation_unit(self):
         """QX003: a handler defined in ANOTHER compilation unit is not a
         defect: a single file cannot prove it.
 
@@ -246,7 +246,7 @@ int start(dispatch_t *dpp)
     # QX004 — the access gate
     # ------------------------------------------------------------------
 
-    def test_qx004_porte_deleguee_a_un_helper(self):
+    def test_qx004_gate_delegated_to_helper(self):
         """QX004: a verification delegated to a helper function IS a
         verification.
 
@@ -275,7 +275,7 @@ int start(dispatch_t *dpp)
     # QX011 — is the table initialised?
     # ------------------------------------------------------------------
 
-    def test_qx011_table_mise_a_zero_statique(self):
+    def test_qx011_statically_zero_initialized_table(self):
         """QX011: a static table zeroed by C is a DELIBERATE choice (the
         pointers are NULL), not an uninitialised table.
 
@@ -370,7 +370,7 @@ class TestDetection(unittest.TestCase):
     def _mutate(self, name, old, new):
         return mutate(name, old, new)
 
-    def test_qx001_aucune_table_de_dispatch(self):
+    def test_qx001_missing_dispatch_table(self):
         """QX001: a resource manager without a dispatch table can answer
         nothing to the client.
 
@@ -387,7 +387,7 @@ class TestDetection(unittest.TestCase):
         found = qx_probe.analyse("no_table.c", src)
         self.assertIn("QX001", codes(found, "ERROR"))
 
-    def test_qx001_table_nulle_a_l_attach(self):
+    def test_qx001_null_table_at_attach(self):
         """QX001: resmgr_attach() with a NULL table.
 
         Source: resmgr_attach() — the documentation explicitly allows NULL for
@@ -401,7 +401,7 @@ class TestDetection(unittest.TestCase):
         found = qx_probe.analyse("null_table.c", src)
         self.assertIn("QX001", codes(found, "ERROR"))
 
-    def test_qx002_debordement_du_tableau(self):
+    def test_qx002_table_overflow(self):
         """QX002: iofunc_func_init() must not be asked to fill more entries
         than the table holds.
 
@@ -414,7 +414,7 @@ class TestDetection(unittest.TestCase):
         found = qx_probe.analyse("overflow.c", src)
         self.assertIn("QX002", codes(found, "ERROR"))
 
-    def test_qx005_chemin_relatif(self):
+    def test_qx005_relative_path(self):
         """QX005: a relative path is reported (WARN), an absolute path outside
         /dev/ is not.
 
@@ -426,7 +426,7 @@ class TestDetection(unittest.TestCase):
         self.assertEqual(codes_of(found, "QX005"), ["QX005"])
         self.assertEqual(codes(found, "WARN"), ["QX005"])
 
-    def test_qx003_handler_non_defini(self):
+    def test_qx003_undefined_handler(self):
         """QX003: a handler neither defined nor declared in the analysed
         files is reported — but as INFO: a single compilation unit cannot
         prove that a symbol is missing.
@@ -440,7 +440,7 @@ class TestDetection(unittest.TestCase):
         self.assertNotIn("QX003", codes(found, "ERROR"),
                          msg="a single file cannot prove that a handler is undefined")
 
-    def test_qx004_porte_acces_absente(self):
+    def test_qx004_missing_access_gate(self):
         """QX004: a read handler must call iofunc_read_verify().
 
         Source: iofunc_read_verify() ("All read handlers should start with
@@ -457,7 +457,7 @@ class TestDetection(unittest.TestCase):
         self.assertEqual(codes(found, "ERROR"), ["QX004"],
                          msg="the fixture must produce a single ERROR")
 
-    def test_qx004_porte_citee_dans_une_chaine(self):
+    def test_qx004_gate_named_in_string(self):
         """QX004: the NAME of the gate quoted in an error message is not an
         access gate.
 
@@ -472,7 +472,7 @@ class TestDetection(unittest.TestCase):
         found = qx_probe.analyse("broken.c", src)
         self.assertIn("QX004", codes(found, "ERROR"))
 
-    def test_qx006_boucle_de_messages_absente(self):
+    def test_qx006_missing_message_loop(self):
         """QX006: without dispatch_block()/resmgr_block(), the resmgr never
         waits for a message.
 
@@ -488,7 +488,7 @@ class TestDetection(unittest.TestCase):
         self.assertIn("QX006", codes(found, "WARN"))
         self.assertNotIn("QX006", codes(found, "ERROR"))
 
-    def test_qx007_dispatch_absent(self):
+    def test_qx007_missing_dispatch(self):
         """QX007: blocking without dispatching the message leaves the client
         blocked.
 
@@ -501,7 +501,7 @@ class TestDetection(unittest.TestCase):
         self.assertIn("QX007", codes(found, "WARN"))
         self.assertNotIn("QX007", codes(found, "ERROR"))
 
-    def test_qx008_slot_non_cable_reste_info(self):
+    def test_qx008_unwired_slot_remains_info(self):
         """QX008: an unwired slot of the io table is reported — as INFO.
 
         Sources: resmgr_io_funcs_t() ("You can initialize this table by
@@ -522,7 +522,7 @@ class TestDetection(unittest.TestCase):
         self.assertEqual(actionable(found), [],
                          msg=f"false positive on valid code: {actionable(found)}")
 
-    def test_qx009_parts_superieures_a_nparts_max(self):
+    def test_qx009_parts_exceed_nparts_max(self):
         """QX009: the reply must not return more parts than the IOV declares
         (nparts_max).
 
@@ -534,12 +534,12 @@ class TestDetection(unittest.TestCase):
         found = qx_probe.analyse("broken.c", src)
         self.assertIn("QX009", codes(found, "ERROR"))
 
-    def test_qx009_parts_conformes(self):
+    def test_qx009_valid_parts_count(self):
         """QX009 must NOT fire when the number of parts fits in the IOV."""
         found = findings("qnx80_resmgr_minimal.c")
         self.assertNotIn("QX009", codes(found))
 
-    def test_qx010_nombre_de_slots_est_une_macro(self):
+    def test_qx010_slot_count_is_macro(self):
         """QX010: the number of entries of iofunc_func_init() is a macro —
         information, and no conclusion is drawn from it.
 
@@ -558,7 +558,7 @@ class TestDetection(unittest.TestCase):
         self.assertNotIn("QX010", codes(found, "WARN"),
                          msg="a macro is the normal case, not a warning")
 
-    def test_qx010_nombre_de_slots_litteral(self):
+    def test_qx010_literal_slot_count(self):
         """QX010 must NOT fire when the number of entries is a literal."""
         src = self._mutate("qnx80_resmgr_minimal.c",
                            "    iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &connect_funcs,\n"
@@ -569,7 +569,7 @@ class TestDetection(unittest.TestCase):
         self.assertNotIn("QX010", codes(found),
                          msg="a literal is not a macro: the rule must stay silent")
 
-    def test_qx011_table_automatique_non_initialisee(self):
+    def test_qx011_uninitialized_automatic_table(self):
         """QX011: an automatic dispatch table (on the stack) that is never
         initialised holds INDETERMINATE function pointers.
 

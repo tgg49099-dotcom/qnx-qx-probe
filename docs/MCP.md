@@ -1,22 +1,33 @@
-# QX-PROBE via MCP
+# QX-PROBE over MCP
 
-Spécification officielle consultée le 29 novembre 2026. L’adresse [latest](https://modelcontextprotocol.io/specification/latest) renvoyait vers la [révision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28). Le serveur prend en charge la [découverte par requête](https://modelcontextprotocol.io/specification/2026-07-28/server/discover) et l’[initialisation des clients antérieurs](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle), avec le transport [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio).
+The official specification was consulted on 29 November 2026. Its
+[latest](https://modelcontextprotocol.io/specification/latest) link pointed
+to the [2026-07-28 revision](https://modelcontextprotocol.io/specification/2026-07-28).
+The server supports [request-based discovery](https://modelcontextprotocol.io/specification/2026-07-28/server/discover)
+and [initialization for earlier clients](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle)
+over [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio).
 
-Lancer depuis le dépôt avec Python 3 sur un système POSIX qui prend en charge `O_NOFOLLOW`.
+Run from the repository with Python 3 on a POSIX system supporting `O_NOFOLLOW`.
 
 ```sh
 python3 -I -B qx_probe_mcp.py --root ./examples
 python3 scripts/mcp-selftest.py
 ```
 
-Un client MCP lance la première commande en sous-processus. Le serveur échange un message JSON-RPC UTF-8 par ligne. Le test affiche les requêtes et réponses et sort avec le code 0 si toutes les vérifications passent.
+An MCP client starts the first command as a subprocess. The server
+exchanges one UTF-8 JSON-RPC message per line. The self-test prints requests
+and responses and exits with code 0 when all checks pass.
 
-| Outil | Entrée |
+| Tool | Input |
 | --- | --- |
-| `probe_source` | `source` contient le code C et `filename` donne un nom facultatif pour les diagnostics. |
-| `probe_files` | `paths` contient de 1 à 16 chemins relatifs de fichiers `.c` ou `.h`, analysés ensemble. |
-| `explain_rule` | `code` donne l’identifiant de la règle, par exemple `QX005`. |
+| `probe_source` | `source` contains C code and `filename` supplies an optional name for diagnostics. |
+| `probe_files` | `paths` contains 1 to 16 relative paths to `.c` or `.h` files analyzed together. |
+| `explain_rule` | `code` supplies the rule identifier, such as `QX005`. |
 
-Le serveur effectue une analyse statique en lecture seule, sans réseau. Chaque source est limitée à 256 Kio et chaque processus accepte jusqu’à 120 appels d’outils par minute. `probe_files` accepte les fichiers ordinaires sous `--root` et refuse les liens symboliques. La racine par défaut est le répertoire de lancement. Choisir une racine contenant les sources que le client est autorisé à lire et à traiter.
+The server performs read-only static analysis without network access. Each
+source is limited to 256 KiB and each process accepts up to 120 tool calls
+per minute. `probe_files` opens regular files under `--root` and rejects
+symbolic links. The default root is the working directory. Choose a root
+containing sources the client is authorized to read and process.
 
-[Session réelle et extrait avant/après](mcp-session/README.md).
+[Recorded session and before/after excerpt](mcp-session/README.md).
