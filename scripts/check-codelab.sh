@@ -60,6 +60,10 @@ python3 -I qx_probe.py --format sarif build/codelab/manager.c > qx-probe.sarif
 record "python3 -c 'import json; d = json.load(open(\"qx-probe.sarif\")); print(d[\"version\"])'" \
     python3 -c 'import json; d = json.load(open("qx-probe.sarif")); print(d["version"])'
 
+# Rehearse the two workflow run steps consecutively in the same workspace.
+python3 scripts/codelab.py write 'io.read = io.read64 = ref_read;' >/dev/null
+python3 -I qx_probe.py --format sarif build/codelab/manager.c > qx-probe.sarif
+
 python3 - "$transcript" "$sdk" <<'PY'
 from difflib import ndiff, unified_diff
 from pathlib import Path

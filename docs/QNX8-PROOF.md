@@ -86,9 +86,7 @@ The terminal commands shown are from the dated captures.
 
 ## The codelab
 
-**The codelab.**  The hands-on tutorial of this project is
-`docs/CODELAB.md`, published at
-<https://github.com/tgg49099-dotcom/qnx-qx-probe/blob/main/docs/CODELAB.md>.
-It is a 30-minute tutorial that teaches a task on QNX 8.0 -- auditing the
-dispatch table of a resource manager -- with nothing but Python 3. It
-belongs in the **"Codelab / tutorial (URL)"** field of the submission form.
+The [codelab](CODELAB.md) leads readers through a working QNX 8.0
+resource manager and seven one-line changes. The [serial recordings](../proofs/codelab/README.md)
+back the Python-only route. The SDK route rebuilds the guest and compares
+new observations with the archived evidence.

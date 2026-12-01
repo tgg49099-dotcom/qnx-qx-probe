@@ -51,7 +51,7 @@ Every sentence is burned into the picture (English subtitles, one per scene);
 the file has no audio track at all.
 
 Repository (Apache-2.0): https://github.com/tgg49099-dotcom/qnx-qx-probe
-Codelab (30 minutes, no SDK, no board, no licence): https://github.com/tgg49099-dotcom/qnx-qx-probe/blob/main/docs/CODELAB.md
+Codelab (Python replay or QNX 8.0 in QEMU): https://github.com/tgg49099-dotcom/qnx-qx-probe/blob/main/docs/CODELAB.md
 The video file itself, downloadable: https://raw.githubusercontent.com/tgg49099-dotcom/qnx-qx-probe/main/media/qx-demo-v3.mp4
 
 Category: Developer Tooling & Host Tools.

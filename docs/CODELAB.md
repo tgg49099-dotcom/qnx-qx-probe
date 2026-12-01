@@ -15,6 +15,10 @@ seeks and closes the file.
   boot image and run the manager and witness over the emulator's serial
   console. The guest has networking disabled.
 
+**Measured replay** was **4 min 32 s** with the SDK and **55 s** for
+the Python transcript replay. See the [dry-run record](CODELAB-DRYRUN.md)
+for how these were timed.
+
 The exercise assumes you can read basic C. SDK installation and licence setup
 happen before the lab. For each change, predict the client-visible result
 before you run the command. Keep a note of your prediction, the host exit
@@ -79,7 +83,7 @@ instance. A zero-byte reply can return zero I/O vectors. Find those two
 return paths, and identify which one updates the OCB offset.
 
 On the SDK route, the next command cross-compiles with `qcc`, builds an
-IFS with `mkifs` and boots it in QEMU. The guest runs `cat /dev/qx-ref`
+initial filesystem image (IFS) with `mkifs` and boots it in QEMU. The guest runs `cat /dev/qx-ref`
 and then starts the witness. The first target line below is the string
 that `cat` reads from the resource. The remaining target lines are the
 witness readings and its exit code. The without-SDK route replays the
@@ -108,14 +112,12 @@ checker's reading of chained assignments and `attr.mount` as handler
 assignments. The SDK build and runtime exercise validate those assignments
 directly. The lab prints the host summary and the target excerpt. Every
 case below runs PROBE on its own edited C file and produces the same
-host summary. That is a useful result to investigate: these changes
-preserve the source patterns that PROBE checks.
+host summary. These edits preserve the source patterns that PROBE checks.
 
-For steps 1–7, find the old line in the generated file before running the
-command. The command applies the one-line edit shown in the diff and
-leaves it in the file for inspection. Run the separate repair command
-before moving on. Use the same client
-contract on the restored baseline and the changed variant.
+For steps 1–7, find the old line in `build/codelab/manager.c` before
+running the command. The command makes the edit for you. Reopen or reload
+the file afterward to inspect the new line. Apply the separate repair
+command before moving to the next step.
 
 ## Step 1 — Accept an extended type you never implemented
 
@@ -239,7 +241,7 @@ RESULT: 7 finding(s), 0 ERROR, 0 WARN
 
 ## Step 5 — Skip the seek in a combined seek-and-read
 
-Find `ref_seek()`. Return early when the combined seek has no reply ID. The witness sends seek-to-EOF followed by read as one combine message. Predict what the read sees.
+Find `ref_seek()`. Return early when the combined seek has a zero receive ID (`rcvid`). The witness sends seek-to-EOF followed by read as one combine message. Predict what the read sees.
 
 ```diff
 -    return iofunc_lseek_default(ctp, msg, ocb);
@@ -318,7 +320,7 @@ QX_EXIT 1
 
 “The `iofunc_close_ocb_default()` function detaches the OCB specified by `ocb`, and releases the memory associated with it.” The same page notes that a mount’s supplied `ocb_free()` callback is called here. [QNX SDP 8.0 · C Library Reference · iofunc_close_ocb_default()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_close_ocb_default.html)
 
-The witness completed four of its final reopen cycles before hitting errno 23 (`ENFILE` on this guest). Initial and earlier check opens also consume entries in the fixture’s 16-slot counter. Restore the decrement so a close returns the slot to the pool.
+The witness completed four of its final reopen cycles before hitting errno 23 (`ENFILE` on this guest). Opens before this check, including the guest’s readback and earlier witness checks, also consume entries in the fixture’s 16-slot counter. Restore the decrement so a close returns the slot to the pool.
 
 ```console
 $ python3 scripts/codelab.py repair 7
@@ -369,7 +371,8 @@ $ python3 -c 'import json; d = json.load(open("qx-probe.sarif")); print(d["versi
 ```
 
 For this repository, put the following in
-`.github/workflows/qx-codelab.yml` on a branch. The workflow recreates the
+`.github/workflows/qx-codelab.yml` on a local branch. To verify the job locally, run its two `run` commands
+in order from the clone root. The workflow recreates the
 tutorial source on the runner before scanning it. In your own project,
 keep `qx_probe.py` available at the checked-out revision and point the
 scan at your checked-in resource manager sources. The scan step itself

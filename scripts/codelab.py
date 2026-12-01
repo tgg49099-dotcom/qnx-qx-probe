@@ -35,34 +35,33 @@ def replace_line(source, before, after):
     return source.replace(needle, after + "\n", 1)
 
 
-def baseline():
+def baseline(assignment=WIRE):
     return replace_line(STARTER.read_text(), "    /* Wire both read slots here. */",
-                        "    " + WIRE)
+                        "    " + assignment)
 
 
 def serial_excerpt(path, step):
     lines = path.read_text(encoding="ascii").splitlines()
-    if "QX_MATRIX_COMPLETE" not in lines or any("FATAL:" in line for line in lines):
+    if lines[-1:] != ["QX_MATRIX_COMPLETE"] or any("FATAL:" in line for line in lines):
         raise ValueError(f"incomplete guest run: {path}")
     if not any(re.search(r"^QNX \S+ 8\.0\.0 .*\bx86_64\b", line.lstrip("\x11")) for line in lines):
         raise ValueError(f"expected the QNX 8.0 x86-64 guest: {path}")
     reports = [line for line in lines if re.match(r"^(PASS|FAIL|SKIP) ", line)]
-    verdicts = [line.split()[1] for line in reports if not line.startswith("PASS ")]
-    expected = [EDITS[step - 1][0]] if step else []
-    if len(reports) != 10 or verdicts != expected:
+    checks = ("read-access", "write-access", "reply-bound", *(entry[0] for entry in EDITS))
+    expected = [("FAIL" if step and name == EDITS[step - 1][0] else "PASS", name)
+                for name in checks]
+    if [tuple(line.split()[:2]) for line in reports] != expected:
         raise ValueError(f"unexpected guest verdicts: {path}: {reports}")
     if step:
-        report = next(line for line in reports if line.split()[1] == expected[0])
-        if not report.startswith("FAIL "):
-            raise ValueError(f"expected a failed check: {report}")
-        result = [report]
+        result = [reports[step + 2]]
     else:
-        readback = lines[lines.index("QX_READBACK") + 1]
+        marker = lines.index("QX_READBACK")
+        readback = lines[marker + 1]
         if readback != "QNX witness":
             raise ValueError(f"unexpected readback: {readback}")
         result = [readback, *reports]
     status = f"QX_EXIT {int(bool(step))}"
-    if lines.count(status) != 1:
+    if [line for line in lines if line.startswith("QX_EXIT ")] != [status]:
         raise ValueError(f"unexpected guest exit: {path}")
     return "\n".join([*result, status])
 
@@ -70,9 +69,11 @@ def serial_excerpt(path, step):
 def probe():
     run = subprocess.run(
         [sys.executable, "-I", ROOT / "qx_probe.py", MANAGER],
-        stdout=subprocess.PIPE, text=True, check=False,
+        capture_output=True, text=True, check=False,
     )
-    summary = next(line for line in run.stdout.splitlines() if line.startswith("RESULT:"))
+    summary = next((line for line in run.stdout.splitlines() if line.startswith("RESULT:")), None)
+    if summary is None:
+        raise ValueError(run.stderr.strip() or "missing QX-PROBE summary")
     print(f"QX-PROBE exit {run.returncode}", flush=True)
     print(summary, flush=True)
     if run.returncode != 0:
@@ -87,14 +88,10 @@ def main():
     for action in ("step", "repair"):
         cmd = sub.add_parser(action)
         cmd.add_argument("number", type=int, choices=range(0 if action == "step" else 1, 8))
-        if action == "step":
-            cmd.add_argument("--sdk", action="store_true")
     args = parser.parse_args()
     if args.action == "write":
         WORK.mkdir(parents=True, exist_ok=True)
-        source = replace_line(STARTER.read_text(), "    /* Wire both read slots here. */",
-                              "    " + args.read_assignment)
-        MANAGER.write_text(source)
+        MANAGER.write_text(baseline(args.read_assignment))
         print(f"Wrote {MANAGER.as_posix()}")
         return
     step = args.number
@@ -112,7 +109,7 @@ def main():
         return
     MANAGER.write_text(changed)
     probe()
-    if args.sdk or os.environ.get("QX_CODELAB_MODE") == "sdk":
+    if os.environ.get("QX_CODELAB_MODE") == "sdk":
         log = WORK / f"{step}-serial.log"
         run = subprocess.run(
             ["bash", ROOT / "scripts/codelab-qemu.sh", MANAGER, log],
@@ -122,7 +119,7 @@ def main():
             raise ValueError(run.stdout + run.stderr)
         observed = serial_excerpt(log, step)
         archived = PROOFS / log.name
-        if archived.is_file() and observed != serial_excerpt(archived, step):
+        if observed != serial_excerpt(archived, step):
             raise ValueError(f"live output differs from {archived}")
         print(observed)
         return
@@ -132,5 +129,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError) as error:
         sys.exit(f"codelab: {error}")

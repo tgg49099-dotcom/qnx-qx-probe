@@ -136,7 +136,7 @@ qx_probe.py                                  the linter (one file, no dependency
 docs/AI-ASSISTED-RULES.md                    how the eleven rules were written, and how each one was proved
 docs/BENCHMARK.md                            the benchmark: QX-PROBE on 17 real QNX resource managers
 docs/CI.md                                   JSON and SARIF output, and a GitHub Actions example
-docs/CODELAB.md                              the hands-on tutorial (30 minutes, no SDK needed)
+docs/CODELAB.md                              the hands-on tutorial (Python replay or QNX 8.0 in QEMU)
 docs/QNX8-PROOF.md                          the QNX 8.0 proof, line by line: the claim, the exact command, the real output, the file that carries it
 docs/README.md                               what the files under docs/ are
 docs/SUBMISSION-EN.md                        the DevPost submission text, field by field
@@ -167,9 +167,9 @@ video/SCENARIO.md                            the video demonstration scenario
 
 ## The hands-on codelab
 
-**[docs/CODELAB.md](docs/CODELAB.md)** — a 30-minute tutorial that teaches a task on
-QNX 8.0 (auditing the dispatch table of a resource manager) without needing
-an SDK, a board or a licence: it works on a plain Python 3.
+[Build a resource manager and change it seven ways](docs/CODELAB.md).
+Replay the recorded QNX SDP 8.0 evidence with Python or run the same
+cases live under QEMU with the SDK.
 
 ## Run the tests
 

@@ -387,7 +387,7 @@ Notice and attribution (the BlackBerry example used as the reference corpus):
   https://github.com/tgg49099-dotcom/qnx-qx-probe/blob/main/NOTICE
 The eleven rules and their official QNX 8.0 sources:
   https://github.com/tgg49099-dotcom/qnx-qx-probe/blob/main/RULES.md
-Codelab / tutorial (30 minutes, no SDK, no board, no licence):
+Codelab / tutorial (Python replay or QNX 8.0 in QEMU):
   https://github.com/tgg49099-dotcom/qnx-qx-probe/blob/main/docs/CODELAB.md
 Demonstration video (89.72 s, English subtitles burned in, under the
 three-minute limit of the rules):
