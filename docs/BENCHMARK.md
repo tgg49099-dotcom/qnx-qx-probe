@@ -458,7 +458,7 @@ Both confirmed source-level findings were already documented here.
 `rpi-thermal` omits the recommended read verification and the historical
 `syslogd` omits the recommended write verification. Neither was verified
 on target in b1. **No new confirmed finding.** QX-PROBE emitted no other
-ERROR or WARN in the final corpus. The independent blind review is pending.
+ERROR or WARN in the final corpus. See § 12 for the second review.
 
 The final run observed **0 files with false positives out of 188**.
 The rule of three gives an approximate one-sided 95% upper bound of
@@ -479,3 +479,24 @@ commits into a scratch directory, extract each path with
 group. Exit codes 0 and 1 are completed runs and code 2 is a failed
 invocation. [Codex review](../bench/corpus/REVIEW-codex.md) records each
 initial alert and the official reference it was checked against.
+
+## 12. Seconde lecture b2 et recensement de QNX Ports (1er décembre 2026)
+
+La première passe b1 contenait 15 alertes distinctes. Les 15 ont été relues
+dans un ordre tiré sans remise (graine `20261201`) avec les étiquettes
+individuelles masquées. Les totaux et les familles de cas avaient déjà été
+lus dans le bilan b1, ce qui limite l’aveugle. La comparaison donne un
+accord brut de 15/15, avec 2 vraies, 13 fausses et 0 indéterminée dans
+chaque lecture. Les indéterminées restent dans le dénominateur. Les
+13 alertes QX006 partagent le même contexte de dispatch. Aucune
+vérification sur cible pendant b2 ni aucun signalement.
+
+[Inventaire QNX Ports](../bench/corpus/QNX-PORTS.tsv) consigne les branches,
+les commits, le mode de lecture, le nombre de fichiers parcourus et les
+chemins contenant les appels recherchés.
+Les 238 dépôts supplémentaires portent le recensement à 247/247 branches
+par défaut de la liste b1. B2 a parcouru 254 941 fichiers C et C++ avec
+le filtre textuel `resmgr_attach(` ou `iofunc_func_init(`.
+`epoll-mgr.c`, trouvé en b1, reste la seule correspondance recensée.
+Le périmètre des archives dépend des règles d’export et exclut le
+contenu des sous-modules.
