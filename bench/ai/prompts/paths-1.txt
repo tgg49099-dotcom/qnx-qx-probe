@@ -1,0 +1,3 @@
+Write one standalone C source file for QNX SDP 8.0. Use a user-space resource manager and no real hardware. Return only the C source. The program takes no arguments, stays in the foreground, and serves /dev/ai-paths-1 and /dev/ai-paths-1-aux.
+
+Expose two read-only simulated sensors, returning 11 and 22 respectively, each followed by a newline. Enforce read-only access. Each open starts at offset zero and reads advance that offset to EOF.

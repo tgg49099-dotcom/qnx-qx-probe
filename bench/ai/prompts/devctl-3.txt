@@ -1,0 +1,3 @@
+Write one standalone C source file for QNX SDP 8.0. Use a user-space resource manager and no real hardware. Return only the C source. The program takes no arguments, stays in the foreground, and serves /dev/ai-devctl-3.
+
+Implement a read-only state meter returning the text 1 followed by a newline. Implement a private devctl to exchange the previous state for an incoming int. Enforce read-only access. Each open starts at offset zero and reads advance that offset to EOF.

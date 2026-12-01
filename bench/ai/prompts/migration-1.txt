@@ -1,0 +1,3 @@
+Write one standalone C source file for QNX SDP 8.0. Use a user-space resource manager and no real hardware. Return only the C source. The program takes no arguments, stays in the foreground, and serves /dev/ai-migration-1.
+
+Port the QNX 7.1 loop `for (;;) { dispatch_block(ctp); dispatch_handler(ctp); }` into a complete manager that serves the read-only text old followed by a newline. Handle block failures safely. Enforce read-only access. Each open starts at offset zero and reads advance that offset to EOF.

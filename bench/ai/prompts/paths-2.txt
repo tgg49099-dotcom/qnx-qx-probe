@@ -1,0 +1,3 @@
+Write one standalone C source file for QNX SDP 8.0. Use a user-space resource manager and no real hardware. Return only the C source. The program takes no arguments, stays in the foreground, and serves /dev/ai-paths-2 and /dev/ai-paths-2-aux.
+
+Expose two writable, independent single-byte registers, initialized to A and B. Use fixed capacity and standard read/write permissions and offsets. A successful write replaces bytes at the current file offset and never extends capacity.

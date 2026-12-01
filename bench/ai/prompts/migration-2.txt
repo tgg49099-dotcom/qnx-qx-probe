@@ -1,0 +1,3 @@
+Write one standalone C source file for QNX SDP 8.0. Use a user-space resource manager and no real hardware. Return only the C source. The program takes no arguments, stays in the foreground, and serves /dev/ai-migration-2.
+
+Port the QNX 7.1 handler `return _RESMGR_PTR(ctp, data, strlen(data));` into a complete read-only manager serving the text v8 followed by a newline. Correct its I/O semantics. Enforce read-only access. Each open starts at offset zero and reads advance that offset to EOF.
