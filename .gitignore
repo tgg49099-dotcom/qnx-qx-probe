@@ -31,3 +31,7 @@ qnx-setup-*.run.part
 !proofs/rpi-thermal/
 !proofs/rpi-thermal/*-serial.log
 !proofs/rpi-thermal/RESULT.md
+
+!proofs/codelab/
+!proofs/codelab/README.md
+!proofs/codelab/*-serial.log

@@ -1,3 +1,5 @@
 proofs/target-*/*-serial.log -text whitespace=cr-at-eol
 proofs/rpi-thermal/*-serial.log -text whitespace=cr-at-eol
 proofs/witness/*-serial.log -text whitespace=cr-at-eol
+
+proofs/codelab/*-serial.log -text whitespace=cr-at-eol

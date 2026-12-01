@@ -1,0 +1,40 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+QX_READBACK
+QNX witness
+PASS read-access (value=-1 errno=9) expected EBADF after O_WRONLY open
+  "The client didn't open the resource for read access."
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html
+PASS write-access (value=-1 errno=9) expected EBADF for a header-only write
+  "The client didn't open the resource for write access."
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_write_verify.html
+PASS reply-bound (value=1 errno=0) expected byte count at most one
+  "required by POSIX to never be greater than nbytes"
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/read.html
+FAIL unknown-xtype (value=1 errno=0) expected ENOSYS for unrecognized xtype
+  "you should reply with ENOSYS."
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_Unexpected_extended_types.html
+PASS positioned-eof (value=0 errno=0) expected empty reply at reported EOF
+  "If the starting position is at or after the end of file, read() returns zero."
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/read.html
+PASS unknown-devctl (value=25 errno=25) expected ENOTTY for the fixture's unused command
+  "otherwise the call to devctl() will return ENOTTY."
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_devctl_default.html
+PASS position-preserved (value=0 errno=0) expected unchanged current position after pread
+  "Read from a file without moving the file pointer"
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pread.html
+PASS combine-order (value=0 errno=0) expected seek to EOF before the read
+  "the library will call our io_lseek and io_read handlers for us in turn."
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/combine_CombineMsgHandling.html
+PASS zero-read (value=0 errno=0) expected zero status and no reply bytes
+  "as would be the case of a read of zero bytes"
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_Sample_IO_READ.html
+PASS ocb-release (value=32 errno=0) completed sequential open/close cycles
+  "releases the memory associated with it."
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_close_ocb_default.html
+QX_EXIT 1
+QX_MATRIX_COMPLETE
