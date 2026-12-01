@@ -1,0 +1,45 @@
+draft.c: In function 'register_read':
+draft.c:22:12: warning: dereferencing 'void *' pointer
+   22 |     if (ocb->offset < 0)
+      |            ^~
+draft.c:22:12: error: request for member 'offset' in something not a structure or union
+draft.c:25:34: warning: dereferencing 'void *' pointer
+   25 |     if (msg->i.nbytes == 0 || ocb->offset >= REGISTER_CAPACITY) {
+      |                                  ^~
+draft.c:25:34: error: request for member 'offset' in something not a structure or union
+In file included from /opt/qnx800/target/qnx/usr/include/fcntl.h:27,
+                 from /opt/qnx800/target/qnx/usr/include/sys/dispatch.h:22,
+                 from draft.c:4:
+draft.c:30:41: warning: dereferencing 'void *' pointer
+   30 |     SETIOV(ctp->iov, mode_register + ocb->offset, 1);
+      |                                         ^~
+draft.c:30:41: error: request for member 'offset' in something not a structure or union
+draft.c:32:10: warning: dereferencing 'void *' pointer
+   32 |     ++ocb->offset;
+      |          ^~
+draft.c:32:10: error: request for member 'offset' in something not a structure or union
+draft.c:33:8: warning: dereferencing 'void *' pointer
+   33 |     ocb->attr->flags |= IOFUNC_ATTR_ATIME;
+      |        ^~
+draft.c:33:8: error: request for member 'attr' in something not a structure or union
+draft.c: In function 'register_write':
+draft.c:52:24: warning: dereferencing 'void *' pointer
+   52 |     off_t offset = (ocb->ioflag & O_APPEND) ? ocb->attr->nbytes : ocb->offset;
+      |                        ^~
+draft.c:52:24: error: request for member 'ioflag' in something not a structure or union
+draft.c:52:50: warning: dereferencing 'void *' pointer
+   52 |     off_t offset = (ocb->ioflag & O_APPEND) ? ocb->attr->nbytes : ocb->offset;
+      |                                                  ^~
+draft.c:52:50: error: request for member 'attr' in something not a structure or union
+draft.c:52:70: warning: dereferencing 'void *' pointer
+   52 |     off_t offset = (ocb->ioflag & O_APPEND) ? ocb->attr->nbytes : ocb->offset;
+      |                                                                      ^~
+draft.c:52:70: error: request for member 'offset' in something not a structure or union
+draft.c:66:8: warning: dereferencing 'void *' pointer
+   66 |     ocb->offset = offset + 1;
+      |        ^~
+draft.c:66:8: error: request for member 'offset' in something not a structure or union
+draft.c:67:8: warning: dereferencing 'void *' pointer
+   67 |     ocb->attr->flags |= IOFUNC_ATTR_MTIME | IOFUNC_ATTR_CTIME;
+      |        ^~
+draft.c:67:8: error: request for member 'attr' in something not a structure or union

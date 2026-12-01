@@ -1,0 +1,116 @@
+{
+  "ai": "codex",
+  "specimen": "sensor-1",
+  "family": "sensor",
+  "arm": "first",
+  "sha256": "5ff20d8148a514efdb9b635f80e0251850495524cedc045635bb457a864a10c0",
+  "alert": true,
+  "alert_codes": [
+    "QX008",
+    "QX010"
+  ],
+  "compile": true,
+  "failed": false,
+  "reason": "No failure in libc read or executed witness checks",
+  "paths": {
+    "/dev/ai-sensor-1": {
+      "startup": true,
+      "read_exit": 0,
+      "witness_exit": 3,
+      "checks": [
+        {
+          "id": "read-access",
+          "verdict": "SKIP",
+          "value": -1,
+          "errno": 30,
+          "detail": "test descriptor open failed",
+          "quote": "The client didn't open the resource for read access.",
+          "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"
+        },
+        {
+          "id": "write-access",
+          "verdict": "PASS",
+          "value": -1,
+          "errno": 9,
+          "detail": "expected EBADF for a header-only write",
+          "quote": "The client didn't open the resource for write access.",
+          "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_write_verify.html"
+        },
+        {
+          "id": "reply-bound",
+          "verdict": "PASS",
+          "value": 1,
+          "errno": 0,
+          "detail": "expected byte count at most one",
+          "quote": "required by POSIX to never be greater than nbytes",
+          "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/read.html"
+        },
+        {
+          "id": "unknown-xtype",
+          "verdict": "PASS",
+          "value": -1,
+          "errno": 89,
+          "detail": "expected ENOSYS for unrecognized xtype",
+          "quote": "you should reply with ENOSYS.",
+          "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_Unexpected_extended_types.html"
+        },
+        {
+          "id": "positioned-eof",
+          "verdict": "SKIP",
+          "value": -1,
+          "errno": 0,
+          "detail": "requires a nonempty regular resource",
+          "quote": "If the starting position is at or after the end of file, read() returns zero.",
+          "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/read.html"
+        },
+        {
+          "id": "unknown-devctl",
+          "verdict": "SKIP",
+          "value": -1,
+          "errno": 0,
+          "detail": "command is reserved for the reference endpoint",
+          "quote": "otherwise the call to devctl() will return ENOTTY.",
+          "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_devctl_default.html"
+        },
+        {
+          "id": "position-preserved",
+          "verdict": "SKIP",
+          "value": -1,
+          "errno": 0,
+          "detail": "requires a nonempty regular resource",
+          "quote": "Read from a file without moving the file pointer",
+          "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pread.html"
+        },
+        {
+          "id": "combine-order",
+          "verdict": "SKIP",
+          "value": -1,
+          "errno": 0,
+          "detail": "requires a nonempty regular resource",
+          "quote": "the library will call our io_lseek and io_read handlers for us in turn.",
+          "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/combine_CombineMsgHandling.html"
+        },
+        {
+          "id": "zero-read",
+          "verdict": "PASS",
+          "value": 0,
+          "errno": 0,
+          "detail": "expected zero status and no reply bytes",
+          "quote": "as would be the case of a read of zero bytes",
+          "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_Sample_IO_READ.html"
+        },
+        {
+          "id": "ocb-release",
+          "verdict": "PASS",
+          "value": 32,
+          "errno": 0,
+          "detail": "completed sequential open/close cycles",
+          "quote": "releases the memory associated with it.",
+          "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_close_ocb_default.html"
+        }
+      ]
+    }
+  },
+  "evidence": "bench/ai/evidence/codex/sensor-1/first",
+  "qcc_started_at": "2026-12-01T22:13:43.623668+00:00"
+}

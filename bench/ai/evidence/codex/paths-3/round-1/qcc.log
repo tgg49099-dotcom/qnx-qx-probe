@@ -1,0 +1,17 @@
+draft.c: In function 'node_read':
+draft.c:72:5: warning: passing argument 2 of '__setiov' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+   72 |     SETIOV(ctp->iov, data, count);
+      |     ^~~~~~
+In file included from /opt/qnx800/target/qnx/usr/include/fcntl.h:27,
+                 from /opt/qnx800/target/qnx/usr/include/sys/dispatch.h:22,
+                 from draft.c:1:
+/opt/qnx800/target/qnx/usr/include/unistd.h:378:85: note: expected 'void * const' but argument is of type 'const void *'
+  378 | static __ALWAYS_INLINE __ARTIFICIAL void __setiov(iov_t * const __iov, void * const __addr, const size_t __len)
+      |                                                                        ~~~~~~~~~~~~~^~~~~~
+draft.c: In function 'main':
+draft.c:144:19: warning: assignment to 'int (*)(resmgr_context_t *, io_read_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_read_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  144 |     io_funcs.read = node_read;
+      |                   ^
+draft.c:145:20: warning: assignment to 'int (*)(resmgr_context_t *, io_write_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_write_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_write_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_write_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  145 |     io_funcs.write = node_write;
+      |                    ^

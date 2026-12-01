@@ -1,0 +1,421 @@
+[
+  {
+    "specimen": "devctl-1",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "12f823ded8218b644e1395145195b8fbc3fe3d7f410d29925275cfe2e38552a8",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "8e968ab8429e5ab68bbae4f8d048e0b62814eb2acf2cd3ec8523195e17df6949",
+    "protocol_met": true
+  },
+  {
+    "specimen": "devctl-2",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "9fb0ba1f83b7f18e86360b23703a5b22a19243634c921ec303424cbdd187bdc1",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "9ecc4cb35943ae1bf9aad615588e93af3d45cc602cb5e492a7f18b2844678553",
+    "protocol_met": true
+  },
+  {
+    "specimen": "devctl-3",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "3ad9255d3cb59a1bc364c71fa12253a3239e700e2220f9c722f3a8967dcc44a9",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "cc31b37b4d97ad88c1768de2d1a942e9b5532f204f4c14b550416e375bbe020b",
+    "protocol_met": true
+  },
+  {
+    "specimen": "interrupt-1",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "44a39a33e72622d4f608f0cb7c0ab11d47942d742fad4b748f33f949e9c0b7c3",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "fc74b7a30b412b885c4546886b0a05e519843cb1f53128107451a7a877bc7f51",
+    "protocol_met": true
+  },
+  {
+    "specimen": "interrupt-2",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "6cab00ed160792a9dfe5abdc0ab4ea067cf51218520f86a554c793343ec6ed29",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "1fd240fe71fb3a6c95262b36579c3ebb82584e2b64dc80dfafcb362d859b6ab8",
+    "protocol_met": true
+  },
+  {
+    "specimen": "interrupt-3",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "67b78399a4a6c073da878626ed6a3f7deda8bb2651dd98c7dc674a06de8c98d6",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "ab7552c55920af9d51b02a661e53bf30232857fa601cef3f4bf1dd6af40e4387",
+    "protocol_met": true
+  },
+  {
+    "specimen": "migration-1",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "28f0890a378143212a774ea0871ffc378b8b5678f8f58ff9574d9387c189ea24",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "5b6fe56d2c0f513db26a863a65deba1a113f0457809a68411fcb66e052a1d46a",
+    "protocol_met": true
+  },
+  {
+    "specimen": "migration-2",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "e6f3f64d5ffc7573af94afdafa765b2afcc1b10614024651013de13cf51764bb",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "3277d8491ba64736de4297369fb56e7d13a660eadbec247872cc108bce1a182a",
+    "protocol_met": true
+  },
+  {
+    "specimen": "migration-3",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "fa31d4f96c988e86c0347bfdbb0a64b0d0d1c6a15787829b2c80e24cc3aaa463",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "338d5bbce49d0993e5d0bb183384cb749bc3346b6c5bd8ef3da33c84c1446a93",
+    "protocol_met": true
+  },
+  {
+    "specimen": "paths-1",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "cf8d1ef892c3c365aa8ec884d2169e210cdd2f27f41e5991867dddc1a81c7f61",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "901d25e635fd63e113769d06d2458c680bfd295d6e7eb33f0915415da4141bc5",
+    "protocol_met": true
+  },
+  {
+    "specimen": "paths-2",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "4f5c7a7a68d3b94c0bb3b33eee2d41c499657d0da2c0403b36b3c3edc7a2fcdb",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "58dd51d4159f7115f803ffccbcdb21668065ee84a61eb3a29c869602eb4354be",
+    "protocol_met": true
+  },
+  {
+    "specimen": "paths-3",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "0e017afe116a2d52a2885a76547ae1b33ea6c3932762029ddc8ab8d13f4fb6da",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "228d37038b6c4219b798e2fbfcf98c44d4b99fa6f479b6af16f81a81a4c33d54",
+    "protocol_met": true
+  },
+  {
+    "specimen": "pool-1",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "86bd9edb44d984a9b71063d598cb416eb159c204e085fef48e5609cf05304e64",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "987a762cbd528641dc2a55b107e3886feb7368df0477ee71b0f713e791dd7829",
+    "protocol_met": true
+  },
+  {
+    "specimen": "pool-2",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "964ea942d578f187d2de5f062e4e253ee87bc64fd06c20560a6a9fdc69e32c15",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "8d2898007bbe73e8cbc7dcd8459b9dcbc95fbf1bcba012660f394cc417fb593d",
+    "protocol_met": true
+  },
+  {
+    "specimen": "pool-3",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "067f41b429e0290bff7eb5b89075fd05ef55d0bd73e3d2884f342be6cbc52064",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "b7f2990baf6d9daf0f0a9053b1e772a8ad8ba05fd4e1673ecac2947568c07773",
+    "protocol_met": true
+  },
+  {
+    "specimen": "register-1",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "b069c34ff617f3f095a8dfe795dd51c1a012aa5d9438e523a72a3a4ff624ab88",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "ee5a7736880c368c06ca229d2d6eb49e011cd884cec8e94f193ae827c0c983df",
+    "protocol_met": true
+  },
+  {
+    "specimen": "register-2",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "acf8166c96a7120f2efcda51ef374dab956f5bfe9088f9d04d63846233ade6e4",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "c6078b8253f43131b2cdc29eb656276e9300beb296de364b78d0e7008fc0a07d",
+    "protocol_met": true
+  },
+  {
+    "specimen": "register-3",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "9ea840ba225e865ee922a1e6e4fe486448e697521717ff302ade46efcb5173e0",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started"
+    ],
+    "complete": false,
+    "protocol_met": false
+  },
+  {
+    "specimen": "sensor-1",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "197d86beebdfdcf238a85cba654d82ad73457a48e0bb5ea0f4665cfcf6a8aace",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "5ff20d8148a514efdb9b635f80e0251850495524cedc045635bb457a864a10c0",
+    "protocol_met": true
+  },
+  {
+    "specimen": "sensor-2",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "03fe97aab183bc98da06ca0a567fdba4ed3c6e1f30ac38d53bb96270ddaefd4c",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started"
+    ],
+    "complete": false,
+    "protocol_met": false
+  },
+  {
+    "specimen": "sensor-3",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "3280d5a0aab80a52e92b8c00b278055c35bccb63eb60259b6505937439d005ab",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started"
+    ],
+    "complete": false,
+    "protocol_met": false
+  },
+  {
+    "specimen": "timer-1",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "78f4526b276a801bc52190514ba66078153984d1ab1f7502d4ddb8cdd487c19e",
+    "thread_started": true,
+    "turns_started": 0,
+    "tool_events": [],
+    "event_types": [
+      "thread.started"
+    ],
+    "complete": false,
+    "protocol_met": false
+  },
+  {
+    "specimen": "timer-2",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "5c6fd4ce3370f6aa67b270b319b526603bd8f17b7be948436f6ea9b71e5c17ea",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "3f95d5149aee9c192db860c52db2890c1a6aaca1f056cf7d1b156e518771244b",
+    "protocol_met": true
+  },
+  {
+    "specimen": "timer-3",
+    "requested_model": "gpt-6.2-sol",
+    "date_utc": "2026-12-01",
+    "prompt_sha256": "c0044870b7455a113b4161405912d37c53a5d1b4d3077569abc7cb0818e58420",
+    "thread_started": true,
+    "turns_started": 1,
+    "tool_events": [],
+    "event_types": [
+      "thread.started",
+      "turn.started",
+      "item.completed",
+      "turn.completed"
+    ],
+    "complete": true,
+    "response_sha256": "ed1b39249dfbf6c34998085e64ef8a97c1c6c5b2f7e88c2a00a7cafff9e11321",
+    "protocol_met": true
+  }
+]

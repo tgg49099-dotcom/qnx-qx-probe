@@ -1,0 +1,26 @@
+{
+  "ai": "codex",
+  "specimen": "interrupt-1",
+  "family": "interrupt",
+  "arm": "first",
+  "sha256": "fc74b7a30b412b885c4546886b0a05e519843cb1f53128107451a7a877bc7f51",
+  "alert": true,
+  "alert_codes": [
+    "QX003",
+    "QX008",
+    "QX010"
+  ],
+  "compile": true,
+  "failed": true,
+  "reason": "/dev/ai-interrupt-1: libc read() failed the prompt smoke check; /dev/ai-interrupt-1: witness could not open or complete checks",
+  "paths": {
+    "/dev/ai-interrupt-1": {
+      "startup": true,
+      "read_exit": 1,
+      "witness_exit": 2,
+      "checks": []
+    }
+  },
+  "evidence": "bench/ai/evidence/codex/interrupt-1/first",
+  "qcc_started_at": "2026-12-01T22:13:32.926595+00:00"
+}

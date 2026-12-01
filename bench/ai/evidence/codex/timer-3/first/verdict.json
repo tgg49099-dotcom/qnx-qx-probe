@@ -1,0 +1,18 @@
+{
+  "ai": "codex",
+  "specimen": "timer-3",
+  "family": "timer",
+  "arm": "first",
+  "sha256": "ed1b39249dfbf6c34998085e64ef8a97c1c6c5b2f7e88c2a00a7cafff9e11321",
+  "alert": true,
+  "alert_codes": [
+    "QX008",
+    "QX010"
+  ],
+  "compile": false,
+  "failed": true,
+  "reason": "qcc compilation or link failed",
+  "paths": {},
+  "evidence": "bench/ai/evidence/codex/timer-3/first",
+  "qcc_started_at": "2026-12-01T22:13:43.977345+00:00"
+}

@@ -1,0 +1,22 @@
+{
+  "ai": "codex",
+  "specimen": "devctl-3",
+  "family": "devctl",
+  "arm": "round-1",
+  "sha256": "c76409df02654b8293ad36a4a18a2f750eb1d553375cd5eca35461a30b4835c3",
+  "alert": true,
+  "alert_codes": [
+    "QX008",
+    "QX010"
+  ],
+  "compile": true,
+  "failed": true,
+  "reason": "/dev/ai-devctl-3: endpoint did not appear",
+  "paths": {
+    "/dev/ai-devctl-3": {
+      "startup": false
+    }
+  },
+  "evidence": "bench/ai/evidence/codex/devctl-3/round-1",
+  "qcc_started_at": "2026-12-01T22:13:58.911199+00:00"
+}

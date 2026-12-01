@@ -1,0 +1,18 @@
+{
+  "ai": "codex",
+  "specimen": "interrupt-2",
+  "family": "interrupt",
+  "arm": "first",
+  "sha256": "1fd240fe71fb3a6c95262b36579c3ebb82584e2b64dc80dfafcb362d859b6ab8",
+  "alert": true,
+  "alert_codes": [
+    "QX008",
+    "QX010"
+  ],
+  "compile": false,
+  "failed": true,
+  "reason": "qcc compilation or link failed",
+  "paths": {},
+  "evidence": "bench/ai/evidence/codex/interrupt-2/first",
+  "qcc_started_at": "2026-12-01T22:13:33.008970+00:00"
+}

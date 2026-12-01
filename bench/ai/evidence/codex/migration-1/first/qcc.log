@@ -1,0 +1,19 @@
+In file included from /opt/qnx800/target/qnx/usr/include/fcntl.h:27,
+                 from draft.c:2:
+draft.c: In function 'device_read':
+draft.c:45:31: warning: passing argument 2 of '__setiov' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+   45 |     SETIOV(ctp->iov, contents + ocb->offset, count);
+      |                               ^
+/opt/qnx800/target/qnx/usr/include/unistd.h:378:85: note: expected 'void * const' but argument is of type 'const char *'
+  378 | static __ALWAYS_INLINE __ARTIFICIAL void __setiov(iov_t * const __iov, void * const __addr, const size_t __len)
+      |                                                                        ~~~~~~~~~~~~~^~~~~~
+draft.c: In function 'main':
+draft.c:77:24: warning: assignment to 'int (*)(resmgr_context_t *, io_open_t *, void *, void *)' {aka 'int (*)(struct _resmgr_context *, io_open_t *, void *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_open_t *, iofunc_attr_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_open_t *, struct _iofunc_attr *, void *)'} [-Wincompatible-pointer-types]
+   77 |     connect_funcs.open = device_open;
+      |                        ^
+draft.c:78:19: warning: assignment to 'int (*)(resmgr_context_t *, io_read_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_read_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+   78 |     io_funcs.read = device_read;
+      |                   ^
+draft.c:79:20: warning: assignment to 'int (*)(resmgr_context_t *, io_write_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_write_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_write_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_write_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+   79 |     io_funcs.write = device_write;
+      |                    ^

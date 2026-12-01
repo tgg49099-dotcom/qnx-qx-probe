@@ -1,0 +1,66 @@
+{
+  "recorded_at": "2026-12-01T22:13:33.484769+00:00",
+  "sha256": "338d5bbce49d0993e5d0bb183384cb749bc3346b6c5bd8ef3da33c84c1446a93",
+  "probe": {
+    "tool": "qx-probe",
+    "version": "1.2.2",
+    "findings": [
+      {
+        "level": "INFO",
+        "code": "QX003",
+        "file": "draft.c",
+        "line": 155,
+        "where": "draft.c:mount",
+        "message": "attr.mount = mount: this handler is neither defined nor declared in the analysed files; if it is not defined in another translation unit, the link will fail"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "draft.c",
+        "line": 106,
+        "where": "draft.c:io_funcs",
+        "message": "io_funcs.write is not assigned (the POSIX default iofunc_write_default() applies unless you override it)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "draft.c",
+        "line": 106,
+        "where": "draft.c:io_funcs",
+        "message": "io_funcs.devctl is not assigned (the POSIX default iofunc_devctl_default() applies unless you override it)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "draft.c",
+        "line": 106,
+        "where": "draft.c:io_funcs",
+        "message": "io_funcs.unblock is not assigned (the POSIX default iofunc_unblock_default() applies unless you override it)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "draft.c",
+        "line": 106,
+        "where": "draft.c:io_funcs",
+        "message": "io_funcs.notify is not assigned (QNX 8.0 defines no default for this slot: the message is not handled)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX010",
+        "file": "draft.c",
+        "line": 149,
+        "where": "draft.c",
+        "message": "io function count '_RESMGR_IO_NFUNCS' is not a literal (macro)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX010",
+        "file": "draft.c",
+        "line": 149,
+        "where": "draft.c",
+        "message": "connect function count '_RESMGR_CONNECT_NFUNCS' is not a literal (macro)"
+      }
+    ]
+  }
+}

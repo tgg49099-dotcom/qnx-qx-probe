@@ -1,0 +1,20 @@
+In file included from /opt/qnx800/target/qnx/usr/include/fcntl.h:27,
+                 from /opt/qnx800/target/qnx/usr/include/sys/dispatch.h:22,
+                 from draft.c:3:
+draft.c: In function 'device_read':
+draft.c:55:35: warning: passing argument 2 of '__setiov' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+   55 |     SETIOV(ctp->iov, counter_text + (size_t)ocb->offset, count);
+      |                                   ^
+/opt/qnx800/target/qnx/usr/include/unistd.h:378:85: note: expected 'void * const' but argument is of type 'const char *'
+  378 | static __ALWAYS_INLINE __ARTIFICIAL void __setiov(iov_t * const __iov, void * const __addr, const size_t __len)
+      |                                                                        ~~~~~~~~~~~~~^~~~~~
+draft.c: In function 'main':
+draft.c:101:24: warning: assignment to 'int (*)(resmgr_context_t *, io_open_t *, void *, void *)' {aka 'int (*)(struct _resmgr_context *, io_open_t *, void *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_open_t *, iofunc_attr_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_open_t *, struct _iofunc_attr *, void *)'} [-Wincompatible-pointer-types]
+  101 |     connect_funcs.open = device_open;
+      |                        ^
+draft.c:102:19: warning: assignment to 'int (*)(resmgr_context_t *, io_read_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_read_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  102 |     io_funcs.read = device_read;
+      |                   ^
+draft.c:103:21: warning: assignment to 'int (*)(resmgr_context_t *, io_devctl_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_devctl_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_devctl_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_devctl_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  103 |     io_funcs.devctl = device_devctl;
+      |                     ^

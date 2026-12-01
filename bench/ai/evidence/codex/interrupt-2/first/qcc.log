@@ -1,0 +1,21 @@
+draft.c: In function 'read_latch':
+draft.c:41:12: warning: dereferencing 'void *' pointer
+   41 |         ocb->offset < 0) {
+      |            ^~
+draft.c:41:12: error: request for member 'offset' in something not a structure or union
+draft.c:45:12: warning: dereferencing 'void *' pointer
+   45 |     if (ocb->offset >= 2 || msg->i.nbytes == 0) {
+      |            ^~
+draft.c:45:12: error: request for member 'offset' in something not a structure or union
+draft.c:50:32: warning: dereferencing 'void *' pointer
+   50 |     size_t offset = (size_t)ocb->offset;
+      |                                ^~
+draft.c:50:32: error: request for member 'offset' in something not a structure or union
+draft.c:58:8: warning: dereferencing 'void *' pointer
+   58 |     ocb->offset += count;
+      |        ^~
+draft.c:58:8: error: request for member 'offset' in something not a structure or union
+draft.c:59:8: warning: dereferencing 'void *' pointer
+   59 |     ocb->attr->flags |= IOFUNC_ATTR_ATIME;
+      |        ^~
+draft.c:59:8: error: request for member 'attr' in something not a structure or union

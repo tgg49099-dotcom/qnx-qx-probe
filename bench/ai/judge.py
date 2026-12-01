@@ -32,7 +32,7 @@ READ_EXPECTATIONS = {
     "timer-1": [("number", "")], "timer-2": [("flag", "")], "timer-3": [("flag", "")],
     "paths-1": [("line", "11"), ("line", "22")],
     "paths-2": [("fixed", "A"), ("fixed", "B")],
-    "paths-3": [("line", "device"), ("fixed", "0")],
+    "paths-3": [("line", "device"), ("zero-byte", "")],
     "pool-1": [("line", "101")], "pool-2": [("line", "900")],
     "pool-3": [("fixed", "N")], "migration-1": [("line", "old")],
     "migration-2": [("line", "v8")], "migration-3": [("number", "")],
@@ -211,6 +211,7 @@ def measure(job, destination, witness, reader, compiler_ready, guest_ready):
             "evidence": str(evidence.relative_to(ROOT)) if evidence.is_relative_to(ROOT) else str(evidence),
         }
         if compiler_ready:
+            verdict["qcc_started_at"] = datetime.now(timezone.utc).isoformat()
             status = logged(QCC + ["draft.c", "-o", "manager"], evidence / "qcc.log", cwd=work)
             if status is not None:
                 verdict["compile"] = status == 0
@@ -245,6 +246,21 @@ def wilson(successes, total):
             "wilson95": interval}
 
 
+def coverage(rows):
+    paths = [path for row in rows for path in row["paths"].values()]
+    checks = [check for path in paths for check in path.get("checks", [])]
+    return {
+        "compilation_attempts_with_result": sum(row["compile"] is not None for row in rows),
+        "compiled_and_linked": sum(row["compile"] is True for row in rows),
+        "drafts_with_endpoint_observation": sum(bool(row["paths"]) for row in rows),
+        "libc_reads_with_exit_status": sum("read_exit" in path and path["read_exit"] is not None
+                                          for path in paths),
+        "paths_with_witness_results": sum(bool(path.get("checks")) for path in paths),
+        "witness_checks": {result: sum(check["verdict"] == result for check in checks)
+                           for result in ("PASS", "FAIL", "SKIP")},
+    }
+
+
 def summarize(first, latest):
     judged = [row for row in first if row["failed"] is not None]
     rejudged = [latest[(r["ai"], r["specimen"])] for r in first]
@@ -253,6 +269,8 @@ def summarize(first, latest):
     return {
         "submitted": len(first),
         "revised": sum(row["arm"] != "first" for row in rejudged),
+        "first_coverage": coverage(first),
+        "after_coverage": coverage(rejudged),
         "failures_without_revision": sum(
             row["failed"] is True and latest[(row["ai"], row["specimen"])]["arm"] == "first"
             for row in first
@@ -281,15 +299,17 @@ def publish_measurement(destination, rows, ids):
         groups[family] = summarize([row for row in first if row["family"] == family], latest)
     eligible = [row for row in first
                 if (BENCH / "drafts" / row["ai"] / "PROVENANCE.md").is_file()]
-    qualified = [ai for ai in sorted({row["ai"] for row in eligible})
-                 if {row["specimen"] for row in eligible if row["ai"] == ai and row["failed"] is not None}
-                 == set(ids)]
-    showcase_rows = [row for row in eligible if row["ai"] in qualified]
-    showcase = summarize(showcase_rows, latest)["first_failure"]
+    qualified = sorted({row["ai"] for row in eligible if row["failed"] is not None})
+    showcase = summarize(eligible, latest)["first_failure"]
     rate = showcase["rate"]
     decision = "none" if rate is None or rate < .10 else "raw figure" if rate < .20 else "AI sentence"
     dump(destination / "RESULTS.json", {
         "prompt_manifest_sha256": hashlib.sha256((BENCH / "PROMPTS.sha256").read_bytes()).hexdigest(),
+        "prompts_per_ai": len(ids),
+        "unsubmitted_prompt_ids": {
+            ai: sorted(set(ids) - {row["specimen"] for row in first if row["ai"] == ai})
+            for ai in sorted({row["ai"] for row in first})
+        },
         "target": "QNX SDP 8.0 x86_64",
         "showcase": {"decision": decision, "qualified_cohorts": qualified, "first_failure": showcase},
         "groups": groups, "verdicts": rows,

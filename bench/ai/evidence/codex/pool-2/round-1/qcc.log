@@ -1,0 +1,13 @@
+In file included from /opt/qnx800/target/qnx/usr/include/fcntl.h:27,
+                 from draft.c:4:
+draft.c: In function 'fan_read':
+draft.c:53:34: warning: passing argument 2 of '__setiov' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+   53 |     SETIOV(ctp->iov, fan_reading + offset, count);
+      |                                  ^
+/opt/qnx800/target/qnx/usr/include/unistd.h:378:85: note: expected 'void * const' but argument is of type 'const char *'
+  378 | static __ALWAYS_INLINE __ARTIFICIAL void __setiov(iov_t * const __iov, void * const __addr, const size_t __len)
+      |                                                                        ~~~~~~~~~~~~~^~~~~~
+draft.c: In function 'main':
+draft.c:76:19: warning: assignment to 'int (*)(resmgr_context_t *, io_read_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_read_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+   76 |     io_funcs.read = fan_read;
+      |                   ^

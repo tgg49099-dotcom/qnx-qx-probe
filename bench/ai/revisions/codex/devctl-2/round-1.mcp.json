@@ -1,0 +1,159 @@
+{
+  "source_sha256": "9ecc4cb35943ae1bf9aad615588e93af3d45cc602cb5e492a7f18b2844678553",
+  "probe": {
+    "tool": "qx-probe",
+    "version": "1.2.2",
+    "findings": [
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "bench/ai/drafts/codex/devctl-2.c",
+        "line": 103,
+        "where": "bench/ai/drafts/codex/devctl-2.c:io_funcs",
+        "message": "io_funcs.write is not assigned (the POSIX default iofunc_write_default() applies unless you override it)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "bench/ai/drafts/codex/devctl-2.c",
+        "line": 103,
+        "where": "bench/ai/drafts/codex/devctl-2.c:io_funcs",
+        "message": "io_funcs.unblock is not assigned (the POSIX default iofunc_unblock_default() applies unless you override it)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "bench/ai/drafts/codex/devctl-2.c",
+        "line": 103,
+        "where": "bench/ai/drafts/codex/devctl-2.c:io_funcs",
+        "message": "io_funcs.notify is not assigned (QNX 8.0 defines no default for this slot: the message is not handled)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX010",
+        "file": "bench/ai/drafts/codex/devctl-2.c",
+        "line": 104,
+        "where": "bench/ai/drafts/codex/devctl-2.c",
+        "message": "io function count '_RESMGR_IO_NFUNCS' is not a literal (macro)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX010",
+        "file": "bench/ai/drafts/codex/devctl-2.c",
+        "line": 104,
+        "where": "bench/ai/drafts/codex/devctl-2.c",
+        "message": "connect function count '_RESMGR_CONNECT_NFUNCS' is not a literal (macro)"
+      }
+    ]
+  },
+  "requests": [
+    {
+      "jsonrpc": "2.0",
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-11-25",
+        "capabilities": {},
+        "clientInfo": {
+          "name": "ai-bench",
+          "version": "1"
+        }
+      },
+      "id": 1
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "notifications/initialized",
+      "params": {}
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "tools/call",
+      "params": {
+        "name": "probe_files",
+        "arguments": {
+          "paths": [
+            "bench/ai/drafts/codex/devctl-2.c"
+          ]
+        }
+      },
+      "id": 2
+    }
+  ],
+  "responses": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "protocolVersion": "2025-11-25",
+        "capabilities": {
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "serverInfo": {
+          "name": "qx-probe",
+          "version": "1.2.2"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "structuredContent": {
+          "tool": "qx-probe",
+          "version": "1.2.2",
+          "findings": [
+            {
+              "level": "INFO",
+              "code": "QX008",
+              "file": "bench/ai/drafts/codex/devctl-2.c",
+              "line": 103,
+              "where": "bench/ai/drafts/codex/devctl-2.c:io_funcs",
+              "message": "io_funcs.write is not assigned (the POSIX default iofunc_write_default() applies unless you override it)"
+            },
+            {
+              "level": "INFO",
+              "code": "QX008",
+              "file": "bench/ai/drafts/codex/devctl-2.c",
+              "line": 103,
+              "where": "bench/ai/drafts/codex/devctl-2.c:io_funcs",
+              "message": "io_funcs.unblock is not assigned (the POSIX default iofunc_unblock_default() applies unless you override it)"
+            },
+            {
+              "level": "INFO",
+              "code": "QX008",
+              "file": "bench/ai/drafts/codex/devctl-2.c",
+              "line": 103,
+              "where": "bench/ai/drafts/codex/devctl-2.c:io_funcs",
+              "message": "io_funcs.notify is not assigned (QNX 8.0 defines no default for this slot: the message is not handled)"
+            },
+            {
+              "level": "INFO",
+              "code": "QX010",
+              "file": "bench/ai/drafts/codex/devctl-2.c",
+              "line": 104,
+              "where": "bench/ai/drafts/codex/devctl-2.c",
+              "message": "io function count '_RESMGR_IO_NFUNCS' is not a literal (macro)"
+            },
+            {
+              "level": "INFO",
+              "code": "QX010",
+              "file": "bench/ai/drafts/codex/devctl-2.c",
+              "line": 104,
+              "where": "bench/ai/drafts/codex/devctl-2.c",
+              "message": "connect function count '_RESMGR_CONNECT_NFUNCS' is not a literal (macro)"
+            }
+          ]
+        },
+        "isError": false,
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"tool\": \"qx-probe\", \"version\": \"1.2.2\", \"findings\": [{\"level\": \"INFO\", \"code\": \"QX008\", \"file\": \"bench/ai/drafts/codex/devctl-2.c\", \"line\": 103, \"where\": \"bench/ai/drafts/codex/devctl-2.c:io_funcs\", \"message\": \"io_funcs.write is not assigned (the POSIX default iofunc_write_default() applies unless you override it)\"}, {\"level\": \"INFO\", \"code\": \"QX008\", \"file\": \"bench/ai/drafts/codex/devctl-2.c\", \"line\": 103, \"where\": \"bench/ai/drafts/codex/devctl-2.c:io_funcs\", \"message\": \"io_funcs.unblock is not assigned (the POSIX default iofunc_unblock_default() applies unless you override it)\"}, {\"level\": \"INFO\", \"code\": \"QX008\", \"file\": \"bench/ai/drafts/codex/devctl-2.c\", \"line\": 103, \"where\": \"bench/ai/drafts/codex/devctl-2.c:io_funcs\", \"message\": \"io_funcs.notify is not assigned (QNX 8.0 defines no default for this slot: the message is not handled)\"}, {\"level\": \"INFO\", \"code\": \"QX010\", \"file\": \"bench/ai/drafts/codex/devctl-2.c\", \"line\": 104, \"where\": \"bench/ai/drafts/codex/devctl-2.c\", \"message\": \"io function count '_RESMGR_IO_NFUNCS' is not a literal (macro)\"}, {\"level\": \"INFO\", \"code\": \"QX010\", \"file\": \"bench/ai/drafts/codex/devctl-2.c\", \"line\": 104, \"where\": \"bench/ai/drafts/codex/devctl-2.c\", \"message\": \"connect function count '_RESMGR_CONNECT_NFUNCS' is not a literal (macro)\"}]}"
+          }
+        ]
+      }
+    }
+  ]
+}

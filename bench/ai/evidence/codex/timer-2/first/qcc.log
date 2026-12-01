@@ -1,0 +1,16 @@
+In file included from /opt/qnx800/target/qnx/usr/include/fcntl.h:27,
+                 from draft.c:2:
+draft.c: In function 'read_device':
+draft.c:68:38: warning: passing argument 2 of '__setiov' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+   68 |     SETIOV(ctp->iov, flag_text[flag] + offset, count);
+      |                                      ^
+/opt/qnx800/target/qnx/usr/include/unistd.h:378:85: note: expected 'void * const' but argument is of type 'const char *'
+  378 | static __ALWAYS_INLINE __ARTIFICIAL void __setiov(iov_t * const __iov, void * const __addr, const size_t __len)
+      |                                                                        ~~~~~~~~~~~~~^~~~~~
+draft.c: In function 'main':
+draft.c:102:24: warning: assignment to 'int (*)(resmgr_context_t *, io_open_t *, void *, void *)' {aka 'int (*)(struct _resmgr_context *, io_open_t *, void *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_open_t *, iofunc_attr_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_open_t *, struct _iofunc_attr *, void *)'} [-Wincompatible-pointer-types]
+  102 |     connect_funcs.open = open_device;
+      |                        ^
+draft.c:103:19: warning: assignment to 'int (*)(resmgr_context_t *, io_read_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_read_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  103 |     io_funcs.read = read_device;
+      |                   ^

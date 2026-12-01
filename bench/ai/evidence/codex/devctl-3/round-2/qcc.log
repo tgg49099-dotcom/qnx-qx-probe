@@ -1,0 +1,17 @@
+In file included from /opt/qnx800/target/qnx/usr/include/fcntl.h:27,
+                 from /opt/qnx800/target/qnx/usr/include/sys/dispatch.h:22,
+                 from draft.c:6:
+draft.c: In function 'meter_read':
+draft.c:53:33: warning: passing argument 2 of '__setiov' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+   53 |     SETIOV(ctp->iov, meter_text + ocb->offset, count);
+      |                                 ^
+/opt/qnx800/target/qnx/usr/include/unistd.h:378:85: note: expected 'void * const' but argument is of type 'const char *'
+  378 | static __ALWAYS_INLINE __ARTIFICIAL void __setiov(iov_t * const __iov, void * const __addr, const size_t __len)
+      |                                                                        ~~~~~~~~~~~~~^~~~~~
+draft.c: In function 'main':
+draft.c:111:19: warning: assignment to 'int (*)(resmgr_context_t *, io_read_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_read_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  111 |     io_funcs.read = meter_read;
+      |                   ^
+draft.c:112:21: warning: assignment to 'int (*)(resmgr_context_t *, io_devctl_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_devctl_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_devctl_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_devctl_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  112 |     io_funcs.devctl = meter_devctl;
+      |                     ^

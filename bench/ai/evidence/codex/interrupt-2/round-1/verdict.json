@@ -1,0 +1,22 @@
+{
+  "ai": "codex",
+  "specimen": "interrupt-2",
+  "family": "interrupt",
+  "arm": "round-1",
+  "sha256": "1db1b24fba385cf1e30bc04f9747f0df5db596f6e04800802b2013cfc1fa10de",
+  "alert": true,
+  "alert_codes": [
+    "QX008",
+    "QX010"
+  ],
+  "compile": true,
+  "failed": true,
+  "reason": "/dev/ai-interrupt-2: endpoint did not appear",
+  "paths": {
+    "/dev/ai-interrupt-2": {
+      "startup": false
+    }
+  },
+  "evidence": "bench/ai/evidence/codex/interrupt-2/round-1",
+  "qcc_started_at": "2026-12-01T22:13:58.808780+00:00"
+}

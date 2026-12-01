@@ -11,6 +11,8 @@ static int matches(const char *data, size_t count, const char *kind, const char 
     size_t length = strlen(value);
     if (strcmp(kind, "fixed") == 0)
         return count == length && memcmp(data, value, length) == 0;
+    if (strcmp(kind, "zero-byte") == 0)
+        return count == 1 && (data[0] == 0 || data[0] == '0');
     if (count < 2 || data[count - 1] != '\n')
         return 0;
     if (strcmp(kind, "line") == 0)
@@ -40,7 +42,8 @@ int main(int argc, char **argv)
         fprintf(stderr, "Unexpected read() result (%zd bytes)\n", count);
         return 1;
     }
-    if (strcmp(argv[2], "line") == 0 || strcmp(argv[2], "fixed") == 0) {
+    if (strcmp(argv[2], "line") == 0 || strcmp(argv[2], "fixed") == 0 ||
+        strcmp(argv[2], "zero-byte") == 0) {
         char extra;
         if (read(fd, &extra, 1) != 0) {
             fputs("Expected EOF on the second read()\n", stderr);

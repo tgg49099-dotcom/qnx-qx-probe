@@ -1,0 +1,22 @@
+draft.c: In function 'main':
+draft.c:99:19: warning: assignment to 'int (*)(resmgr_context_t *, io_read_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_read_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+   99 |     io_funcs.read = register_read;
+      |                   ^
+draft.c:100:20: warning: assignment to 'int (*)(resmgr_context_t *, io_write_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_write_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_write_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_write_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  100 |     io_funcs.write = register_write;
+      |                    ^
+draft.c:116:29: warning: assignment to 'resmgr_context_t * (*)(dispatch_t *)' {aka 'struct _resmgr_context * (*)(struct _dispatch *)'} from incompatible pointer type 'dispatch_context_t * (*)(dispatch_t *)' {aka 'union _dispatch_context * (*)(struct _dispatch *)'} [-Wincompatible-pointer-types]
+  116 |     pool_attr.context_alloc = dispatch_context_alloc;
+      |                             ^
+draft.c:117:26: warning: assignment to 'resmgr_context_t * (*)(resmgr_context_t *)' {aka 'struct _resmgr_context * (*)(struct _resmgr_context *)'} from incompatible pointer type 'dispatch_context_t * (*)(dispatch_context_t *)' {aka 'union _dispatch_context * (*)(union _dispatch_context *)'} [-Wincompatible-pointer-types]
+  117 |     pool_attr.block_func = dispatch_block;
+      |                          ^
+draft.c:118:28: warning: assignment to 'void (*)(resmgr_context_t *)' {aka 'void (*)(struct _resmgr_context *)'} from incompatible pointer type 'void (*)(dispatch_context_t *)' {aka 'void (*)(union _dispatch_context *)'} [-Wincompatible-pointer-types]
+  118 |     pool_attr.unblock_func = dispatch_unblock;
+      |                            ^
+draft.c:119:28: warning: assignment to 'int (*)(resmgr_context_t *)' {aka 'int (*)(struct _resmgr_context *)'} from incompatible pointer type 'int (*)(dispatch_context_t *)' {aka 'int (*)(union _dispatch_context *)'} [-Wincompatible-pointer-types]
+  119 |     pool_attr.handler_func = dispatch_handler;
+      |                            ^
+draft.c:120:28: warning: assignment to 'void (*)(resmgr_context_t *)' {aka 'void (*)(struct _resmgr_context *)'} from incompatible pointer type 'void (*)(dispatch_context_t *)' {aka 'void (*)(union _dispatch_context *)'} [-Wincompatible-pointer-types]
+  120 |     pool_attr.context_free = dispatch_context_free;
+      |                            ^

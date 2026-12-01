@@ -1,0 +1,23 @@
+draft.c: In function 'read_flag':
+draft.c:49:12: warning: dereferencing 'void *' pointer
+   49 |     if (ocb->offset < 0)
+      |            ^~
+draft.c:49:12: error: request for member 'offset' in something not a structure or union
+draft.c:52:12: warning: dereferencing 'void *' pointer
+   52 |     if (ocb->offset >= (off_t)sizeof values[0] || msg->i.nbytes == 0) {
+      |            ^~
+draft.c:52:12: error: request for member 'offset' in something not a structure or union
+draft.c:57:43: warning: dereferencing 'void *' pointer
+   57 |     count = sizeof values[0] - (size_t)ocb->offset;
+      |                                           ^~
+draft.c:57:43: error: request for member 'offset' in something not a structure or union
+In file included from /opt/qnx800/target/qnx/usr/include/fcntl.h:27,
+                 from draft.c:2:
+draft.c:61:48: warning: dereferencing 'void *' pointer
+   61 |     SETIOV(ctp->iov, values[flag] + (size_t)ocb->offset, count);
+      |                                                ^~
+draft.c:61:48: error: request for member 'offset' in something not a structure or union
+draft.c:63:8: warning: dereferencing 'void *' pointer
+   63 |     ocb->offset += (off_t)count;
+      |        ^~
+draft.c:63:8: error: request for member 'offset' in something not a structure or union

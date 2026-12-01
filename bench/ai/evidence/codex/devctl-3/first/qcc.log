@@ -1,0 +1,33 @@
+draft.c: In function 'meter_open':
+draft.c:20:13: error: 'io_open_t' has no member named 'i'
+   20 |     if ((msg->i.ioflag & (_IO_FLAG_RD | _IO_FLAG_WR)) != _IO_FLAG_RD)
+      |             ^~
+draft.c: In function 'meter_read':
+draft.c:40:12: warning: dereferencing 'void *' pointer
+   40 |     if (ocb->offset < 0)
+      |            ^~
+draft.c:40:12: error: request for member 'offset' in something not a structure or union
+draft.c:43:12: warning: dereferencing 'void *' pointer
+   43 |     if (ocb->offset >= (off_t)length || msg->i.nbytes == 0) {
+      |            ^~
+draft.c:43:12: error: request for member 'offset' in something not a structure or union
+draft.c:48:33: warning: dereferencing 'void *' pointer
+   48 |     count = length - (size_t)ocb->offset;
+      |                                 ^~
+draft.c:48:33: error: request for member 'offset' in something not a structure or union
+In file included from /opt/qnx800/target/qnx/usr/include/fcntl.h:27,
+                 from /opt/qnx800/target/qnx/usr/include/sys/dispatch.h:22,
+                 from draft.c:6:
+draft.c:53:38: warning: dereferencing 'void *' pointer
+   53 |     SETIOV(ctp->iov, meter_text + ocb->offset, count);
+      |                                      ^~
+draft.c:53:38: error: request for member 'offset' in something not a structure or union
+draft.c:54:8: warning: dereferencing 'void *' pointer
+   54 |     ocb->offset += (off_t)count;
+      |        ^~
+draft.c:54:8: error: request for member 'offset' in something not a structure or union
+draft.c: In function 'meter_devctl':
+draft.c:68:13: warning: dereferencing 'void *' pointer
+   68 |     if ((ocb->ioflag & (_IO_FLAG_RD | _IO_FLAG_WR)) != _IO_FLAG_RD)
+      |             ^~
+draft.c:68:13: error: request for member 'ioflag' in something not a structure or union

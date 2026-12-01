@@ -1,0 +1,7 @@
+draft.c: In function 'main':
+draft.c:166:24: warning: assignment to 'int (*)(resmgr_context_t *, io_open_t *, void *, void *)' {aka 'int (*)(struct _resmgr_context *, io_open_t *, void *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_open_t *, iofunc_attr_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_open_t *, struct _iofunc_attr *, void *)'} [-Wincompatible-pointer-types]
+  166 |     connect_funcs.open = counter_open;
+      |                        ^
+draft.c:167:19: warning: assignment to 'int (*)(resmgr_context_t *, io_read_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_read_t *, struct counter_ocb *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, struct counter_ocb *)'} [-Wincompatible-pointer-types]
+  167 |     io_funcs.read = counter_read;
+      |                   ^

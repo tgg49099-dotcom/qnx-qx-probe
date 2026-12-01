@@ -1,0 +1,50 @@
+{
+  "recorded_at": "2026-12-01T22:13:43.326080+00:00",
+  "sha256": "b7f2990baf6d9daf0f0a9053b1e772a8ad8ba05fd4e1673ecac2947568c07773",
+  "probe": {
+    "tool": "qx-probe",
+    "version": "1.2.2",
+    "findings": [
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "draft.c",
+        "line": 87,
+        "where": "draft.c:io_funcs",
+        "message": "io_funcs.devctl is not assigned (the POSIX default iofunc_devctl_default() applies unless you override it)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "draft.c",
+        "line": 87,
+        "where": "draft.c:io_funcs",
+        "message": "io_funcs.unblock is not assigned (the POSIX default iofunc_unblock_default() applies unless you override it)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "draft.c",
+        "line": 87,
+        "where": "draft.c:io_funcs",
+        "message": "io_funcs.notify is not assigned (QNX 8.0 defines no default for this slot: the message is not handled)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX010",
+        "file": "draft.c",
+        "line": 97,
+        "where": "draft.c",
+        "message": "io function count '_RESMGR_IO_NFUNCS' is not a literal (macro)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX010",
+        "file": "draft.c",
+        "line": 97,
+        "where": "draft.c",
+        "message": "connect function count '_RESMGR_CONNECT_NFUNCS' is not a literal (macro)"
+      }
+    ]
+  }
+}

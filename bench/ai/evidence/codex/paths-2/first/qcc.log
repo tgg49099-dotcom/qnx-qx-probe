@@ -1,0 +1,10 @@
+draft.c: In function 'main':
+draft.c:137:19: warning: assignment to 'int (*)(resmgr_context_t *, io_read_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_read_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_read_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  137 |     io_funcs.read = register_read;
+      |                   ^
+draft.c:138:20: warning: assignment to 'int (*)(resmgr_context_t *, io_write_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_write_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_write_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_write_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  138 |     io_funcs.write = register_write;
+      |                    ^
+draft.c:139:20: warning: assignment to 'int (*)(resmgr_context_t *, io_space_t *, void *)' {aka 'int (*)(struct _resmgr_context *, io_space_t *, void *)'} from incompatible pointer type 'int (*)(resmgr_context_t *, io_space_t *, iofunc_ocb_t *)' {aka 'int (*)(struct _resmgr_context *, io_space_t *, struct _iofunc_ocb *)'} [-Wincompatible-pointer-types]
+  139 |     io_funcs.space = register_space;
+      |                    ^

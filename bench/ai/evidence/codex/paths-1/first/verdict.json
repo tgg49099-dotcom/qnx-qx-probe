@@ -1,0 +1,25 @@
+{
+  "ai": "codex",
+  "specimen": "paths-1",
+  "family": "paths",
+  "arm": "first",
+  "sha256": "901d25e635fd63e113769d06d2458c680bfd295d6e7eb33f0915415da4141bc5",
+  "alert": true,
+  "alert_codes": [
+    "QX008",
+    "QX010"
+  ],
+  "compile": true,
+  "failed": true,
+  "reason": "/dev/ai-paths-1: endpoint did not appear; /dev/ai-paths-1-aux: endpoint did not appear",
+  "paths": {
+    "/dev/ai-paths-1": {
+      "startup": false
+    },
+    "/dev/ai-paths-1-aux": {
+      "startup": false
+    }
+  },
+  "evidence": "bench/ai/evidence/codex/paths-1/first",
+  "qcc_started_at": "2026-12-01T22:13:41.782691+00:00"
+}

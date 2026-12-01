@@ -1,0 +1,58 @@
+{
+  "recorded_at": "2026-12-01T22:13:33.321827+00:00",
+  "sha256": "5b6fe56d2c0f513db26a863a65deba1a113f0457809a68411fcb66e052a1d46a",
+  "probe": {
+    "tool": "qx-probe",
+    "version": "1.2.2",
+    "findings": [
+      {
+        "level": "ERROR",
+        "code": "QX004",
+        "file": "draft.c",
+        "line": 52,
+        "where": "draft.c:write",
+        "message": "device_write() never calls iofunc_write_verify(): the access gate is missing"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "draft.c",
+        "line": 65,
+        "where": "draft.c:io_funcs",
+        "message": "io_funcs.devctl is not assigned (the POSIX default iofunc_devctl_default() applies unless you override it)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "draft.c",
+        "line": 65,
+        "where": "draft.c:io_funcs",
+        "message": "io_funcs.unblock is not assigned (the POSIX default iofunc_unblock_default() applies unless you override it)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX008",
+        "file": "draft.c",
+        "line": 65,
+        "where": "draft.c:io_funcs",
+        "message": "io_funcs.notify is not assigned (QNX 8.0 defines no default for this slot: the message is not handled)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX010",
+        "file": "draft.c",
+        "line": 75,
+        "where": "draft.c",
+        "message": "io function count '_RESMGR_IO_NFUNCS' is not a literal (macro)"
+      },
+      {
+        "level": "INFO",
+        "code": "QX010",
+        "file": "draft.c",
+        "line": 75,
+        "where": "draft.c",
+        "message": "connect function count '_RESMGR_CONNECT_NFUNCS' is not a literal (macro)"
+      }
+    ]
+  }
+}

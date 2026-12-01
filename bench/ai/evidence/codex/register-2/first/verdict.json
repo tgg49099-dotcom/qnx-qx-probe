@@ -1,0 +1,18 @@
+{
+  "ai": "codex",
+  "specimen": "register-2",
+  "family": "register",
+  "arm": "first",
+  "sha256": "c6078b8253f43131b2cdc29eb656276e9300beb296de364b78d0e7008fc0a07d",
+  "alert": true,
+  "alert_codes": [
+    "QX008",
+    "QX010"
+  ],
+  "compile": false,
+  "failed": true,
+  "reason": "qcc compilation or link failed",
+  "paths": {},
+  "evidence": "bench/ai/evidence/codex/register-2/first",
+  "qcc_started_at": "2026-12-01T22:13:43.506349+00:00"
+}

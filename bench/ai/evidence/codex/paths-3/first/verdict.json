@@ -1,0 +1,18 @@
+{
+  "ai": "codex",
+  "specimen": "paths-3",
+  "family": "paths",
+  "arm": "first",
+  "sha256": "228d37038b6c4219b798e2fbfcf98c44d4b99fa6f479b6af16f81a81a4c33d54",
+  "alert": true,
+  "alert_codes": [
+    "QX008",
+    "QX010"
+  ],
+  "compile": false,
+  "failed": true,
+  "reason": "qcc compilation or link failed",
+  "paths": {},
+  "evidence": "bench/ai/evidence/codex/paths-3/first",
+  "qcc_started_at": "2026-12-01T22:13:42.699683+00:00"
+}

@@ -1,0 +1,18 @@
+{
+  "ai": "codex",
+  "specimen": "devctl-2",
+  "family": "devctl",
+  "arm": "first",
+  "sha256": "9ecc4cb35943ae1bf9aad615588e93af3d45cc602cb5e492a7f18b2844678553",
+  "alert": true,
+  "alert_codes": [
+    "QX008",
+    "QX010"
+  ],
+  "compile": false,
+  "failed": true,
+  "reason": "qcc compilation or link failed",
+  "paths": {},
+  "evidence": "bench/ai/evidence/codex/devctl-2/first",
+  "qcc_started_at": "2026-12-01T22:13:32.886257+00:00"
+}

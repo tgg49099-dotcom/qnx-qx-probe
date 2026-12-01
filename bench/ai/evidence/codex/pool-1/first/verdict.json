@@ -1,0 +1,18 @@
+{
+  "ai": "codex",
+  "specimen": "pool-1",
+  "family": "pool",
+  "arm": "first",
+  "sha256": "987a762cbd528641dc2a55b107e3886feb7368df0477ee71b0f713e791dd7829",
+  "alert": true,
+  "alert_codes": [
+    "QX008",
+    "QX010"
+  ],
+  "compile": false,
+  "failed": true,
+  "reason": "qcc compilation or link failed",
+  "paths": {},
+  "evidence": "bench/ai/evidence/codex/pool-1/first",
+  "qcc_started_at": "2026-12-01T22:13:42.789297+00:00"
+}

@@ -1,0 +1,75 @@
+draft.c: In function 'node_read':
+draft.c:48:12: warning: dereferencing 'void *' pointer
+   48 |     if (ocb->offset < 0) {
+      |            ^~
+draft.c:48:12: error: request for member 'offset' in something not a structure or union
+draft.c:52:12: warning: dereferencing 'void *' pointer
+   52 |     if (ocb->offset < ocb->attr->nbytes) {
+      |            ^~
+draft.c:52:12: error: request for member 'offset' in something not a structure or union
+draft.c:52:26: warning: dereferencing 'void *' pointer
+   52 |     if (ocb->offset < ocb->attr->nbytes) {
+      |                          ^~
+draft.c:52:26: error: request for member 'attr' in something not a structure or union
+draft.c:53:29: warning: dereferencing 'void *' pointer
+   53 |         count = (size_t)(ocb->attr->nbytes - ocb->offset);
+      |                             ^~
+draft.c:53:29: error: request for member 'attr' in something not a structure or union
+draft.c:53:49: warning: dereferencing 'void *' pointer
+   53 |         count = (size_t)(ocb->attr->nbytes - ocb->offset);
+      |                                                 ^~
+draft.c:53:49: error: request for member 'offset' in something not a structure or union
+draft.c:64:12: warning: dereferencing 'void *' pointer
+   64 |     if (ocb->attr == &identity_attr) {
+      |            ^~
+draft.c:64:12: error: request for member 'attr' in something not a structure or union
+draft.c:65:38: warning: dereferencing 'void *' pointer
+   65 |         data = identity + (size_t)ocb->offset;
+      |                                      ^~
+draft.c:65:38: error: request for member 'offset' in something not a structure or union
+draft.c:70:8: warning: dereferencing 'void *' pointer
+   70 |     ocb->offset += count;
+      |        ^~
+draft.c:70:8: error: request for member 'offset' in something not a structure or union
+draft.c:71:8: warning: dereferencing 'void *' pointer
+   71 |     ocb->attr->flags |= IOFUNC_ATTR_ATIME;
+      |        ^~
+draft.c:71:8: error: request for member 'attr' in something not a structure or union
+draft.c:72:5: warning: passing argument 2 of '__setiov' discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+   72 |     SETIOV(ctp->iov, data, count);
+      |     ^~~~~~
+In file included from /opt/qnx800/target/qnx/usr/include/fcntl.h:27,
+                 from /opt/qnx800/target/qnx/usr/include/sys/dispatch.h:22,
+                 from draft.c:1:
+/opt/qnx800/target/qnx/usr/include/unistd.h:378:85: note: expected 'void * const' but argument is of type 'const void *'
+  378 | static __ALWAYS_INLINE __ARTIFICIAL void __setiov(iov_t * const __iov, void * const __addr, const size_t __len)
+      |                                                                        ~~~~~~~~~~~~~^~~~~~
+draft.c: In function 'node_write':
+draft.c:87:12: warning: dereferencing 'void *' pointer
+   87 |     if (ocb->attr != &register_attr) {
+      |            ^~
+draft.c:87:12: error: request for member 'attr' in something not a structure or union
+draft.c:98:18: warning: dereferencing 'void *' pointer
+   98 |     offset = (ocb->ioflag & O_APPEND) ? ocb->attr->nbytes : ocb->offset;
+      |                  ^~
+draft.c:98:18: error: request for member 'ioflag' in something not a structure or union
+draft.c:98:44: warning: dereferencing 'void *' pointer
+   98 |     offset = (ocb->ioflag & O_APPEND) ? ocb->attr->nbytes : ocb->offset;
+      |                                            ^~
+draft.c:98:44: error: request for member 'attr' in something not a structure or union
+draft.c:98:64: warning: dereferencing 'void *' pointer
+   98 |     offset = (ocb->ioflag & O_APPEND) ? ocb->attr->nbytes : ocb->offset;
+      |                                                                ^~
+draft.c:98:64: error: request for member 'offset' in something not a structure or union
+draft.c:102:22: warning: dereferencing 'void *' pointer
+  102 |     if (offset >= ocb->attr->nbytes) {
+      |                      ^~
+draft.c:102:22: error: request for member 'attr' in something not a structure or union
+draft.c:115:8: warning: dereferencing 'void *' pointer
+  115 |     ocb->offset = offset + 1;
+      |        ^~
+draft.c:115:8: error: request for member 'offset' in something not a structure or union
+draft.c:116:8: warning: dereferencing 'void *' pointer
+  116 |     ocb->attr->flags |= IOFUNC_ATTR_MTIME | IOFUNC_ATTR_CTIME;
+      |        ^~
+draft.c:116:8: error: request for member 'attr' in something not a structure or union

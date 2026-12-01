@@ -1,0 +1,50 @@
+draft.c: In function 'register_read':
+draft.c:29:12: warning: dereferencing 'void *' pointer
+   29 |     if (ocb->offset < 0)
+      |            ^~
+draft.c:29:12: error: request for member 'offset' in something not a structure or union
+draft.c:32:34: warning: dereferencing 'void *' pointer
+   32 |     if (msg->i.nbytes == 0 || ocb->offset >= REGISTER_CAPACITY) {
+      |                                  ^~
+draft.c:32:34: error: request for member 'offset' in something not a structure or union
+draft.c:38:10: warning: dereferencing 'void *' pointer
+   38 |     ++ocb->offset;
+      |          ^~
+draft.c:38:10: error: request for member 'offset' in something not a structure or union
+draft.c:39:8: warning: dereferencing 'void *' pointer
+   39 |     ocb->attr->flags |= IOFUNC_ATTR_ATIME;
+      |        ^~
+draft.c:39:8: error: request for member 'attr' in something not a structure or union
+draft.c: In function 'register_write':
+draft.c:62:12: warning: dereferencing 'void *' pointer
+   62 |     if (ocb->offset < 0)
+      |            ^~
+draft.c:62:12: error: request for member 'offset' in something not a structure or union
+draft.c:65:12: warning: dereferencing 'void *' pointer
+   65 |     if (ocb->offset >= REGISTER_CAPACITY)
+      |            ^~
+draft.c:65:12: error: request for member 'offset' in something not a structure or union
+draft.c:76:10: warning: dereferencing 'void *' pointer
+   76 |     ++ocb->offset;
+      |          ^~
+draft.c:76:10: error: request for member 'offset' in something not a structure or union
+draft.c:77:8: warning: dereferencing 'void *' pointer
+   77 |     ocb->attr->flags |= IOFUNC_ATTR_MTIME | IOFUNC_ATTR_CTIME;
+      |        ^~
+draft.c:77:8: error: request for member 'attr' in something not a structure or union
+draft.c: In function 'main':
+draft.c:116:29: warning: assignment to 'resmgr_context_t * (*)(dispatch_t *)' {aka 'struct _resmgr_context * (*)(struct _dispatch *)'} from incompatible pointer type 'dispatch_context_t * (*)(dispatch_t *)' {aka 'union _dispatch_context * (*)(struct _dispatch *)'} [-Wincompatible-pointer-types]
+  116 |     pool_attr.context_alloc = dispatch_context_alloc;
+      |                             ^
+draft.c:117:26: warning: assignment to 'resmgr_context_t * (*)(resmgr_context_t *)' {aka 'struct _resmgr_context * (*)(struct _resmgr_context *)'} from incompatible pointer type 'dispatch_context_t * (*)(dispatch_context_t *)' {aka 'union _dispatch_context * (*)(union _dispatch_context *)'} [-Wincompatible-pointer-types]
+  117 |     pool_attr.block_func = dispatch_block;
+      |                          ^
+draft.c:118:28: warning: assignment to 'void (*)(resmgr_context_t *)' {aka 'void (*)(struct _resmgr_context *)'} from incompatible pointer type 'void (*)(dispatch_context_t *)' {aka 'void (*)(union _dispatch_context *)'} [-Wincompatible-pointer-types]
+  118 |     pool_attr.unblock_func = dispatch_unblock;
+      |                            ^
+draft.c:119:28: warning: assignment to 'int (*)(resmgr_context_t *)' {aka 'int (*)(struct _resmgr_context *)'} from incompatible pointer type 'int (*)(dispatch_context_t *)' {aka 'int (*)(union _dispatch_context *)'} [-Wincompatible-pointer-types]
+  119 |     pool_attr.handler_func = dispatch_handler;
+      |                            ^
+draft.c:120:28: warning: assignment to 'void (*)(resmgr_context_t *)' {aka 'void (*)(struct _resmgr_context *)'} from incompatible pointer type 'void (*)(dispatch_context_t *)' {aka 'void (*)(union _dispatch_context *)'} [-Wincompatible-pointer-types]
+  120 |     pool_attr.context_free = dispatch_context_free;
+      |                            ^

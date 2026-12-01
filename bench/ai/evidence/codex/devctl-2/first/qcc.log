@@ -1,0 +1,17 @@
+draft.c: In function 'meter_read':
+draft.c:46:12: warning: dereferencing 'void *' pointer
+   46 |     if (ocb->offset < 0)
+      |            ^~
+draft.c:46:12: error: request for member 'offset' in something not a structure or union
+draft.c:50:30: warning: dereferencing 'void *' pointer
+   50 |     if (requested == 0 || ocb->offset >= length) {
+      |                              ^~
+draft.c:50:30: error: request for member 'offset' in something not a structure or union
+draft.c:55:32: warning: dereferencing 'void *' pointer
+   55 |     size_t offset = (size_t)ocb->offset;
+      |                                ^~
+draft.c:55:32: error: request for member 'offset' in something not a structure or union
+draft.c:62:12: warning: dereferencing 'void *' pointer
+   62 |         ocb->offset += (off_t)count;
+      |            ^~
+draft.c:62:12: error: request for member 'offset' in something not a structure or union
