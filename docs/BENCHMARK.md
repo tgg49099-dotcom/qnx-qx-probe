@@ -415,3 +415,67 @@ done
 
 The fixtures that pin these cases (`tests/fixtures/multifile/`) are written
 for the test suite; no line is copied from these sources.
+
+## 11. QNX b1 public-source corpus (1 December 2026)
+
+QX-PROBE at `7a5de11df7b00464e9fc18ff442baec07d063be3` scanned
+**188 distinct C and C++ source files** from **11 public repositories** in
+**21 invocations**. Each invocation used files belonging to a single resource
+manager, library target, or process. The count includes implementation files
+belonging to those targets.
+
+| Source | Repositories contributing files | Files |
+|---|---:|---:|
+| QNX GitLab Projects, including subgroups | 6 | 12 |
+| QNX GitHub, including the public Raspberry Pi BSPs | 2 | 33 |
+| QNX Ports | 1 | 2 |
+| Historical OpenQNX and Raspberry-QNX public mirrors | 2 | 141 |
+| **Total** | **11** | **188** |
+
+The GitHub and GitLab API inventories returned 19 QNX GitHub repositories
+and 52 QNX GitLab Projects repositories. Their default-branch trees were
+searched for `resmgr_attach()` or `iofunc_func_init()` in C and C++ source
+files. The QNX Ports inventory returned 247 repositories. Nine relevant
+trees were searched, including epoll, libsysv-ipc-shim and build-files.
+The search covers these trees and idioms. It can miss embedded code,
+attachments behind different wrappers, alternate branches and ports outside
+the nine inspected repositories. Contestant repositories listed in the
+contest exclusion inventory were excluded.
+
+| Pass | Files | ERROR | WARN | Confirmed in source | False positives | Uncertain |
+|---|---:|---:|---:|---:|---:|---:|
+| 1. Initial groups | 146 | 2 | 13 | 2 | 13 | 0 |
+| 2. Shared `procnto` context | 148 | 2 | 0 | 2 | 0 | 0 |
+| 3. Historical Raspberry-QNX BSP added | 188 | 2 | 0 | 2 | 0 | 0 |
+
+Pass 1 omitted the two source units that show how the historical `procnto`
+services share their dispatch loop. Pass 2 grouped the path manager and
+partition managers with those units. The pre-existing cross-file rule
+cleared all 13 warnings with the complete context. The same analyzer ran
+in all three passes.
+
+Both confirmed source-level findings were already documented here.
+`rpi-thermal` omits the recommended read verification and the historical
+`syslogd` omits the recommended write verification. Neither was verified
+on target in b1. **No new confirmed finding.** QX-PROBE emitted no other
+ERROR or WARN in the final corpus. The independent blind review is pending.
+
+The final run observed **0 files with false positives out of 188**.
+The rule of three gives an approximate one-sided 95% upper bound of
+`3/188 = 1.60%` under independent representative sampling. These files
+were selected by project and share code and contexts, so the percentage
+is an illustration of the sample size. It cannot certify a population
+rate for all public QNX code. This benchmark measures reviewed alerts.
+Missed defects in silent files were outside its scope.
+
+[Manifest](../bench/corpus/MANIFEST.tsv) records repository, full commit,
+path, license evidence, full SHA-256 and invocation group. License labels
+report repository terms or file notices as observed. The QPP repository
+ships an Apache-2.0 license file alongside proprietary notices in the
+selected file headers. To reproduce the final pass, fetch the listed
+commits into a scratch directory, extract each path with
+`git show <commit>:<path>` and verify its SHA-256. Run
+`python3 -I qx_probe.py --format json <group files>` once per manifest
+group. Exit codes 0 and 1 are completed runs and code 2 is a failed
+invocation. [Codex review](../bench/corpus/REVIEW-codex.md) records each
+initial alert and the official reference it was checked against.
