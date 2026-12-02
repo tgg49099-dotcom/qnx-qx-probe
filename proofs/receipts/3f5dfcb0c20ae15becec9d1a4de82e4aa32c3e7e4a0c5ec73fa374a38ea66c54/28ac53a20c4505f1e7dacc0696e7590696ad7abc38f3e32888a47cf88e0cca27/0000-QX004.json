@@ -1,0 +1,21 @@
+{
+  "device": "/dev/qx-ref",
+  "file": "variant-02.c",
+  "line": 78,
+  "machine": "x86pc",
+  "observation": {
+    "detail": "expected EBADF for a header-only write",
+    "errno": 0,
+    "id": "write-access",
+    "quote": "The client didn't open the resource for write access.",
+    "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_write_verify.html",
+    "value": 0,
+    "verdict": "FAIL"
+  },
+  "prediction": "FAIL",
+  "qnxVersion": "8.0.0",
+  "rule": "QX004",
+  "serialSha256": "28ac53a20c4505f1e7dacc0696e7590696ad7abc38f3e32888a47cf88e0cca27",
+  "sourceSha256": "49a51d631c059806304c073052e76ea899073e6486a00d14ef525ee846ef867a",
+  "timestamp": "2026-12-02T05:09:24Z"
+}

@@ -1,0 +1,21 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+QX_REF_READY 1
+QX_RECEIPT QNX 8.0.0 x86pc 2026-12-02T05:09:21Z 610f85c8410ab8e96086d1b0c26078b61aa7350900077a0bbb76a499f3d45be1 /dev/qx-ref
+{"version":1,"checks":[
+{"id":"read-access","verdict":"FAIL","value":1,"errno":0,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
+{"id":"write-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF for a header-only write","quote":"The client didn't open the resource for write access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_write_verify.html"},
+{"id":"reply-bound","verdict":"PASS","value":1,"errno":0,"detail":"expected byte count at most one","quote":"required by POSIX to never be greater than nbytes","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/read.html"},
+{"id":"unknown-xtype","verdict":"PASS","value":-1,"errno":89,"detail":"expected ENOSYS for unrecognized xtype","quote":"you should reply with ENOSYS.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_Unexpected_extended_types.html"},
+{"id":"positioned-eof","verdict":"PASS","value":0,"errno":0,"detail":"expected empty reply at reported EOF","quote":"If the starting position is at or after the end of file, read() returns zero.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/read.html"},
+{"id":"unknown-devctl","verdict":"PASS","value":25,"errno":25,"detail":"expected ENOTTY for the fixture's unused command","quote":"otherwise the call to devctl() will return ENOTTY.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_devctl_default.html"},
+{"id":"position-preserved","verdict":"PASS","value":0,"errno":0,"detail":"expected unchanged current position after pread","quote":"Read from a file without moving the file pointer","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pread.html"},
+{"id":"combine-order","verdict":"PASS","value":0,"errno":0,"detail":"expected seek to EOF before the read","quote":"the library will call our io_lseek and io_read handlers for us in turn.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/combine_CombineMsgHandling.html"},
+{"id":"zero-read","verdict":"PASS","value":0,"errno":0,"detail":"expected zero status and no reply bytes","quote":"as would be the case of a read of zero bytes","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_Sample_IO_READ.html"},
+{"id":"ocb-release","verdict":"PASS","value":32,"errno":0,"detail":"completed sequential open/close cycles","quote":"releases the memory associated with it.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_close_ocb_default.html"}
+],"exit":1}
+QX_EXIT 1
+QX_MATRIX_COMPLETE

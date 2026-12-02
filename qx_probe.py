@@ -11,6 +11,7 @@ is worse than a missing rule.
 
 Usage:  python3 -I qx_probe.py [--format text|json|sarif] <file.c> [file.c ...]
         python3 qx_probe.py --demo
+        python3 qx_probe.py prove <file.c> [--replay]
 Exit:   0 = no actionable finding, 1 = at least one ERROR or WARN finding,
         2 = bad usage.  INFO never changes the exit code.
 """
@@ -1095,7 +1096,7 @@ def to_json(findings: list[Finding]) -> str:
                                     for f in findings]}, indent=2)
 
 
-def to_sarif(findings: list[Finding]) -> str:
+def to_sarif(findings: list[Finding], properties: list[dict] | None = None) -> str:
     """SARIF 2.1.0: the format GitHub code scanning, GitLab and most IDEs read.
 
     A finding then appears as an annotation on the exact line of a pull
@@ -1119,6 +1120,9 @@ def to_sarif(findings: list[Finding]) -> str:
                     "artifactLocation": {"uri": file_of(f.where).replace("\\", "/")},
                     "region": {"startLine": max(1, f.line)}}}]}
                for f in findings]
+    if properties is not None:
+        for result, extra in zip(results, properties):
+            result["properties"] = extra
     return json.dumps({
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "version": "2.1.0",
@@ -1214,6 +1218,14 @@ def main(argv: list[str] | None = None) -> int:
     if argv is None:
         argv = sys.argv
     args = argv[1:]
+    if args[:1] == ["prove"]:
+        from pathlib import Path
+        # Isolated Python omits the checkout from the module search path.
+        checkout = str(Path(__file__).resolve().parent)
+        if checkout not in sys.path:
+            sys.path.insert(0, checkout)
+        from qx_prove import main as prove
+        return prove(args[1:], analyse_sources, to_sarif)
     if args == ["--demo"]:
         return demo()
     fmt = "text"

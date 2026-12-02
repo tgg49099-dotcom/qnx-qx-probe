@@ -1,0 +1,21 @@
+{
+  "device": "/dev/qx-ref",
+  "file": "variant-01.c",
+  "line": 39,
+  "machine": "x86pc",
+  "observation": {
+    "detail": "expected EBADF after O_WRONLY open",
+    "errno": 0,
+    "id": "read-access",
+    "quote": "The client didn't open the resource for read access.",
+    "source": "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html",
+    "value": 1,
+    "verdict": "FAIL"
+  },
+  "prediction": "FAIL",
+  "qnxVersion": "8.0.0",
+  "rule": "QX004",
+  "serialSha256": "9da5e6834c14c3dadf9d646736dec95f20d1b99d96e5c7c413e9e44a99b6a8f9",
+  "sourceSha256": "610f85c8410ab8e96086d1b0c26078b61aa7350900077a0bbb76a499f3d45be1",
+  "timestamp": "2026-12-02T05:09:21Z"
+}

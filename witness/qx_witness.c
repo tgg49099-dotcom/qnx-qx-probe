@@ -6,7 +6,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/utsname.h>
+#include <time.h>
 #include <unistd.h>
+
+#ifndef QX_SOURCE_SHA256
+#define QX_SOURCE_SHA256 ""
+#endif
 
 enum { EXIT_VIOLATION = 1, EXIT_SETUP = 2, EXIT_INCOMPLETE = 3 };
 
@@ -19,21 +25,24 @@ static void timed_out(int signal_number)
 int main(int argc, char **argv)
 {
     bool json = false;
+    bool receipt = false;
     bool override = false;
     const char *path = NULL;
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--json") == 0)
             json = true;
+        else if (strcmp(argv[i], "--receipt") == 0)
+            receipt = json = true;
         else if (strcmp(argv[i], "--i-know") == 0)
             override = true;
         else if (argv[i][0] != '/' || path != NULL) {
-            fputs("Usage: qx-witness [--json] [--i-know] /absolute/path\n", stderr);
+            fputs("Usage: qx-witness [--json|--receipt] [--i-know] /absolute/path\n", stderr);
             return EXIT_SETUP;
         } else
             path = argv[i];
     }
     if (path == NULL) {
-        fputs("Usage: qx-witness [--json] [--i-know] /absolute/path\n", stderr);
+        fputs("Usage: qx-witness [--json|--receipt] [--i-know] /absolute/path\n", stderr);
         return EXIT_SETUP;
     }
     bool fixture = strcmp(path, QX_REF_PATH) == 0;
@@ -55,6 +64,19 @@ int main(int argc, char **argv)
     if (close(fd) == -1) {
         perror("initial close");
         return EXIT_SETUP;
+    }
+
+    if (receipt) {
+        struct utsname target;
+        time_t now = time(NULL);
+        struct tm utc;
+        char timestamp[32];
+        if (uname(&target) == -1 || now == (time_t)-1 ||
+            gmtime_r(&now, &utc) == NULL ||
+            strftime(timestamp, sizeof(timestamp), "%Y-%m-%dT%H:%M:%SZ", &utc) == 0)
+            return EXIT_SETUP;
+        printf("QX_RECEIPT %s %s %s %s %s %s\n", target.sysname, target.release,
+               target.machine, timestamp, QX_SOURCE_SHA256, path);
     }
 
     bool failures = false;
