@@ -474,6 +474,8 @@ def slot_assignments(src: str) -> list[tuple[str, str, str]]:
     out = []
     ptrs = table_pointers(src)
     attributes = set(re.findall(r"\biofunc_attr_t\s+([A-Za-z_]\w*)\b", src))
+    io_tables = {m.group(2) for m in TABLE_DECL_RE.finditer(src)
+                 if m.group(1) == "resmgr_io_funcs_t"}
     for m in MEMBER_ASSIGN_RE.finditer(src):
         table, op, slot, handler = m.group(1), m.group(2), m.group(3), m.group(4)
         if slot not in SLOT_NAMES or (op == "." and table in attributes):
@@ -484,6 +486,9 @@ def slot_assignments(src: str) -> list[tuple[str, str, str]]:
             for target in sorted(ptrs[table]) or [table]:
                 out.append((target, slot, handler))
         else:
+            # Message descriptors also use .msg for ordinary data.
+            if slot == "msg" and table not in io_tables:
+                continue
             out.append((table, slot, handler))
     return out
 

@@ -1,0 +1,15 @@
+id	licence	défauts_hors_périmètre	justification
+1	MIT	D01	Le démarrage du pilote ne lançait pas init_hidd. Le correctif l'appelle et traite son échec.
+2	GPL-1.0-or-later	D02	Le constructeur de répertoire RAM réutilisait le mode par défaut de la fabrique au lieu du mode demandé. Modification QNX 4.
+3	MIT	—	Changement de type de stockage et de journalisation. Le diff du fichier ne démontre pas à lui seul un défaut corrigé.
+4	Apache-2.0	D03	Le parseur F310 en mode X-Input accepte désormais seulement les rapports de longueur suffisante. Les nouveaux modèles pris en charge sont des ajouts.
+5	GPL-1.0-or-later	D04	Une recherche de nom absent pouvait modifier la table par insertion d'une valeur nulle. Remplacement par find. Modification QNX 4.
+6	GPL-1.0-or-later	—	Travail intermédiaire sur le blocage, branche de mise en attente explicitement inachevée.
+7	GPL-1.0-or-later	D05	Statut de réponse erroné ou indéterminé sur le chemin d'échec. Les gestionnaires indiquent la taille du statut écrit. Même correctif de protocole que la paire 10. QNX 4.
+8	GPL-1.0-or-later	D02	Correction complémentaire des modes de fichiers. Le constructeur isole les bits de permissions avant d'ajouter le type. Même groupe que la paire 2. QNX 4.
+9	Apache-2.0	D06,D07	La branche de copie de trame inversait le test d'échec et la copie n'était libérée que lorsque l'envoi échouait. Le correctif amont rétablit le test et la libération.
+10	GPL-1.0-or-later	D05	Le répartiteur préremplit le statut de sortie après sauvegarde du type de message. Même correctif de protocole que la paire 7. QNX 4.
+11	GPL-1.0-or-later	—	Le diff de ce fichier porte sur le contenu des journaux, sans changement du statut renvoyé.
+12	MIT	D08	Le gestionnaire de débranchement USB n'avait aucune action active. Le correctif retrouve le périphérique et le détache.
+13	Apache-2.0	D09,D10,D11	Une interface liée puis désactivée restait utilisable en émission ou lecture, une recherche d'interface gardait une référence et la réception bloquait malgré une demande de non-blocage. Le correctif couvre les trois comportements dans les chemins concernés.
+14	GPL-1.0-or-later	D12	Le montage TAR retirait au plus une barre oblique initiale. Il normalise maintenant un préfixe composé de plusieurs barres obliques. QNX 4.

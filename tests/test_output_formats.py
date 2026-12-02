@@ -75,6 +75,20 @@ class LineNumbers(unittest.TestCase):
 
 
 class NoFalseInfo(unittest.TestCase):
+    def test_message_descriptor_data_is_not_a_callback(self):
+        src = ("#include <sys/resmgr.h>\n"
+               "struct msg_control { void *msg; };\n"
+               "void send(void *msg) { struct msg_control ctrl; ctrl.msg = msg; }\n")
+        self.assertFalse(any(f.code == "QX003" for f in qx_probe.analyse("client.c", src)))
+
+    def test_dispatch_message_callback_still_reports_missing_handler(self):
+        src = ("#include <sys/resmgr.h>\n"
+               "static resmgr_io_funcs_t handlers;\n"
+               "void setup(void) { handlers.msg = missing_handler; }\n")
+        found = [f for f in qx_probe.analyse("manager.c", src) if f.code == "QX003"]
+        self.assertEqual(len(found), 1)
+        self.assertIn("handlers.msg = missing_handler", found[0].message)
+
 
     def test_qx003_ignores_a_null_assignment(self):
         """'g_attr.mount = NULL;' (iofunc_attr_t.mount, seen in a real

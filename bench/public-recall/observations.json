@@ -1,0 +1,219 @@
+{
+  "lot_avant_et_après_correction_identiques": [
+    {
+      "id": 1,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 2,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 3,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 4,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 5,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 6,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 7,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 8,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 9,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 10,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 11,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 12,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 13,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    },
+    {
+      "id": 14,
+      "avant": {
+        "code_sortie": 0,
+        "constats": []
+      },
+      "apres": {
+        "code_sortie": 0,
+        "constats": []
+      }
+    }
+  ],
+  "témoins_historiques_avant": [
+    {
+      "fichier": "trunk/lib/c/unix/chroot.c",
+      "code_sortie": 0,
+      "constats": [
+        {
+          "level": "INFO",
+          "code": "QX003",
+          "file": "trunk/lib/c/unix/chroot.c",
+          "line": 50,
+          "where": "trunk/lib/c/unix/chroot.c:msg",
+          "message": "ctrl.msg = msg: this handler is neither defined nor declared in the analysed files; check the declarations, macros and linked translation units"
+        }
+      ]
+    },
+    {
+      "fichier": "trunk/lib/c/1/chdir.c",
+      "code_sortie": 0,
+      "constats": [
+        {
+          "level": "INFO",
+          "code": "QX003",
+          "file": "trunk/lib/c/1/chdir.c",
+          "line": 54,
+          "where": "trunk/lib/c/1/chdir.c:msg",
+          "message": "ctrl.msg = msg: this handler is neither defined nor declared in the analysed files; check the declarations, macros and linked translation units"
+        }
+      ]
+    },
+    {
+      "fichier": "trunk/lib/c/ansi/rename.c",
+      "code_sortie": 0,
+      "constats": [
+        {
+          "level": "INFO",
+          "code": "QX003",
+          "file": "trunk/lib/c/ansi/rename.c",
+          "line": 48,
+          "where": "trunk/lib/c/ansi/rename.c:msg",
+          "message": "ctrl.msg = msg: this handler is neither defined nor declared in the analysed files; check the declarations, macros and linked translation units"
+        }
+      ]
+    }
+  ],
+  "témoins_historiques_après": [
+    {
+      "fichier": "trunk/lib/c/unix/chroot.c",
+      "code_sortie": 0,
+      "constats": []
+    },
+    {
+      "fichier": "trunk/lib/c/1/chdir.c",
+      "code_sortie": 0,
+      "constats": []
+    },
+    {
+      "fichier": "trunk/lib/c/ansi/rename.c",
+      "code_sortie": 0,
+      "constats": []
+    }
+  ]
+}

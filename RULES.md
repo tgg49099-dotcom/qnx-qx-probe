@@ -104,6 +104,9 @@ gives way — never the canonical QNX code.
 * **What the rule checks:** the handler assigned to a slot is neither defined
   nor declared in the analysed files. The finding asks the reader to check macros and other translation units.
   Assignments to `iofunc_attr_t` members are excluded.
+  For direct `.msg` assignments, the receiver must have a visible
+  `resmgr_io_funcs_t` declaration. Message descriptors can also have a
+  data member named `msg`.
 * **What changed in this version:** a single compilation unit **cannot** prove
   that a symbol is missing — a handler defined in another file is perfectly
   legal. The rule therefore no longer condemns the code: it dropped from
