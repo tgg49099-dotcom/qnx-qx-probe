@@ -500,3 +500,12 @@ le filtre textuel `resmgr_attach(` ou `iofunc_func_init(`.
 `epoll-mgr.c`, trouvé en b1, reste la seule correspondance recensée.
 Le périmètre des archives dépend des règles d’export et exclut le
 contenu des sous-modules.
+
+## Public-file validation, 2 December 2026
+
+The current severity contract makes only an ERROR fail the scan. The
+numbered legacy benchmarks above preserve the diagnostics of the versions
+under test. See the [new draw and frozen labels](../bench/fresh/README.md)
+for the current result. The final random draw had zero false ERROR in 40
+files, three false INFO and no labelled defect. Source review on this
+mostly library corpus leaves driver recall undetermined.

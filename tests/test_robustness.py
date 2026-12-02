@@ -88,7 +88,7 @@ class CorrectCodeStaysClean(unittest.TestCase):
 
 
 class RealBugsAreFound(unittest.TestCase):
-    """Every bad_*.c file misses the access gate: exactly one ERROR QX004."""
+    """Every bad_*.c file misses the access gate: exactly one WARN QX004."""
 
     def test_every_bad_fixture(self):
         files = sorted(FIX.glob("bad_*.c"))
@@ -96,8 +96,8 @@ class RealBugsAreFound(unittest.TestCase):
         for f in files:
             with self.subTest(fixture=f.name):
                 rc, out = run(f)
-                self.assertEqual(rc, 1, out)
-                self.assertEqual(out.count("ERROR QX004"), 1, out)
+                self.assertEqual(rc, 0, out)
+                self.assertEqual(out.count("WARN  QX004"), 1, out)
                 raw = f.read_text().split("\n")
                 want = 1 + next(i for i, l in enumerate(raw)
                                 if l.startswith("static int my_io_read("))
@@ -133,8 +133,8 @@ class DefaultHandlerRunsTheGate(unittest.TestCase):
 
     def test_mention_is_not_a_call(self):
         rc, out = run(FIX / "bad_default_only_mentioned.c")
-        self.assertEqual(rc, 1, out)
-        self.assertEqual(out.count("ERROR QX004"), 1, out)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(out.count("WARN  QX004"), 1, out)
 
 
 class DeadCodeKeepsLineNumbers(unittest.TestCase):

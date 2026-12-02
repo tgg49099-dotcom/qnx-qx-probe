@@ -13,7 +13,7 @@ gives way — never the canonical QNX code.
 ---
 
 ## QX001 — no dispatch table wired
-* **Level:** ERROR
+* **Level:** WARN
 * **Sources:** `resmgr_attach()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html> · `resmgr_io_funcs_t()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_io_funcs_t.html> · `iofunc_func_init()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_func_init.html>
 * **What the documentation says:** `resmgr_attach()` takes `connect_funcs` and
   `io_funcs` — "a pointer to the `resmgr_connect_funcs_t` structure that
@@ -87,26 +87,12 @@ gives way — never the canonical QNX code.
   >
   > "The `resmgr_connect_funcs_t` structure is a table of the POSIX-level
   > connect functions that are used by a resource manager."
-* **What the rule checks:** the only honest overflow is a count **larger than
-  the table**: more than **34** entries for the io table (the
-  `resmgr_io_funcs_t` structure declares 34 function members plus `nfuncs`),
-  more than **8** entries for the connect table (`resmgr_connect_funcs_t`
-  declares 8 function members plus `nfuncs`). In that case the library
-  writes past the end of the structure.
-* **What changed in this version:** the rule used to compare the number of
-  **slots wired** with the number of **entries filled**. That was a false
-  positive: the official example fills the defaults and *then* overrides some
-  of them ("At this point, the defaults have been filled in. You may now
-  override some of the default functions with functions that you have
-  written"), so wiring more slots than `nio` is legitimate. Worse, the real
-  overflow was never detected. The rule now reports the overflow and nothing
-  else.
-* **Known limit:** only a **literal** count is checked: a count held in a
-  variable is not checked at all (the macro case is reported as `QX010`,
-  INFO). The count is compared with the size of the **standard** tables of
-  QNX 8.0 — 34 function members for `resmgr_io_funcs_t` and 8 for
-  `resmgr_connect_funcs_t` — so a program that passes a structure of its own
-  to `iofunc_func_init()` is measured against those sizes.
+* **What the rule checks:** a decimal literal larger than the QNX SDP 8.0
+  table capacity. The SDK header declares 33 I/O and 9 connect callbacks.
+  The finding is ERROR for a direct address of a declared table of the
+  expected type. An unresolved table expression produces WARN. A null
+  table pointer skips initialization. The finding describes the count
+  mismatch against the SDK header.
 
 ## QX003 — a slot points at a function not found in the analysed files
 * **Level:** INFO (it was ERROR before this version)
@@ -116,8 +102,8 @@ gives way — never the canonical QNX code.
   A pointer to a function that does not exist is a link error — but the link
   is resolved by the **linker**, over the whole program.
 * **What the rule checks:** the handler assigned to a slot is neither defined
-  nor declared in the analysed files. The finding states the exact condition:
-  "if it is not defined in another translation unit, the link will fail".
+  nor declared in the analysed files. The finding asks the reader to check macros and other translation units.
+  Assignments to `iofunc_attr_t` members are excluded.
 * **What changed in this version:** a single compilation unit **cannot** prove
   that a symbol is missing — a handler defined in another file is perfectly
   legal. The rule therefore no longer condemns the code: it dropped from
@@ -130,7 +116,7 @@ gives way — never the canonical QNX code.
   exit code. Pass every file of the program to make the finding disappear.
 
 ## QX004 — the `iofunc_*_verify()` access gate is missing
-* **Level:** ERROR
+* **Level:** WARN for a missing recognised check, INFO for a custom OCB. The finding calls for source review.
 * **Sources:** `iofunc_read_verify()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html> · `iofunc_write_verify()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_write_verify.html> · `iofunc_read_default()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_default.html> · `iofunc_write_default()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_write_default.html>
 * **What the documentation says:** "All read handlers should start with a call
   to `iofunc_read_verify()` and proceed only if it returns EOK." — and the same
@@ -197,7 +183,7 @@ gives way — never the canonical QNX code.
   literal (variable, macro) — in that case, nothing can be said.
 
 ## QX006 — no message loop
-* **Level:** WARN
+* **Level:** INFO when registration is visible in `main` and the standard loop is absent from the supplied sources. Helper-only registration is silent.
 * **Sources:** `resmgr_block()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_block.html> · `dispatch_block()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/d/dispatch_block.html>
 * **What the documentation says:** `resmgr_block()` "waits for a message" and
   "is a special case of `dispatch_block()`". A resource manager that calls
@@ -238,7 +224,7 @@ gives way — never the canonical QNX code.
   together are read as one.
 
 ## QX007 — the loop blocks but no handler is called
-* **Level:** WARN
+* **Level:** INFO
 * **Sources:** `resmgr_handler()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_handler.html> · `dispatch_handler()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/d/dispatch_handler.html>
 * **What the documentation says:** `resmgr_handler()` "handles the message
   received in `ctp`" and "is a special case of `dispatch_handler()`". Without
@@ -262,26 +248,8 @@ gives way — never the canonical QNX code.
   no handler in the other analysed files, is a **reminder to check the whole
   project**, not a condemnation of the file.
 
-## QX008 — an `io_funcs` slot is not wired
-* **Level:** INFO
-* **Source:** `resmgr_io_funcs_t()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_io_funcs_t.html>
-* **What the documentation says:** "You can initialize this table by calling
-  `iofunc_func_init()` and then overriding the defaults with your own
-  functions." Each member has a documented default value in the "Default"
-  column of the table: `iofunc_read_default()` for `read`,
-  `iofunc_write_default()` for `write`, `iofunc_devctl_default()` for `devctl`,
-  `iofunc_unblock_default()` for `unblock`; `notify`, on the other hand, has
-  **no** default ("None").
-* **Why INFO and not ERROR:** a **read-only** resource manager (no `write`) or
-  a write-only one (no `read`) is perfectly valid. Requiring `read` and
-  `write` at ERROR level blocked valid resource managers — that was a fatal
-  false positive. The 64-bit slots (`read64`, `write64`, `notify64`,
-  `utime64`) are taken into account as equivalents of their 32-bit
-  counterparts, and the slots wired by a C99 initialiser are counted as wired
-  too.
-
 ## QX009 — the reply returns more parts than the IOV holds
-* **Level:** ERROR
+* **Level:** WARN
 * **Sources:** `resmgr_attach()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html> · `resmgr_context_t()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_context_t.html> · `_RESMGR_NPARTS()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/_resmgr_nparts.html>
 * **What the documentation says:**
   > `resmgr_attach()` — `nparts_max`: "The number of components to allocate
@@ -296,7 +264,7 @@ gives way — never the canonical QNX code.
 * **What the rule checks:** if the file declares `resmgr_attr.nparts_max = N`
   and a handler returns `_RESMGR_NPARTS(k)` with `k > N`, the answer to the
   client would carry more parts than the IOV holds.
-* **Proof of no false positive:** `k` is only taken into account when it is
+* **Limit:** the tool cannot bind the capacity to a particular registration. `k` is only taken into account when it is
   known unambiguously (a literal, or a single assignment in the handler). In
   case of doubt, the rule says nothing.
 
@@ -305,8 +273,7 @@ gives way — never the canonical QNX code.
 * **Source:** `iofunc_func_init()` — <https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_func_init.html>
 * **What the documentation says:** "Typically, you pass
   `_RESMGR_CONNECT_NFUNCS` for this argument" and "Typically, you pass
-  `_RESMGR_IO_NFUNCS`". That is the normal case; the linter reports it as
-  information and draws no conclusion from it (no false "overflow").
+  `_RESMGR_IO_NFUNCS`". Those SDK macros are silent. Other unresolved count expressions yield advice.
 
 ## QX011 — an automatic dispatch table is never initialised
 * **Level:** WARN
@@ -405,10 +372,7 @@ The suite is the two-sided contract: the valid cases must produce **no**
 actionable finding, and the sabotaged cases must produce the expected
 finding. A rule that was simply deleted proves nothing.
 
-Every one of the eleven rules is cited by at least one test — a rule that no
-test cites is a rule that does not exist. Two rules (QX008, the unwired slot
-reported as INFO, and QX010, the macro reported as INFO) had no test of
-their own until this version; they have one now.
+QX008 was retired because optional callbacks and standard defaults are ordinary code.
 
 The governing principle stays the same: **a rule that cannot be corrected with
 an official source must be deleted** — a rule without a source is worse than an

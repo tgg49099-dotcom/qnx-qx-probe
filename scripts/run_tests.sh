@@ -28,8 +28,8 @@ out=$(python3 -I -B qx_probe.py examples/qnx80_resmgr_relative_path.c)
 rc=$?
 n=$(echo "$out" | grep -c '^WARN')
 echo "  examples/qnx80_resmgr_relative_path.c : RC=$rc, $n WARN"
-if [ "$rc" -ne 1 ] || [ "$n" -ne 1 ]; then
-  echo "    FAILURE: exactly one QX005 WARN was expected"
+if [ "$rc" -ne 0 ] || [ "$n" -ne 1 ]; then
+  echo "    FAILURE: one QX005 WARN and exit 0 were expected"
   echo "$out"
   exit 1
 fi

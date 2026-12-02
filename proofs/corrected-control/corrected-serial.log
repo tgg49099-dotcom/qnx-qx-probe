@@ -1,0 +1,9 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+QEMU, pas un Pi: QNX 8.0.0 x86pc
+O_RDONLY open=ok read=5 errno=0
+O_WRONLY open=ok read=-1 errno=9
+CORRECTED_CONTROL_COMPLETE result=0

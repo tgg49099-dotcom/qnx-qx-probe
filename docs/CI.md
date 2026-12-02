@@ -2,7 +2,7 @@
 
 QX-PROBE prints a human-readable report by default. For a CI chain it also
 speaks two machine formats, with **the same findings and the same exit code**
-(`0` = no ERROR/WARN, `1` = at least one, `2` = bad usage):
+(`0` = no ERROR, `1` = at least one ERROR, `2` = invocation or input error):
 
 ```console
 $ python3 -I qx_probe.py --format json  src/*.c > qx-probe.json

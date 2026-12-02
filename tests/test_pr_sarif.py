@@ -41,8 +41,8 @@ class PullRequestSarif(unittest.TestCase):
             run = scan(base)
             driver = run["tool"]["driver"]
             self.assertEqual(driver["name"], "QX-PROBE")
-            errors = [result for result in run["results"] if result["level"] == "error"]
-            self.assertEqual([result["ruleId"] for result in errors], ["QX004"])
+            warnings = [result for result in run["results"] if result["level"] == "warning"]
+            self.assertEqual([result["ruleId"] for result in warnings], ["QX004"])
             for result in run["results"]:
                 self.assertEqual(driver["rules"][result["ruleIndex"]]["id"], result["ruleId"])
                 place = result["locations"][0]["physicalLocation"]

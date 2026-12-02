@@ -34,51 +34,29 @@ The upstream report and a before/after target measurement are pending.
 
 ```console
 $ python3 qx_probe.py tests/fixtures/qnx80_resmgr_qx004_no_gate.c
-ERROR QX004  tests/fixtures/qnx80_resmgr_qx004_no_gate.c:52: qx_read() never calls iofunc_read_verify(): the access gate is missing
+WARN  QX004  tests/fixtures/qnx80_resmgr_qx004_no_gate.c:52: qx_read() never calls iofunc_read_verify() directly or through a recognised helper; review access validation
 ```
 
 The Python CLI also supports `--format json` and `--format sarif`.
 
-## The golden rule: zero false positives
+## Scope
 
-QNX 8.0 is a real-time operating system. The reference code of resource
-managers is public and written by the vendor itself. **A rule that reports
-canonical code by mistake is worse than a missing rule**: it would lose the
-contest at the judge's first look.
-
-Concretely, the linter **never** reports:
-
-* a mount point outside `/dev/` — `resmgr_attach()` "puts the path into the
-  general pathname space";
-* a read-only resource manager (no `io_funcs.write`) — every slot of
-  `resmgr_io_funcs_t` has a documented POSIX default;
-* the `resmgr_block()` / `resmgr_handler()` idiom — it is the canonical
-  example in the QNX 8.0 documentation;
-* an `iofunc_func_init()` called with the `_RESMGR_IO_NFUNCS` /
-  `_RESMGR_CONNECT_NFUNCS` macros — that is the normal case;
-* **the official example of the documentation** — `examples/qnx80_resmgr_official_example.c`
-  reproduces the `iofunc_func_init()` example of QNX SDP 8.0 and produces no
-  actionable finding; its one change is `.read` for the page's `.io_read`,
-  which the real qcc 8.0 rejects ("has no member named 'io_read'");
-* a handler defined in another translation unit — a single file cannot prove
-  that a symbol is missing.
-
-The official QNX SDP 8.0 sources are in [RULES.md](RULES.md).
+PROBE reviews the source text supplied to it. Supply the related translation
+units together. A compiler, linker and target test cover additional behaviour.
 
 ## The rules
 
 | Code | What the linter reports | Level | Official QNX 8.0 source |
 |---|---|---|---|
-| QX001 | the file uses the resmgr API but wires no dispatch table (or attaches a NULL one) | ERROR | `resmgr_attach()` |
-| QX002 | `iofunc_func_init()` is asked to fill more entries than the table holds | ERROR | `iofunc_func_init()` |
+| QX001 | the registration has a NULL table or no visible dispatch table | WARN | `resmgr_attach()` |
+| QX002 | a literal exceeds the SDK table capacity | ERROR for a directly declared table, WARN for an unresolved table | `iofunc_func_init()` |
 | QX003 | a slot points at a function not found in the analysed files | INFO | `resmgr_io_funcs_t()` |
-| QX004 | a `read`/`write` handler does not call `iofunc_*_verify()` | ERROR | `iofunc_read_verify()` |
+| QX004 | review a custom handler with no recognised verification call | WARN or INFO | `iofunc_read_verify()` |
 | QX005 | the path mounted by `resmgr_attach()` is **relative** | WARN | `resmgr_attach()` |
-| QX006 | no message loop **in this file** (`dispatch_block()`/`resmgr_block()`) | WARN | `resmgr_block()` |
-| QX007 | the loop blocks but no handler is called **in this file** | WARN | `resmgr_handler()` |
-| QX008 | an `io_funcs` slot is not wired (the POSIX default applies) | INFO | `resmgr_io_funcs_t()` |
-| QX009 | the reply returns more parts than `attr.nparts_max` allows | ERROR | `_RESMGR_NPARTS()` |
-| QX010 | the number of slots of `iofunc_func_init()` is a macro | INFO | `iofunc_func_init()` |
+| QX006 | no standard loop visible for a registration in `main` | INFO | `resmgr_block()` |
+| QX007 | a blocking function is referenced without a visible dispatch handler | INFO | `resmgr_handler()` |
+| QX009 | a reply exceeds a visible `nparts_max` value | WARN | `_RESMGR_NPARTS()` |
+| QX010 | the slot count uses an unresolved expression | INFO | `iofunc_func_init()` |
 | QX011 | an **automatic** dispatch table is never initialised | WARN | `iofunc_func_init()` |
 | QX020 | review legacy interrupt calls during migration | INFO | [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html) |
 
@@ -86,10 +64,9 @@ QX020 flags a gap between legacy interrupt code and the QNX 8.0 documentation an
 
 See the [Raspberry Pi driver capture](media/devpost/gallery-qx020.png) and the [command and raw output](medias/QX020-EVIDENCE.md).
 
-Exit code: `0` if there is no actionable finding, `1` if there is at least
-one `ERROR` or `WARN`, `2` if the call is malformed. `INFO` findings never
-change the exit code: they describe the state of the resource manager, they
-do not condemn it.
+**ERROR** means strong evidence of a source contract mismatch and yields
+exit 1. **WARN** asks for review and **INFO** offers advice. Both leave the
+scan at exit 0. Exit 2 reports an invocation or input error.
 
 ### Reading the output
 
@@ -97,7 +74,7 @@ Each finding is one line: `LEVEL  CODE  file:line: message`. The messages
 themselves are in English, and so is the summary line:
 
 ```console
-RESULT: 5 finding(s), 0 ERROR, 0 WARN
+RESULT: 0 finding(s), 0 ERROR, 0 WARN, 0 INFO
 ```
 
 For a CI chain, `--format json` and `--format sarif` (SARIF 2.1.0, read by
@@ -149,7 +126,7 @@ examples/qnx80_resmgr_relative_path.c        triggers exactly one QX005 warning
 examples/qnx80_interrupt_migration.c          triggers one QX020 migration advisory
 examples/sys/eventfd.h                       the header of the example above (Apache-2.0)
 media/qx-demo-thumbnail.png                  the thumbnail of the video (PNG, 1280x720)
-media/qx-demo-v3.mp4                         the demonstration video itself (MP4, H.264, 1920x1080, 89.72 s)
+media/qx-probe-validation.mp4             demonstration video
 scripts/benchmark-corpus.py                  runs the linter on a pinned corpus of 17 real QNX resource managers
 scripts/build_qcc.sh                         QNX 8.0 build (requires the SDP 8.0)
 scripts/check_qnx_elf.py                     reads the ELF header: is a built file really a QNX 8.0 executable?
@@ -236,7 +213,7 @@ where a reviewer can open it, and each of them re-playable:
 * **the benchmark on public QNX 8.0 code** — the linter is run on **17 real
   resource managers**, **seven of them published by QNX or BlackBerry
   themselves**, every file pinned to the exact commit that was read, with
-  **one true positive and no false positive** on the current version (see
+  historical findings recorded on earlier revisions (see
   **[docs/BENCHMARK.md](docs/BENCHMARK.md)**);
 * **the QNX connection in the rules themselves** — they are not about generic
   C, they are about the QNX 8.0 resource-manager protocol
@@ -255,32 +232,10 @@ stops with an explicit message and the exit code 2 when `qcc` is absent, and
 
 ## The demonstration video
 
-`media/qx-demo-v3.mp4` — 1 417 251 bytes, MP4 / H.264, 1920x1080, 25 fps,
-89.72 s, no audio track (md5 `98ec689d13bed874bf2b144538a43d91`).
-Its thumbnail is `media/qx-demo-thumbnail.png` (PNG, 1280x720), and the exact
-title, description and steps for the mandatory YouTube upload are in
-**[docs/YOUTUBE-VIDEO.md](docs/YOUTUBE-VIDEO.md)**.
-
-Every sentence of the video is **burned into the picture** (English
-subtitles, one per scene, no subtitle file): the video has no audio track at
-all, so there is no music and no voice-over.
-
-Every command shown in the video is a command of this repository, so the
-jury can replay them as they are: the checker passes on BlackBerry's own
-public resource manager, it catches the missing access gate in a
-deliberately broken fixture and returns a non-zero exit code — the CI gate,
-it reads a program split over several files as one program, it emits the
-same findings as SARIF 2.1.0 alerts for GitHub code scanning, and the
-benchmark on 17 real public QNX resource managers finds one real missing
-access gate (`rpi_thermal/rpi_thermal.c:465`). The
-shot that compiles the examples with `qcc` and runs them on a QNX 8.0 guest
-under QEMU is **absent** from this video: the video was made before the QNX
-SDP 8.0 licence existed, and that shot was **removed** rather than replaced
-with a screen capture — **no compiler output was simulated**. The
-compilation and the run were measured afterwards, with the licence (24 and
-25 November 2026): their proof is **[docs/QNX8-PROOF.md](docs/QNX8-PROOF.md)**
-and the fourth gallery picture, `media/qx-proof-4-qnx8-target.png`. The shot list and the
-honest reservations about it are in **[video/SCENARIO.md](video/SCENARIO.md)**.
+The [local video](media/qx-probe-validation.mp4) shows the CLI severity
+contract, the [corrected QEMU control](proofs/corrected-control/README.md)
+and the [frozen draw of public files](bench/fresh/README.md).
+The [shot plan](video/SCENARIO.md) identifies the evidence shown.
 
 ## Licence
 

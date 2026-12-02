@@ -92,7 +92,7 @@ corresponding lines from [step 0's serial capture](../proofs/codelab/0-serial.lo
 ```console
 $ python3 scripts/codelab.py step 0
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 QNX witness
 PASS read-access (value=-1 errno=9) expected EBADF after O_WRONLY open
 PASS write-access (value=-1 errno=9) expected EBADF for a header-only write
@@ -107,12 +107,10 @@ PASS ocb-release (value=32 errno=0) completed sequential open/close cycles
 QX_EXIT 0
 ```
 
-All seven host findings here are informational. A few come from the
-checker's reading of chained assignments and `attr.mount` as handler
-assignments. The SDK build and runtime exercise validate those assignments
-directly. The lab prints the host summary and the target excerpt. Every
-case below runs PROBE on its own edited C file and produces the same
-host summary. These edits preserve the source patterns that PROBE checks.
+The two host findings are advice about handler names in a chained
+assignment. The native build resolves the actual references. Only ERROR
+fails the host scan. The edited files below all have the same source scan
+result. The witness measures behaviour that these checks do not cover.
 
 For steps 1–7, find the old line in `build/codelab/manager.c` before
 running the command. The command makes the edit for you. Reopen or reload
@@ -133,7 +131,7 @@ Find the mask of `msg->i.xtype` and the guard that accepts ordinary and position
 ```console
 $ python3 scripts/codelab.py step 1
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 FAIL unknown-xtype (value=1 errno=0) expected ENOSYS for unrecognized xtype
 QX_EXIT 1
 ```
@@ -146,7 +144,7 @@ The guest returned one byte as if this were an ordinary read. Restore the type c
 $ python3 scripts/codelab.py repair 1
 Restored step 1
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 ```
 
 ## Step 2 — Wrap a positioned read at EOF
@@ -163,7 +161,7 @@ Find the offset in the positioned request. Redirect an offset exactly at EOF to 
 ```console
 $ python3 scripts/codelab.py step 2
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 FAIL positioned-eof (value=1 errno=0) expected empty reply at reported EOF
 QX_EXIT 1
 ```
@@ -176,7 +174,7 @@ The guest returned one byte. Restore the direct assignment so the available-byte
 $ python3 scripts/codelab.py repair 2
 Restored step 2
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 ```
 
 ## Step 3 — Report success for an unimplemented device command
@@ -193,7 +191,7 @@ Find `ref_devctl()`. Give the fixture’s reserved, unimplemented command a succ
 ```console
 $ python3 scripts/codelab.py step 3
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 FAIL unknown-devctl (value=0 errno=0) expected ENOTTY for the fixture's unused command
 QX_EXIT 1
 ```
@@ -206,7 +204,7 @@ The guest returned zero, which tells the caller the command succeeded. Restore t
 $ python3 scripts/codelab.py repair 3
 Restored step 3
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 ```
 
 ## Step 4 — Move the current position during pread
@@ -223,7 +221,7 @@ Find the guard immediately before `ocb->offset = offset + count;`. Update the cu
 ```console
 $ python3 scripts/codelab.py step 4
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 FAIL position-preserved (value=1 errno=0) expected unchanged current position after pread
 QX_EXIT 1
 ```
@@ -236,7 +234,7 @@ The guest observed current position one. Restore the guard so only an ordinary r
 $ python3 scripts/codelab.py repair 4
 Restored step 4
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 ```
 
 ## Step 5 — Skip the seek in a combined seek-and-read
@@ -253,7 +251,7 @@ Find `ref_seek()`. Return early when the combined seek has a zero receive ID (`r
 ```console
 $ python3 scripts/codelab.py step 5
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 FAIL combine-order (value=1 errno=0) expected seek to EOF before the read
 QX_EXIT 1
 ```
@@ -266,7 +264,7 @@ The guest read one byte because the seek component never changed the offset. Res
 $ python3 scripts/codelab.py repair 5
 Restored step 5
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 ```
 
 ## Step 6 — Return a byte for a zero-byte read
@@ -283,7 +281,7 @@ Find the assignment to `count`. Force it to one when the client asks for zero an
 ```console
 $ python3 scripts/codelab.py step 6
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 FAIL zero-read (value=1 errno=0) expected zero status and no reply bytes
 QX_EXIT 1
 ```
@@ -296,7 +294,7 @@ The guest reported one byte. Restore the count calculation so zero requested byt
 $ python3 scripts/codelab.py repair 6
 Restored step 6
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 ```
 
 ## Step 7 — Leave an open-control-block slot marked in use
@@ -313,7 +311,7 @@ Find `release_ocb()`. Keep the library free call and remove its companion bookke
 ```console
 $ python3 scripts/codelab.py step 7
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 FAIL ocb-release (value=4 errno=23) reopen failed after successful open/close
 QX_EXIT 1
 ```
@@ -326,7 +324,7 @@ The witness completed four of its final reopen cycles before hitting errno 23 (`
 $ python3 scripts/codelab.py repair 7
 Restored step 7
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 ```
 
 ## Confirm the repaired manager
@@ -339,7 +337,7 @@ held between calls.
 ```console
 $ python3 scripts/codelab.py step 0
 QX-PROBE exit 0
-RESULT: 7 finding(s), 0 ERROR, 0 WARN
+RESULT: 2 finding(s), 0 ERROR, 0 WARN, 2 INFO
 QNX witness
 PASS read-access (value=-1 errno=9) expected EBADF after O_WRONLY open
 PASS write-access (value=-1 errno=9) expected EBADF for a header-only write

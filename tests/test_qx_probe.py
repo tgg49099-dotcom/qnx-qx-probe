@@ -78,8 +78,7 @@ class TestNoFalsePositive(unittest.TestCase):
         found = findings("qnx80_resmgr_readonly.c")
         self.assertEqual(actionable(found), [],
                          msg=f"false positive on valid code: {actionable(found)}")
-        self.assertEqual(codes_of(found, "QX008"), ["QX008"] * 4,
-                         msg="the unwired slots must remain INFO findings")
+        self.assertNotIn("QX008", codes(found))
 
     def test_blackberry_reference_example(self):
         """BlackBerry's public resource manager (QNX 8.0) must pass without a
@@ -385,7 +384,7 @@ class TestDetection(unittest.TestCase):
         src = src.replace("_FTYPE_ANY, 0, &connect_funcs, &io_funcs, &attr);",
                           "_FTYPE_ANY, 0, NULL, NULL, &attr);")
         found = qx_probe.analyse("no_table.c", src)
-        self.assertIn("QX001", codes(found, "ERROR"))
+        self.assertIn("QX001", codes(found, "WARN"))
 
     def test_qx001_null_table_at_attach(self):
         """QX001: resmgr_attach() with a NULL table.
@@ -399,20 +398,30 @@ class TestDetection(unittest.TestCase):
                            "_FTYPE_ANY, 0, &connect_funcs, &io_funcs, &attr);",
                            "_FTYPE_ANY, 0, NULL, NULL, &attr);")
         found = qx_probe.analyse("null_table.c", src)
-        self.assertIn("QX001", codes(found, "ERROR"))
+        self.assertIn("QX001", codes(found, "WARN"))
 
     def test_qx002_table_overflow(self):
         """QX002: iofunc_func_init() must not be asked to fill more entries
         than the table holds.
 
         Sources: iofunc_func_init() (nio: "The number of entries in the io
-        table that you want to fill"), resmgr_io_funcs_t() (the 34 members of
-        the table), resmgr_connect_funcs_t() (the 8 members of the other table).
+        table that you want to fill"), resmgr_io_funcs_t() (the 33 members of
+        the table), resmgr_connect_funcs_t() (the 9 members of the other table).
         """
         src = self._mutate("qnx80_resmgr_minimal.c",
                            "_RESMGR_IO_NFUNCS, &io_funcs);", "64, &io_funcs);")
         found = qx_probe.analyse("overflow.c", src)
         self.assertIn("QX002", codes(found, "ERROR"))
+
+    def test_qx002_uses_the_sdp8_boundary_and_skips_null_tables(self):
+        src = read("qnx80_resmgr_minimal.c")
+        for connect, io, expected in ((9, 33, []), (10, 34, ["ERROR", "ERROR"])):
+            case = src.replace("_RESMGR_CONNECT_NFUNCS", str(connect)).replace(
+                "_RESMGR_IO_NFUNCS", str(io))
+            self.assertEqual([x.level for x in qx_probe.analyse("sdp8.c", case)
+                              if x.code == "QX002"], expected)
+        null_table = src.replace("_RESMGR_IO_NFUNCS, &io_funcs", "100, NULL")
+        self.assertNotIn("QX002", codes(qx_probe.analyse("null.c", null_table)))
 
     def test_qx005_relative_path(self):
         """QX005: a relative path is reported (WARN), an absolute path outside
@@ -453,8 +462,8 @@ class TestDetection(unittest.TestCase):
         src = (REPO / "tests" / "fixtures" / "qnx80_resmgr_qx004_no_gate.c").read_text(
             encoding="utf-8")
         found = qx_probe.analyse("tests/fixtures/qnx80_resmgr_qx004_no_gate.c", src)
-        self.assertIn("QX004", codes(found, "ERROR"))
-        self.assertEqual(codes(found, "ERROR"), ["QX004"],
+        self.assertIn("QX004", codes(found, "WARN"))
+        self.assertEqual(codes(found, "WARN"), ["QX004"],
                          msg="the fixture must produce a single ERROR")
 
     def test_qx004_gate_named_in_string(self):
@@ -470,13 +479,21 @@ class TestDetection(unittest.TestCase):
                            "    fprintf(stderr, \"iofunc_read_verify() was not called\\n\");\n"
                            "    status = EOK;")
         found = qx_probe.analyse("broken.c", src)
-        self.assertIn("QX004", codes(found, "ERROR"))
+        self.assertIn("QX004", codes(found, "WARN"))
+
+    def test_qx004_unconditional_rejection_needs_no_access_gate(self):
+        faulty = (REPO / "tests" / "fixtures" / "qnx80_resmgr_qx004_no_gate.c").read_text()
+        start = faulty.index("\n{", faulty.index("static int qx_read")) + 2
+        stub = (faulty[:start] + "\n    (void)ctp; (void)msg; (void)ocb; return EBADF;"
+                + faulty[faulty.index("\n}", start):])
+        self.assertIn("QX004", codes(qx_probe.analyse("faulty.c", faulty), "WARN"))
+        self.assertNotIn("QX004", codes(qx_probe.analyse("reject.c", stub)))
 
     def test_qx006_missing_message_loop(self):
         """QX006: without dispatch_block()/resmgr_block(), the resmgr never
         waits for a message.
 
-        The level is a WARN, not an ERROR: one translation unit cannot prove
+        The level is INFO: one translation unit cannot prove
         that the project has no message loop.  The rule was an ERROR until
         this version, and it cried wolf on a real resource manager whose
         loop lives in another file (see docs/BENCHMARK.md).
@@ -485,42 +502,37 @@ class TestDetection(unittest.TestCase):
                            "if ((ctp = dispatch_block(ctp)) == NULL) {",
                            "if ((ctp = ctp) == NULL) {")
         found = qx_probe.analyse("broken.c", src)
-        self.assertIn("QX006", codes(found, "WARN"))
+        self.assertIn("QX006", codes(found, "INFO"))
         self.assertNotIn("QX006", codes(found, "ERROR"))
+
+    def test_qx006_helper_registration_alone_is_silent(self):
+        src = read("qnx80_resmgr_minimal.c").replace("int main(void)", "int register_node(void)")
+        src = src.replace("dispatch_block(ctp)", "elsewhere(ctp)")
+        src = src.replace("dispatch_handler(ctp);", "")
+        self.assertNotIn("QX006", codes(qx_probe.analyse("registration.c", src)))
 
     def test_qx007_missing_dispatch(self):
         """QX007: blocking without dispatching the message leaves the client
         blocked.
 
-        WARN, for the same reason as QX006: the handler may be called in
+        INFO, for the same reason as QX006: the handler may be called in
         another translation unit.
         """
         src = self._mutate("qnx80_resmgr_minimal.c",
                            "dispatch_handler(ctp);", "/* SABOTAGE: message never dispatched */")
         found = qx_probe.analyse("broken.c", src)
-        self.assertIn("QX007", codes(found, "WARN"))
+        self.assertIn("QX007", codes(found, "INFO"))
         self.assertNotIn("QX007", codes(found, "ERROR"))
 
-    def test_qx008_unwired_slot_remains_info(self):
-        """QX008: an unwired slot of the io table is reported — as INFO.
+    def test_qx007_dispatch_library_without_registration_is_silent(self):
+        src = ("static resmgr_io_funcs_t callbacks;\n"
+               "void worker(void) { dispatch_block(context); }")
+        self.assertNotIn("QX007", codes(qx_probe.analyse("library.c", src)))
 
-        Sources: resmgr_io_funcs_t() ("You can initialize this table by
-        calling iofunc_func_init() and then overriding the defaults with
-        your own functions") and its "Default" column
-        (iofunc_read_default(), iofunc_write_default(), ...).
-
-        A read-only resource manager (no `write`) is VALID: the rule must
-        never condemn it, and the exit code must stay 0.
-        """
-        found = findings("qnx80_resmgr_readonly.c")
-        self.assertEqual(codes_of(found, "QX008"), ["QX008"] * 4,
-                         msg="the four unwired slots must be reported")
-        self.assertNotIn("QX008", codes(found, "ERROR"),
-                         msg="an unwired slot must never be an ERROR")
-        self.assertNotIn("QX008", codes(found, "WARN"),
-                         msg="an unwired slot must never be a WARN")
-        self.assertEqual(actionable(found), [],
-                         msg=f"false positive on valid code: {actionable(found)}")
+    def test_optional_slots_are_not_findings(self):
+        for name in ("qnx80_resmgr_readonly.c", "qnx80_resmgr_minimal.c"):
+            with self.subTest(name=name):
+                self.assertNotIn("QX008", codes(findings(name)))
 
     def test_qx009_parts_exceed_nparts_max(self):
         """QX009: the reply must not return more parts than the IOV declares
@@ -532,31 +544,19 @@ class TestDetection(unittest.TestCase):
         src = self._mutate("qnx80_resmgr_minimal.c",
                            "return _RESMGR_NPARTS(1);", "return _RESMGR_NPARTS(2);")
         found = qx_probe.analyse("broken.c", src)
-        self.assertIn("QX009", codes(found, "ERROR"))
+        self.assertIn("QX009", codes(found, "WARN"))
 
     def test_qx009_valid_parts_count(self):
         """QX009 must NOT fire when the number of parts fits in the IOV."""
         found = findings("qnx80_resmgr_minimal.c")
         self.assertNotIn("QX009", codes(found))
 
-    def test_qx010_slot_count_is_macro(self):
-        """QX010: the number of entries of iofunc_func_init() is a macro —
-        information, and no conclusion is drawn from it.
-
-        Sources: iofunc_func_init() ("Typically, you pass
-        _RESMGR_CONNECT_NFUNCS for this argument", "Typically, you pass
-        _RESMGR_IO_NFUNCS"), resmgr_io_funcs_t().
-
-        The rule must stay at INFO level: the macro is the normal case, and
-        the checker cannot read its value.
-        """
-        found = findings("qnx80_resmgr_minimal.c")
-        self.assertEqual(codes_of(found, "QX010"), ["QX010"] * 2,
-                         msg="the io count and the connect count are macros")
-        self.assertNotIn("QX010", codes(found, "ERROR"),
-                         msg="a macro is not an overflow")
-        self.assertNotIn("QX010", codes(found, "WARN"),
-                         msg="a macro is the normal case, not a warning")
+    def test_qx010_distinguishes_sdk_macro_from_unknown_macro(self):
+        self.assertNotIn("QX010", codes(findings("qnx80_resmgr_minimal.c")))
+        src = self._mutate("qnx80_resmgr_minimal.c", "_RESMGR_IO_NFUNCS, &io_funcs",
+                           "CUSTOM_COUNT, &io_funcs")
+        found = qx_probe.analyse("custom.c", src)
+        self.assertEqual([x.level for x in found if x.code == "QX010"], ["INFO"])
 
     def test_qx010_literal_slot_count(self):
         """QX010 must NOT fire when the number of entries is a literal."""
@@ -606,24 +606,29 @@ class TestOutputFormat(unittest.TestCase):
         out = buf.getvalue()
         self.assertEqual(rc, 0, msg="a valid file must not produce an actionable finding")
         summary = out.strip().splitlines()[-1]
-        self.assertEqual(summary, "RESULT: 5 finding(s), 0 ERROR, 0 WARN",
+        self.assertEqual(summary, "RESULT: 0 finding(s), 0 ERROR, 0 WARN, 0 INFO",
                          msg=f"unexpected summary line: {summary!r}")
         self.assertNotIn("RESULTAT", out, msg="the French summary line is gone")
         self.assertNotIn("constat", out, msg="the output contains no French word")
 
     def test_exit_code_follows_the_findings(self):
-        """The exit code must be 1 as soon as an ERROR or a WARN is found,
-        and 0 otherwise: this is what makes the tool usable as a CI gate.
-        """
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            rc_ok = qx_probe.main(["qx_probe.py",
-                                   str(EXAMPLES / "qnx80_resmgr_minimal.c")])
-            rc_ko = qx_probe.main(["qx_probe.py",
-                                   str(REPO / "tests" / "fixtures"
-                                       / "qnx80_resmgr_qx004_no_gate.c")])
-        self.assertEqual(rc_ok, 0)
-        self.assertEqual(rc_ko, 1)
+        import tempfile
+        healthy = read("qnx80_resmgr_minimal.c")
+        cases = (
+            (healthy, 0),
+            (healthy.replace('"/dev/qxprobe-demo"', '"relative"'), 0),
+            (healthy.replace("_RESMGR_IO_NFUNCS, &io_funcs", "34, &io_funcs"), 1),
+            (healthy.replace("_RESMGR_IO_NFUNCS, &io_funcs", "CUSTOM_COUNT, &io_funcs"), 0),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            candidate = pathlib.Path(tmp) / "manager.c"
+            for fmt in ("text", "json", "sarif"):
+                for src, expected in cases:
+                    with self.subTest(format=fmt, expected=expected):
+                        candidate.write_text(src)
+                        with contextlib.redirect_stdout(io.StringIO()):
+                            self.assertEqual(qx_probe.main(
+                                ["qx_probe.py", "--format", fmt, str(candidate)]), expected)
 
 
 class RemovedKernelCalls(unittest.TestCase):

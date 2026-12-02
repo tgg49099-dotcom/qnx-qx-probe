@@ -19,7 +19,7 @@ class OfflineDemo(unittest.TestCase):
                 self.assertEqual(qx_probe.main(["qx_probe.py", "--demo"]), 0)
         text = output.getvalue()
         self.assertIn("Act 1 - Faulty resource manager", text)
-        self.assertIn("ERROR QX004", text)
+        self.assertIn("WARN QX004", text)
         self.assertIn("Act 2 - Corrected resource manager", text)
         self.assertIn("Act 3 - Official documentation example", text)
         self.assertEqual(text.count("Actionable findings: 0"), 2)

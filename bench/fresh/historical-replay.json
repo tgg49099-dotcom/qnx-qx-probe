@@ -1,0 +1,256 @@
+{
+  "b2": [
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/pathmgr/devmem.c",
+      "old_line": 709,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/pathmgr/devnull.c",
+      "old_line": 131,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/pathmgr/devstd.c",
+      "old_line": 136,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/pathmgr/devtext.c",
+      "old_line": 180,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/pathmgr/devtty.c",
+      "old_line": 129,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/pathmgr/devzero.c",
+      "old_line": 190,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/pathmgr/imagefs.c",
+      "old_line": 887,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/pathmgr/namedsem.c",
+      "old_line": 689,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/pathmgr/pathmgr_init.c",
+      "old_line": 164,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/pathmgr/procfs.c",
+      "old_line": 2145,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/apmgr/apmgr_init.c",
+      "old_line": 154,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/apmgr/apmmgr_init.c",
+      "old_line": 168,
+      "qx006": 0
+    },
+    {
+      "path": "inputs/vocho_openqnx/trunk/services/system/apmgr/apsmgr_init.c",
+      "old_line": 157,
+      "qx006": 0
+    }
+  ],
+  "a9": [
+    {
+      "name": "devctl-1.c",
+      "failed": false,
+      "old": {
+        "QX008": 3,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "devctl-2.c",
+      "failed": true,
+      "old": {
+        "QX008": 3,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "devctl-3.c",
+      "failed": true,
+      "old": {
+        "QX008": 3,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "interrupt-1.c",
+      "failed": true,
+      "old": {
+        "QX003": 1,
+        "QX008": 4,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "interrupt-2.c",
+      "failed": true,
+      "old": {
+        "QX008": 4,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "interrupt-3.c",
+      "failed": false,
+      "old": {
+        "QX003": 1,
+        "QX008": 4,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "migration-1.c",
+      "failed": false,
+      "old": {
+        "QX004": 1,
+        "QX008": 3,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "migration-2.c",
+      "failed": false,
+      "old": {
+        "QX004": 1,
+        "QX008": 3,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "migration-3.c",
+      "failed": false,
+      "old": {
+        "QX003": 1,
+        "QX008": 4,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "paths-1.c",
+      "failed": true,
+      "old": {
+        "QX008": 4,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "paths-2.c",
+      "failed": false,
+      "old": {
+        "QX008": 3,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "paths-3.c",
+      "failed": true,
+      "old": {
+        "QX008": 3,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "pool-1.c",
+      "failed": true,
+      "old": {
+        "QX008": 4,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "pool-2.c",
+      "failed": true,
+      "old": {
+        "QX008": 4,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "pool-3.c",
+      "failed": true,
+      "old": {
+        "QX008": 3,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "register-1.c",
+      "failed": false,
+      "old": {
+        "QX008": 3,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "register-2.c",
+      "failed": true,
+      "old": {
+        "QX008": 3,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "sensor-1.c",
+      "failed": false,
+      "old": {
+        "QX008": 4,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "timer-2.c",
+      "failed": false,
+      "old": {
+        "QX008": 4,
+        "QX010": 2
+      },
+      "new": {}
+    },
+    {
+      "name": "timer-3.c",
+      "failed": true,
+      "old": {
+        "QX008": 4,
+        "QX010": 2
+      },
+      "new": {}
+    }
+  ]
+}

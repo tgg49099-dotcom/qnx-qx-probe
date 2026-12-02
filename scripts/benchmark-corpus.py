@@ -223,7 +223,7 @@ def analyse_entry(entry, cache):
              if f.level in ("ERROR", "WARN")]
     return {"status": "OK", "reason": "", "findings": len(found),
             "error": n_err, "warn": n_warn, "lines": lines,
-            "exit_code": 1 if (n_err or n_warn) else 0}
+            "exit_code": int(n_err > 0)}
 
 
 def main(argv):

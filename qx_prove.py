@@ -134,7 +134,7 @@ def read_serial(raw, digest, device):
 
 
 def check_for(finding):
-    if finding.level == "ERROR":
+    if finding.level in {"ERROR", "WARN"}:
         return COVERAGE.get((finding.code, finding.where.rsplit(":", 1)[-1]))
     return None
 

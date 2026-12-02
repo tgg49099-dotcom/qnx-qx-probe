@@ -115,7 +115,7 @@ Install: clone, then run python3 -I qx_probe.py your_resmgr.c. Nothing to build.
 
 QX020 flags a gap between legacy interrupt code and the QNX 8.0 documentation and advises migration to `InterruptAttachThread()`. QNX 8.0 no longer supports interrupt service routines (ISRs). On 30 November 2026, a call to `InterruptAttach()` compiled and linked with QNX SDP 8.0 qcc for aarch64le. [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
 
-Evaluate it in a minute: bash scripts/run_tests.sh runs 85 tests and exits 0; python3 -I qx_probe.py examples/blackberry_eventfd_mgr.c runs it on BlackBerry's own manager (5 findings, 0 errors, 0 warnings).
+Evaluate it with `bash scripts/run_tests.sh` and the official source example. Review the current evidence in `bench/fresh/`.
 <!-- FIN:WHATITDOES -->
 
 _Measured: 1196 characters (DevPost limit: 1 200)._
@@ -128,7 +128,7 @@ rules allow one entrant to submit several projects, but "each Submission must be
 unique and substantially different from each of the Entrant's other Submissions".
 QX-PROBE is a source checker: it reads the C source of a QNX 8.0 resource manager
 and reports the access gates and dispatch tables that the QNX 8.0 documentation
-requires (11 rules, RULES.md). QX PORTMAP is a documentation mapper: it reads the
+requires (see RULES.md). QX PORTMAP is a documentation mapper: it reads the
 list of QNX symbols that a C or SDK source tree calls and answers, for each one,
 whether it is still documented in QNX 8.0, with the official page and the exact
 quotation. They read different inputs, produce different outputs, share no code,
@@ -152,11 +152,11 @@ This is specific to QNX, and it is why QNX is the right place for such a check. 
 <!-- DEBUT:HOW -->
 QX-PROBE is one Python 3 file, standard library only — that reads the C source of a resource manager and reports what it can prove. The protocol is not expressed in a type system, so the analysis is done on the text of the code, with the comments and the string literals blanked before the search: a gate merely quoted in an error message is not mistaken for a gate.
 
-The hard part was not the detection, it was the silence. A linter for a real-time operating system that reports canonical code by mistake is worse than no linter at all: seven of its rules did exactly that, and they were rewritten. Every rule now cites the official documentation page it comes from, with the sentence it relies on and what it does not do, and docs/AI-ASSISTED-RULES.md shows, rule by rule, the first draft, the documentation it contradicted and the test that fails on the previous code and passes on the current one. The rule set is checked against BlackBerry's own public resource manager (Apache-2.0), which must stay green: 0 errors, 0 warnings, and against 17 real resource managers published by other people, seven of them by QNX or BlackBerry themselves: 1 error found, every finding read by hand.
+The source checker uses conservative severities. Only ERROR fails the scan. The frozen public-file draw recorded 0 false ERROR and 3 false INFO on 40 mainly library and support files. No defect was labelled, so recall is undefined. See `bench/fresh/README.md`.
 
 An AI agent helped write the tool. RULES.md cites the official QNX sources used for each check.
 
-The public host suite has 85 tests, including QX020 advice and output-format checks.
+The host test suite covers static checks, output formats and migration advice.
 
 <!-- FIN:HOW -->
 
@@ -229,25 +229,14 @@ REQUIREMENTS
 
 3) RUN THE TOOL ON A REAL QNX 8.0 RESOURCE MANAGER
    python3 -I qx_probe.py examples/blackberry_eventfd_mgr.c
-   Measured: 0.09 s. Expected output (last line):
-     RESULT: 5 finding(s), 0 ERROR, 0 WARN
-   Exit code 0. The file it analyses is BlackBerry's own published resource
-   manager, shipped in the repository under Apache-2.0. The five findings are
-   INFO lines that describe the code (three unwired io_funcs slots, two
-   macro counts); they do not condemn it and do not change the exit code.
+   Expected: zero findings, exit 0.
 
-   To see the tool catch a real defect, run it on the sabotaged fixture:
+   To see a warning, run:
      python3 -I qx_probe.py tests/fixtures/qnx80_resmgr_qx004_no_gate.c
-     RESULT: 6 finding(s), 1 ERROR, 0 WARN      (exit code 1)
+   Expected: one QX004 warning, exit 0. Review access validation.
 
-4) OPTIONAL - RUN THE TOOL ON 17 REAL QNX RESOURCE MANAGERS
-   python3 -I scripts/benchmark-corpus.py
-   This one needs git and the network: it fetches 13 public repositories, at
-   the exact commits listed in the script, and analyses 17 files.
-   Measured: 21 s. Expected output (last line):
-     VERDICT: 17/17 FILES ANALYSED, 1 ERROR IN TOTAL
-   The one ERROR is a missing access gate in rpi_thermal.c, a file published
-   by QNX itself; every finding was read by hand. See docs/BENCHMARK.md.
+4) PUBLIC-FILE VALIDATION
+   See bench/fresh/README.md for the frozen draw, labels and observations.
 
 5) OPTIONAL - RUN THE TOOL ON A PROGRAM SPLIT OVER SEVERAL FILES
    python3 -I qx_probe.py $(find myservice -name '*.c')
@@ -330,7 +319,7 @@ The QNX connection is the product itself, not a mention of QNX in a README.
     iofunc_func_init(), iofunc_read_verify(), iofunc_write_verify(),
     dispatch_block()/resmgr_block(), dispatch_handler()/resmgr_handler(),
     _RESMGR_NPARTS().
-  - Every one of the 11 rules cites the official BlackBerry QNX SDP 8.0
+  - Each rule cites the official BlackBerry QNX SDP 8.0
     documentation page it comes from, with the URL and the exact sentence it
     relies on. The 14 pages cited were re-read on 12 and 14 November 2026 and re-verified on 17 November 2026: all 14
     answered HTTP 200, and each one carries the update date QNX put on it
@@ -341,9 +330,7 @@ The QNX connection is the product itself, not a mention of QNX in a README.
   - The tool was then measured on 17 real QNX resource managers written by
     other people, seven of them published by QNX or BlackBerry themselves
     (gitlab.com/qnx/projects, github.com/qnx, github.com/qnx-ports):
-    17/17 files analysed, 1 error, every finding read by hand. That
-    measurement found nine false positives of the tool, in five files, and
-    one true positive - the missing access gate of QNX's own rpi-thermal.
+    See the dated historical benchmark and the current frozen public-file draw in bench/fresh/.
   - The QNX 8.0 build and run are MEASURED, not declared. On 24 November 2026
     scripts/qnx8-proof.sh compiled the three example resource managers with
     the real qcc -Vgcc_ntox86_64 -Werror of the SDP 8.0 and read the ELF
@@ -365,7 +352,7 @@ The QNX connection is the product itself, not a mention of QNX in a README.
     RULES.md - for each rule, the official QNX 8.0 page and the sentence used.
     examples/blackberry_eventfd_mgr.c - BlackBerry's resource manager: 0 errors.
     tests/fixtures/qnx80_resmgr_qx004_no_gate.c - missing access gate:
-      RESULT: 6 finding(s), 1 ERROR, 0 WARN (exit code 1).
+      RESULT: 1 finding(s), 0 ERROR, 1 WARN, 0 INFO (exit code 0).
     docs/BENCHMARK.md - the benchmark on 17 real QNX resource managers.
     scripts/benchmark-corpus.py - replays it, on pinned commits.
 
@@ -522,10 +509,10 @@ This is the mapping, so that nothing is left to chance.
 
 | Criterion | Where it is answered |
 |---|---|
-| **Technological Implementation** | § 7: a dependency-free analyser, eleven rules each backed by an official QNX 8.0 page, a two-sided host suite of 85 tests, a benchmark on 17 real QNX resource managers, and a QNX 8.0 build and run measured on a live QNX 8.0 target (`qcc -Vgcc_ntox86_64 -Werror`), proved command by command rather than faked. |
+| **Technological Implementation** | A dependency-free analyser, host tests, a frozen public-file draw, and the corrected QNX control on x86-64 QEMU. |
 | **Design** | § 5, § 9 and § 12: one command to install, one command to run the public host suite (`bash scripts/run_tests.sh`), one exit code to plug into CI, a repository where the rules, the tutorial and the submission text are written for the judge. |
 | **Potential Impact** | § 6: the documented read check, in the automotive, medical and industrial systems where QNX runs; the check moves from the field to the build, at no cost and without hardware. |
-| **Innovation & AI Creativity** | The unusual half of the method: the tool is built so that a rule which cannot be justified by an official QNX 8.0 page is **removed** rather than kept, and the rules known to be imperfect are published as such, limits included. The rules were drafted with an AI agent; each one was kept only if an official QNX 8.0 page justified it, and the removals are human decisions. The AI assistance is declared in the README and in the NOTICE, and it is now a public, replayable proof: `docs/AI-ASSISTED-RULES.md` gives, for each of the 11 rules, the official page and the sentence it relies on, the first draft of the rule, and the test that fails on the previous code (11 failures out of 27 measured on 07/11/2026 against the code before commit `9706199`, 4 failures measured on 11/11/2026 after the benchmark, and 12 failures out of 13 measured on 14/11/2026 against commit `ef17d75` - these three are in `docs/AI-ASSISTED-RULES.md`; a fourth one, 4 failures out of 8 measured on 14/11/2026 against commit `268f157` on the robustness file, is replayed by `git show 268f157:qx_probe.py > qx_probe.py && python3 -I tests/test_robustness.py`) and passes on the current one; `scripts/benchmark-corpus.py` replays the measurement on 17 real resource managers, 7 of them published by QNX or BlackBerry themselves. The only factual sources are the official documentation and the public code of 13 repositories. |
+| **Innovation & AI Creativity** | AI helped draft checks and tests. The rules cite the official QNX reference and describe the limits of source-only analysis. |
 
 ## 17. Where every figure comes from
 
@@ -534,15 +521,15 @@ Host suite updated 30 November 2026. Other measurements are dated where applicab
 | Figure | Value | How it was measured |
 |---|---|---|
 | Test suite | 85 public host tests, RC 0 | `bash scripts/run_tests.sh` |
-| BlackBerry's resource manager | 5 findings, 0 ERROR, 0 WARN, exit 0 | `python3 -I qx_probe.py examples/blackberry_eventfd_mgr.c` |
-| Minimal example | 5 findings, 0 ERROR, 0 WARN, exit 0 | `python3 -I qx_probe.py examples/qnx80_resmgr_minimal.c` |
+| BlackBerry's resource manager | zero findings, exit 0 | `python3 -I qx_probe.py examples/blackberry_eventfd_mgr.c` |
+| Minimal example | zero findings, exit 0 | `python3 -I qx_probe.py examples/qnx80_resmgr_minimal.c` |
 | Read-only example | 6 findings, 0 ERROR, 0 WARN, exit 0 | `python3 -I qx_probe.py examples/qnx80_resmgr_readonly.c` |
-| Relative-path example | 7 findings, 0 ERROR, 1 WARN (QX005), exit 1 | `python3 -I qx_probe.py examples/qnx80_resmgr_relative_path.c` |
+| Relative-path example | one QX005 warning, exit 0 | `python3 -I qx_probe.py examples/qnx80_resmgr_relative_path.c` |
 | Official example of the documentation | 6 findings, 0 ERROR, 0 WARN, exit 0 | `python3 -I qx_probe.py examples/qnx80_resmgr_official_example.c` |
-| Sabotaged fixture | 6 findings, 1 ERROR (QX004), 0 WARN, exit 1 | `python3 -I qx_probe.py tests/fixtures/qnx80_resmgr_qx004_no_gate.c` |
+| Sabotaged fixture | one QX004 warning, exit 0 | `python3 -I qx_probe.py tests/fixtures/qnx80_resmgr_qx004_no_gate.c` |
 | Official QNX 8.0 pages cited | 14 distinct pages, all HTTP 200 when re-read on 12 and 14 November 2026 and re-verified on 17 November 2026, all then marked "Page updated: November 05, 2026"; 36 quotations checked | `curl` on each URL of `RULES.md` |
 | The linter | standard library only (`re`, `sys`, `dataclasses`) | `wc -l qx_probe.py`, `grep -n "^import\|^from" qx_probe.py` |
-| Benchmark on real code | 17 files from 13 public repositories (7 of the 17 files come from repositories published by QNX or BlackBerry), 17/17 analysed, 1 ERROR, every finding verified by hand | `python3 -I scripts/benchmark-corpus.py` |
+| Public-file validation | Pre-labelled files and observed findings | `bench/fresh/README.md` |
 | Video | 1 417 251 bytes, md5 `98ec689d13bed874bf2b144538a43d91`, 89.72 s, 1920x1080, H.264, 25 fps, 2 243 images, no audio, 18 burned-in subtitles | `md5sum`, `ffprobe` on the file of the repository |
 | Timing of the commands | test suite 27.25 s, run on one file 0.09 s (measured on 27 November 2026 on the build machine; the duration of the clone depends on the network and was not re-measured for this revision) | `time` on each command |
 | QNX 8.0 compilation | **MEASURED on 24 November 2026** | the free non-commercial SDP 8.0 licence compiled the three examples with `qcc -Vgcc_ntox86_64 -Werror`, and the ELF header of each binary was read: 3/3 are QNX 8.0 x86_64 executables |

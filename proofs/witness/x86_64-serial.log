@@ -3,11 +3,10 @@ non UEFI or UEFI+CSM boot
 ACPI table not found (0x4746434d)
 System behaves poorly without PCID support.
 overriding mask for controller 2, vector_base 0
-ldd:FATAL: Could not load library libm.so.3
+QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 Path is outside the allowlist. Use --i-know on a disposable target.
 QX_ALLOWLIST_EXIT 2
 QX_CASE 0
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 0
 {"version":1,"checks":[
 {"id":"read-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -56,7 +55,6 @@ QX_TEXT_EXIT 0
 initial open: No such file or directory
 QX_OVERRIDE_EXIT 2
 QX_CASE 1
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 1
 {"version":1,"checks":[
 {"id":"read-access","verdict":"FAIL","value":1,"errno":0,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -72,7 +70,6 @@ QX_REF_READY 1
 ],"exit":1}
 QX_EXIT 1
 QX_CASE 2
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 2
 {"version":1,"checks":[
 {"id":"read-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -88,7 +85,6 @@ QX_REF_READY 2
 ],"exit":1}
 QX_EXIT 1
 QX_CASE 3
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 3
 {"version":1,"checks":[
 {"id":"read-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -104,7 +100,6 @@ QX_REF_READY 3
 ],"exit":1}
 QX_EXIT 1
 QX_CASE 4
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 4
 {"version":1,"checks":[
 {"id":"read-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -120,7 +115,6 @@ QX_REF_READY 4
 ],"exit":1}
 QX_EXIT 1
 QX_CASE 5
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 5
 {"version":1,"checks":[
 {"id":"read-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -136,7 +130,6 @@ QX_REF_READY 5
 ],"exit":1}
 QX_EXIT 1
 QX_CASE 6
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 6
 {"version":1,"checks":[
 {"id":"read-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -152,7 +145,6 @@ QX_REF_READY 6
 ],"exit":1}
 QX_EXIT 1
 QX_CASE 7
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 7
 {"version":1,"checks":[
 {"id":"read-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -168,7 +160,6 @@ QX_REF_READY 7
 ],"exit":1}
 QX_EXIT 1
 QX_CASE 8
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 8
 {"version":1,"checks":[
 {"id":"read-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -184,7 +175,6 @@ QX_REF_READY 8
 ],"exit":1}
 QX_EXIT 1
 QX_CASE 9
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 9
 {"version":1,"checks":[
 {"id":"read-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -200,7 +190,6 @@ QX_REF_READY 9
 ],"exit":1}
 QX_EXIT 1
 QX_CASE 10
-ldd:FATAL: Could not load library libm.so.3
 QX_REF_READY 10
 {"version":1,"checks":[
 {"id":"read-access","verdict":"PASS","value":-1,"errno":9,"detail":"expected EBADF after O_WRONLY open","quote":"The client didn't open the resource for read access.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html"},
@@ -212,7 +201,7 @@ QX_REF_READY 10
 {"id":"position-preserved","verdict":"PASS","value":0,"errno":0,"detail":"expected unchanged current position after pread","quote":"Read from a file without moving the file pointer","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/pread.html"},
 {"id":"combine-order","verdict":"PASS","value":0,"errno":0,"detail":"expected seek to EOF before the read","quote":"the library will call our io_lseek and io_read handlers for us in turn.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/combine_CombineMsgHandling.html"},
 {"id":"zero-read","verdict":"PASS","value":0,"errno":0,"detail":"expected zero status and no reply bytes","quote":"as would be the case of a read of zero bytes","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_Sample_IO_READ.html"},
-{"id":"ocb-release","verdict":"FAIL","value":6,"errno":23,"detail":"reopen failed after successful open/close","quote":"releases the memory associated with it.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_close_ocb_default.html"}
+{"id":"ocb-release","verdict":"FAIL","value":5,"errno":23,"detail":"reopen failed after successful open/close","quote":"releases the memory associated with it.","source":"https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_close_ocb_default.html"}
 ],"exit":1}
 QX_EXIT 1
 QX_MATRIX_COMPLETE

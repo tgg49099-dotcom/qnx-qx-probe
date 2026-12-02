@@ -88,6 +88,14 @@ class NoFalseInfo(unittest.TestCase):
         qx003 = [x for x in qx_probe.analyse("t.c", src) if x.code == "QX003"]
         self.assertEqual([x.message.split(":")[0] for x in qx003], ["io_funcs.read = my_read"])
 
+    def test_mount_attribute_and_mount_callback_are_distinct(self):
+        src = ("static iofunc_attr_t attr;\n"
+               "static resmgr_connect_funcs_t callbacks;\n"
+               "void setup(void) { attr.mount = filesystem; callbacks.mount = handler; }\n")
+        found = [x for x in qx_probe.analyse("manager.c", src) if x.code == "QX003"]
+        self.assertEqual(len(found), 1)
+        self.assertIn("callbacks.mount = handler", found[0].message)
+
 
 class MachineReadable(unittest.TestCase):
 
@@ -104,7 +112,7 @@ class MachineReadable(unittest.TestCase):
 
     def test_sarif_is_well_formed(self):
         rc, out = run("--format=sarif", FIXTURE, EX / "qnx80_resmgr_relative_path.c")
-        self.assertEqual(rc, 1, msg="the CI gate works in SARIF too")
+        self.assertEqual(rc, 0, msg="warnings do not fail the SARIF scan")
         doc = json.loads(out)
         self.assertEqual(doc["version"], "2.1.0")
         run0 = doc["runs"][0]
@@ -141,8 +149,13 @@ class MachineReadable(unittest.TestCase):
         anchors = {qx_probe.github_anchor(h) for h in headings}
         seen = set()
         every_c = sorted(EX.glob("*.c")) + sorted((REPO / "tests" / "fixtures").rglob("*.c"))
-        for path in every_c:
-            run0 = json.loads(run("--format", "sarif", path)[1])["runs"][0]
+        runs = [json.loads(run("--format", "sarif", path)[1])["runs"][0]
+                for path in every_c]
+        example = (EX / "qnx80_resmgr_minimal.c").read_text()
+        excessive = example.replace("_RESMGR_IO_NFUNCS, &io_funcs", "34, &io_funcs")
+        runs.append(json.loads(qx_probe.to_sarif(
+            qx_probe.analyse("capacity.c", excessive)))["runs"][0])
+        for run0 in runs:
             for i, rule in enumerate(run0["tool"]["driver"]["rules"]):
                 code = rule["id"]
                 seen.add(code)

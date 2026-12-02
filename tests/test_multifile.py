@@ -22,7 +22,7 @@ line is copied from the QNX sources.
   iofunc_ocb_no_gate.c   same through iofunc_ocb_attach(): real bug, ERROR
   (generated)            the read handler delegates the gate to a helper
                          of ANOTHER analysed file: no QX004; a helper there
-                         that does not run the gate: ERROR QX004
+                         that does not run the gate: WARN QX004
 """
 import pathlib
 import subprocess
@@ -60,7 +60,7 @@ class MultiFile(unittest.TestCase):
     def test_loop_in_other_file_no_qx006(self):
         p = FIX / "split_main.c"
         alone = [x.code for x in qx_probe.analyse(str(p), p.read_text())]
-        self.assertIn("QX006", alone, msg="alone, the file has no loop: WARN expected")
+        self.assertIn("QX006", alone, msg="alone, the file has no loop: INFO expected")
         rc, out, _ = run(str(p), str(FIX / "split_loop.c"))
         self.assertNotIn("QX006", out)
         self.assertNotIn("QX007", out)
@@ -81,11 +81,11 @@ class MultiFile(unittest.TestCase):
         q4 = [x.level for x in found if x.code == "QX004"]
         self.assertEqual(q4, ["INFO"])
 
-    def test_iofunc_ocb_without_gate_stays_error(self):
+    def test_iofunc_ocb_without_gate_warns(self):
         p = FIX / "iofunc_ocb_no_gate.c"
         found = qx_probe.analyse(str(p), p.read_text())
         q4 = [x.level for x in found if x.code == "QX004"]
-        self.assertEqual(q4, ["ERROR"])
+        self.assertEqual(q4, ["WARN"])
 
 
 class GateInAnotherFile(unittest.TestCase):
@@ -154,7 +154,7 @@ class FrameworkOnlyAttach(unittest.TestCase):
     def _qx001(self, name, src=None):
         p = FIX / name
         found = qx_probe.analyse(str(p), src if src is not None else p.read_text())
-        return [x for x in found if x.code == "QX001" and x.level == "ERROR"]
+        return [x for x in found if x.code == "QX001" and x.level == "WARN"]
 
     def test_null_path_null_tables_is_correct(self):
         self.assertEqual(self._qx001("framework_init.c"), [])
@@ -171,7 +171,7 @@ class FrameworkOnlyAttach(unittest.TestCase):
             "rattr.nparts_max = 1;\n    rattr.flags = RESMGR_FLAG_ATTACH_LOCAL;")
         self.assertEqual(len(self._qx001("framework_init.c", src)), 2)
 
-    def test_named_path_with_null_tables_still_error(self):
+    def test_named_path_with_null_tables_warn(self):
         src = (FIX / "framework_init.c").read_text().replace(
             "resmgr_attach(dpp, &rattr, NULL, 0, 0,",
             'resmgr_attach(dpp, &rattr, "/dev/mine", _FTYPE_ANY, 0,')

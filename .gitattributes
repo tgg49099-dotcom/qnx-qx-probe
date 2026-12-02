@@ -10,3 +10,4 @@ proofs/receipts/**/serial.log -text whitespace=cr-at-eol
 proofs/receipts/**/current text eol=lf
 proofs/receipts/**/*.json text eol=lf
 witness/receipt-fixtures/reference.c text eol=lf
+proofs/corrected-control/*-serial.log -text whitespace=cr-at-eol

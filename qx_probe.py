@@ -4,16 +4,13 @@
 Host tool: reads C code and reports structural facts about the QNX 8.0
 resource-manager (resmgr) protocol. No dependency, no QNX SDK required.
 
-EVERY RULE IS BACKED BY AN OFFICIAL PAGE of the BlackBerry QNX SDP 8.0
-documentation. The official URLs are collected in RULES.md.  Golden
-rule: ZERO false positives — a rule that misreports canonical QNX 8.0 code
-is worse than a missing rule.
+Rule references and limitations are collected in RULES.md.
 
 Usage:  python3 -I qx_probe.py [--format text|json|sarif] <file.c> [file.c ...]
         python3 qx_probe.py --demo
         python3 qx_probe.py prove <file.c> [--replay]
-Exit:   0 = no actionable finding, 1 = at least one ERROR or WARN finding,
-        2 = bad usage.  INFO never changes the exit code.
+Exit:   0 = no ERROR, 1 = at least one ERROR, 2 = invocation or input error.
+        ERROR = strong evidence, WARN = review, INFO = advice.
 """
 from __future__ import annotations
 
@@ -23,46 +20,27 @@ from dataclasses import dataclass
 
 # ---------------------------------------------------------------- QNX surface
 
-QNX_HEADERS = ("<sys/resmgr.h>", "<sys/dispatch.h>", "<sys/iofunc.h>",
-               "<sys/dispatchnode.h>", "<sys/netmgr.h>")
-
 # QNX 8.0 resmgr_io_funcs_t table: official declaration order.
 # Source : https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_io_funcs_t.html
 IO_FUNC_SLOTS = (
     "read", "write", "close_ocb", "stat", "notify", "devctl", "unblock",
     "pathconf", "lseek", "chmod", "chown", "utime", "openfd", "fdinfo",
-    "lock", "space", "shutdown", "mmap", "msg", "reserved", "dup",
+    "lock", "space", "shutdown", "mmap", "msg", "check_msg", "dup",
     "close_dup", "lock_ocb", "unlock_ocb", "sync", "power", "acl",
     "pause", "unpause", "read64", "write64", "notify64", "utime64",
-    "check_msg",
 )
 
 # QNX 8.0 resmgr_connect_funcs_t table: official declaration order.
 # Source : https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_connect_funcs_t.html
 CONNECT_FUNC_SLOTS = (
-    "open", "unlink", "rename", "mknod", "readlink", "link", "unblock", "mount",
+    "open", "unlink", "rename", "mknod", "readlink", "link", "unblock", "mount", "combo",
 )
-
-# 64-bit slot and its 32-bit equivalent (resmgr_io_funcs_t, QNX 8.0).
-IO_FUNC_ALIASES = {"read64": "read", "write64": "write",
-                   "notify64": "notify", "utime64": "utime"}
 
 # The official iofunc_func_init() example writes the member "io_read" while the
 # resmgr_io_funcs_t() structure declares "read": BOTH spellings are accepted, so
 # the checker cannot misfire and invent a finding on the documentation's own code.
 SLOT_NAMES = (frozenset(IO_FUNC_SLOTS) | frozenset(CONNECT_FUNC_SLOTS) |
               frozenset("io_" + s for s in IO_FUNC_SLOTS))
-
-# Documented POSIX defaults for the io_funcs slots ("Default" column of
-# resmgr_io_funcs_t).  None = no default (the slot is not handled unless the
-# developer wires it).
-IO_FUNC_DEFAULTS = {
-    "read": "iofunc_read_default()",
-    "write": "iofunc_write_default()",
-    "devctl": "iofunc_devctl_default()",
-    "unblock": "iofunc_unblock_default()",
-    "notify": None,
-}
 
 # QNX 8.0 default handlers that call the access gate themselves (pages
 # iofunc_read_default() and iofunc_write_default(), re-read on 14 November
@@ -495,9 +473,10 @@ def slot_assignments(src: str) -> list[tuple[str, str, str]]:
     """
     out = []
     ptrs = table_pointers(src)
+    attributes = set(re.findall(r"\biofunc_attr_t\s+([A-Za-z_]\w*)\b", src))
     for m in MEMBER_ASSIGN_RE.finditer(src):
         table, op, slot, handler = m.group(1), m.group(2), m.group(3), m.group(4)
-        if slot not in SLOT_NAMES:
+        if slot not in SLOT_NAMES or (op == "." and table in attributes):
             continue
         if op == "->":
             if table not in ptrs:
@@ -776,7 +755,6 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
     src = strip_dead_code(strip_comments(raw))
     f = removed_kernel_findings(path, src)
 
-    headers = [h for h in QNX_HEADERS if h in src]
     is_resmgr = "resmgr" in src or "dispatch" in src
     if not is_resmgr:
         return f
@@ -805,8 +783,8 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
             # dumper, random): reporting an ERROR here cried wolf on every
             # handler file of correct code.
             return f
-        f.append(Finding("ERROR", "QX001", path,
-                         "file uses the QNX resmgr API but no dispatch table is wired "
+        f.append(Finding("WARN", "QX001", path,
+                         "no dispatch table is visible in this file "
                          "(no resmgr_io_funcs_t / resmgr_connect_funcs_t table is "
                          "declared, initialised, filled by iofunc_func_init() or passed "
                          "to resmgr_attach())", line_of(src, m0.start()) if m0 else 1))
@@ -814,9 +792,8 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
 
     # C1 bis — resmgr_attach() with a NULL table.
     # Source: resmgr_attach() — for the "attr" argument the documentation
-    # explicitly says "or NULL to use the default attributes"; for
-    # "connect_funcs" and "io_funcs" it does NOT: a NULL table means a
-    # resource manager with no handler at all.
+    # permits default attributes. A NULL callback table merits review for
+    # a named attachment because required callbacks depend on the service.
     for m2 in re.finditer(r"\bresmgr_attach\s*\(", src):
         args = split_args(src, m2.end() - 1)
         if len(args) < 7 or framework_only_attach(src, args):
@@ -833,9 +810,9 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
                 # connect table is used.
                 continue
             if src[args[idx][0]:args[idx][1]].strip() == "NULL":
-                f.append(Finding("ERROR", "QX001", f"{path}:{line_of(src, m2.start())}",
+                f.append(Finding("WARN", "QX001", f"{path}:{line_of(src, m2.start())}",
                                  f"resmgr_attach() attaches the resource manager with a NULL "
-                                 f"{label} table: the resource manager has no handler at all",
+                                 f"{label} table: review which callbacks this registration requires",
                                  line_of(src, m2.start())))
 
     # C2 — iofunc_func_init() must not be asked to fill more entries than the
@@ -849,8 +826,13 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
         for name in (ident_of(conn_f), ident_of(io_f)):
             if name:
                 init_tables.add(name)
-        for label, n_expr, count in (("io", io_n, len(IO_FUNC_SLOTS)),
-                                     ("connect", conn_n, len(CONNECT_FUNC_SLOTS))):
+        for label, n_expr, pointer, kind, count, macro in (
+            ("io", io_n, io_f, "resmgr_io_funcs_t", len(IO_FUNC_SLOTS), "_RESMGR_IO_NFUNCS"),
+            ("connect", conn_n, conn_f, "resmgr_connect_funcs_t",
+             len(CONNECT_FUNC_SLOTS), "_RESMGR_CONNECT_NFUNCS"),
+        ):
+            if n_expr == macro or pointer in {"NULL", "0"}:
+                continue
             if not n_expr.isdigit():
                 f.append(Finding("INFO", "QX010", path,
                                  f"{label} function count '{n_expr}' is not a literal (macro)",
@@ -858,10 +840,19 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
                 continue
             n = int(n_expr)
             if n > count:
-                f.append(Finding("ERROR", "QX002", path,
+                name = ident_of(pointer)
+                table = tables.get(name, {})
+                direct_table = (
+                    bool(name) and re.fullmatch(r"&\s*" + re.escape(name), pointer)
+                    and table.get("declared")
+                    and table.get("type") == kind
+                    and re.search(rf"\b{kind}\s+{re.escape(name)}\s*(?:[=;,])", src)
+                )
+                level = "ERROR" if direct_table else "WARN"
+                f.append(Finding(level, "QX002", path,
                                  f"iofunc_func_init() is asked to fill {n} entries of the "
                                  f"{label} table, which has {count} function members in QNX 8.0: "
-                                 f"the library writes past the end of the structure",
+                                 f"use the SDK count for this table",
                                  line_of(src, m.start())))
 
     # C3 — the dispatch tables must be initialised: an automatic table that is
@@ -876,8 +867,8 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
         if info["zero"] or not info["auto"]:
             continue                      # static storage: zeroed by C
         f.append(Finding("WARN", "QX011", path,
-                         f"the dispatch table '{name}' is an automatic variable that is never "
-                         f"initialised: its function pointers hold indeterminate values "
+                         f"the dispatch table '{name}' is an automatic variable with no visible "
+                         f"initialisation: check that its function pointers are set "
                          f"(iofunc_func_init() or an explicit zero initialiser is expected)",
                          line_of(src, info.get("pos", 0))))
 
@@ -895,8 +886,8 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
         if handler not in defined:
             f.append(Finding("INFO", "QX003", f"{path}:{slot}",
                              f"{table}.{slot} = {handler}: this handler is neither defined nor "
-                             f"declared in the analysed files; if it is not defined in another "
-                             f"translation unit, the link will fail",
+                             f"declared in the analysed files; check the declarations, macros "
+                             f"and linked translation units",
                              assign_line(src, slot, handler)))
 
     # C5 — io_read / io_write must call the iofunc_*_verify() gate.
@@ -917,6 +908,12 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
         body = body_of(src, handler)
         if body is None:
             continue
+        # A stub that unconditionally rejects the request never reaches a
+        # read or write operation. Recognise only a straight-line stub.
+        if re.fullmatch(r"\s*(?:\(void\)\s*[A-Za-z_]\w*\s*;\s*)*"
+                        r"return\s+(?:EBADF|EACCES|EPERM|EROFS|ENOSYS|ENOTSUP|EOPNOTSUPP)\s*;\s*",
+                        body):
+            continue
         want = "iofunc_read_verify" if slot == "read" else "iofunc_write_verify"
         if not gate_present(body, want, src + "\n" + other_src if other_src else src):
             if own_ocb:
@@ -927,8 +924,8 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
                                  f"iofunc_ocb_t): check the access rights by hand",
                                  def_line(src, handler)))
                 continue
-            f.append(Finding("ERROR", "QX004", f"{path}:{slot}",
-                             f"{handler}() never calls {want}(): the access gate is missing",
+            f.append(Finding("WARN", "QX004", f"{path}:{slot}",
+                             f"{handler}() never calls {want}() directly or through a recognised helper; review access validation",
                              def_line(src, handler)))
 
     # C6 — the path attached by resmgr_attach() should be ABSOLUTE.
@@ -964,10 +961,8 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
     # A message loop is often DELEGATED: a thread pool takes the blocking
     # function as a pointer (pool_attr.block_func = &resmgr_block), so a
     # reference to the function counts as a loop, not only a call.
-    # What is left is a WARN, not an ERROR: one translation unit cannot
-    # prove that the project has no message loop — in a resource manager
-    # split over several files, the loop usually lives in the file that
-    # creates the dispatch context.
+    # Report advises reviewing the entry point when the loop is not visible.
+    # An attach in a helper alone provides no evidence about the main loop.
     # https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_block.html
     # https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_handler.html
     code = strip_comments(blank_strings(src))
@@ -978,43 +973,19 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
     if not has_block:
         # Nothing to say when another analysed file holds the loop, or when
         # this file attaches nothing (a table or handler file).
-        if not project_has_loop and m_att:
-            f.append(Finding("WARN", "QX006", path,
+        if not project_has_loop and m_att and re.search(
+                r"\bresmgr_attach\s*\(", body_of(code, "main") or ""):
+            f.append(Finding("INFO", "QX006", path,
                          "no message loop in this file: neither dispatch_block() nor "
                          "resmgr_block() is called or referenced here; in a resource "
                          "manager split over several files the loop usually lives in "
                          "another translation unit (it is then set in "
                          "pool_attr.block_func) — check the whole project", loop_line))
-    elif not has_handler and not project_has_handler:
-        f.append(Finding("WARN", "QX007", path,
+    elif m_att and not has_handler and not project_has_handler:
+        f.append(Finding("INFO", "QX007", path,
                          "the message loop blocks (dispatch_block()/resmgr_block()) but no "
                          "handler is called or referenced (neither dispatch_handler() "
                          "nor resmgr_handler()) in this file", loop_line))
-
-    # C8 — report the io_funcs slots left unassigned (informational).
-    # Source: resmgr_io_funcs_t — "You can initialize this table by calling
-    # iofunc_func_init() and then overriding the defaults with your own
-    # functions."  Every unwired slot keeps the documented POSIX default
-    # (iofunc_read_default(), iofunc_write_default(), ...) or stays NULL when
-    # no default exists.  A read-only resmgr (no write) is therefore VALID:
-    # a missing slot is never an ERROR any more.
-    # https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_io_funcs_t.html
-    io_tables = [name for name, info in tables.items()
-                 if info["declared"] and info["type"] == "resmgr_io_funcs_t"]
-    for name in io_tables:
-        assigned_io = {base_slot(slot) for slot in tables[name]["slots"]}
-        covered = {IO_FUNC_ALIASES.get(s, s) for s in assigned_io}
-        for slot in ("read", "write", "devctl", "unblock", "notify"):
-            if slot in covered:
-                continue
-            default = IO_FUNC_DEFAULTS.get(slot)
-            if default:
-                detail = f"the POSIX default {default} applies unless you override it"
-            else:
-                detail = "QNX 8.0 defines no default for this slot: the message is not handled"
-            f.append(Finding("INFO", "QX008", f"{path}:{name}",
-                             f"{name}.{slot} is not assigned ({detail})",
-                             line_of(src, tables[name].get("pos", 0))))
 
     # C9 — the number of returned parts cannot exceed the declared IOV.
     # Sources: resmgr_attach() — attr.nparts_max = "The number of components
@@ -1037,10 +1008,9 @@ def analyse(path: str, raw: str, known_symbols: set[str] | None = None,
                 fl = def_line(src, fname)
                 mn = re.compile(r"\b_RESMGR_NPARTS\s*\(\s*" + re.escape(mm.group(1)) + r"\s*\)").search(
                     src, sum(len(x) + 1 for x in src.split("\n")[:fl - 1]))
-                f.append(Finding("ERROR", "QX009", path,
+                f.append(Finding("WARN", "QX009", path,
                                  f"{fname}() returns _RESMGR_NPARTS({n}) but the resource "
-                                 f"manager declares attr.nparts_max = {nparts_max}: the IOV "
-                                 f"array holds only {nparts_max} component(s)",
+                                 f"manager declares attr.nparts_max = {nparts_max}: check whether this capacity applies to the handler",
                                  line_of(src, mn.start()) if mn else fl))
     return f
 
@@ -1063,7 +1033,6 @@ RULE_HEADINGS = {
     "QX005": 'QX005 — the path mounted by `resmgr_attach()` is relative',
     "QX006": 'QX006 — no message loop',
     "QX007": 'QX007 — the loop blocks but no handler is called',
-    "QX008": 'QX008 — an `io_funcs` slot is not wired',
     "QX009": 'QX009 — the reply returns more parts than the IOV holds',
     "QX010": 'QX010 — the number of slots of `iofunc_func_init()` is a macro',
     "QX011": 'QX011 — an automatic dispatch table is never initialised',
@@ -1269,10 +1238,9 @@ def main(argv: list[str] | None = None) -> int:
     else:
         for f in findings:
             print(f"{f.level:5} {f.code}  {f.loc()}: {f.message}")
-        print(f"\nRESULT: {len(findings)} finding(s), {n_err} ERROR, {n_warn} WARN")
-    # An actionable finding (ERROR or WARN) makes the exit code fail: this is
-    # what makes the probe usable as a CI gate (in every output format).
-    return 1 if (n_err or n_warn) else 0
+        print(f"\nRESULT: {len(findings)} finding(s), {n_err} ERROR, {n_warn} WARN, "
+              f"{len(findings) - n_err - n_warn} INFO")
+    return 1 if n_err else 0
 
 
 if __name__ == "__main__":
