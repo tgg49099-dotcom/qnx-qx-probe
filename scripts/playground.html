@@ -81,6 +81,7 @@ caption { text-align: left; font-weight: 700 }
 <nav role="tablist" aria-label="Playground views">
   <button type="button" id="try-tab" role="tab" aria-selected="true" aria-controls="playground">Playground</button>
   <button type="button" id="proof-tab" role="tab" aria-selected="false" aria-controls="proofs" tabindex="-1">Proven on QNX 8.0</button>
+  <button type="button" id="receipts-tab" role="tab" aria-selected="false" aria-controls="receipts" tabindex="-1">Receipts</button>
 </nav>
 <section id="playground" role="tabpanel" aria-labelledby="try-tab">
   <p id="runtime" role="status">Loading verified Pyodide. Saved example results are available now.</p>
@@ -106,13 +107,18 @@ caption { text-align: left; font-weight: 700 }
   </section>
   <section>
     <h2>Raspberry Pi thermal driver</h2>
-    <p>The archived static finding is QX004 at <code>rpi_thermal.c:465</code>: the read handler lacks the documented <code>iofunc_read_verify()</code> call. Before/after measurements on QNX 8.0 are pending.</p>
+    <p>The archived static finding is QX004 at <code>rpi_thermal.c:465</code>: the read handler lacks the documented <code>iofunc_read_verify()</code> call. The driver has no measured target before/after result.</p>
     <p><a href="https://gitlab.com/qnx/projects/rpi-thermal/-/blob/4ba4fdc/rpi_thermal.c#L465">View rpi_thermal.c at QNX</a> · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html">QNX 8.0 access-check reference</a></p>
   </section>
   <section>
     <h2>Resource-manager witness matrix</h2>
     <div id="matrix"></div>
   </section>
+</section>
+<section id="receipts" role="tabpanel" aria-labelledby="receipts-tab" hidden>
+  <h2>Archived QX004 witness receipts</h2>
+  <p id="receipt-status" role="status">Checking receipt SHA-256 digests…</p>
+  <div id="receipt-list"></div>
 </section>
 <noscript><p>Enable JavaScript to view examples and archived evidence.</p></noscript>
 </main>
@@ -282,13 +288,46 @@ function selectTab(active) {
 for (const tab of tabs) {
   tab.addEventListener("click", () => selectTab(tab));
   tab.addEventListener("keydown", event => {
+    const index = tabs.indexOf(tab);
     const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs.at(-1) :
-      ["ArrowLeft", "ArrowRight"].includes(event.key) ? tabs.find(item => item !== tab) : null;
+      event.key === "ArrowLeft" ? tabs[(index - 1 + tabs.length) % tabs.length] :
+      event.key === "ArrowRight" ? tabs[(index + 1) % tabs.length] : null;
     if (!next) return;
     event.preventDefault();
     selectTab(next);
     next.focus();
   });
+}
+
+async function showReceipts() {
+  const status = document.getElementById("receipt-status");
+  const list = document.getElementById("receipt-list");
+  let verified = 0;
+  let altered = 0;
+  for (const entry of data.receipts) {
+    const details = element("details");
+    const bytes = Uint8Array.from(atob(entry.raw), char => char.charCodeAt(0));
+    const raw = new TextDecoder().decode(bytes);
+    let result = "SHA-256 unavailable";
+    if (globalThis.crypto?.subtle) {
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      if (hex === entry.sha256) {
+        verified++;
+        result = "SHA-256 verified";
+      } else {
+        altered++;
+        result = "SHA-256 mismatch";
+      }
+    }
+    const label = result === "SHA-256 verified" ? JSON.parse(raw).file : entry.path.split("/").at(-1);
+    details.append(element("summary", `${label} · ${result}`),
+      element("p", entry.path), element("p", `Expected SHA-256 ${entry.sha256}`), element("pre", raw));
+    list.append(details);
+  }
+  status.textContent = globalThis.crypto?.subtle ?
+    `${verified} receipts verified, ${altered} altered` :
+    "SHA-256 verification requires a secure context such as localhost or HTTPS.";
 }
 
 function loadScript(url, integrity, signal) {
@@ -357,6 +396,9 @@ async function startPython() {
 }
 
 showProofs();
+showReceipts().catch(() => {
+  document.getElementById("receipt-status").textContent = "Could not read the archived receipts.";
+});
 startPython();
 </script>
 </body>

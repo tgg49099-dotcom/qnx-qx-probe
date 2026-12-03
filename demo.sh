@@ -2,6 +2,16 @@
 set -eo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
+case "${1:-}" in
+    "") exec python3 -B scripts/judge-replay.py ;;
+    --live) ;;
+    *) echo "Usage: ./demo.sh [--live]" >&2; exit 2 ;;
+esac
+if (( $# != 1 )); then
+    echo "Usage: ./demo.sh [--live]" >&2
+    exit 2
+fi
+
 if [[ "${QNX_SDP:-}" != "" ]]; then
     if [[ -f "$QNX_SDP/qnxsdp-env.sh" ]]; then
         source "$QNX_SDP/qnxsdp-env.sh" >/dev/null
@@ -12,8 +22,8 @@ fi
 
 if ! command -v qcc >/dev/null || ! command -v mkifs >/dev/null ||
         [[ ! -d "${QNX_TARGET:-}/x86_64" ]]; then
-    echo "The QNX SDP 8.0 x86-64 tools and target files are required for a live run; replaying the offline demo."
-    exec python3 -B qx_probe.py --demo
+    echo "The QNX SDP 8.0 x86-64 tools and target files are required for a live run; showing archived evidence."
+    exec python3 -B scripts/judge-replay.py
 fi
 if ! command -v qemu-system-x86_64 >/dev/null; then
     echo "Install qemu-system-x86_64 for the live run." >&2

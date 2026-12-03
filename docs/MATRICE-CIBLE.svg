@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="276" viewBox="0 0 840 276" role="img">
+<title>PROBE sur QNX 8, matrice du lot caché</title>
+<rect width="840" height="276" fill="#101c2b" rx="18"/>
+<g fill="#f3f6fb" font-family="system-ui, sans-serif">
+<text x="32" y="46" font-size="29" font-weight="700">PROBE sur QNX 8 · lot caché</text>
+<text x="33" y="144" font-size="50" fill="#95e1cc">3</text>
+<text x="33" y="176" font-size="18">Vrais positifs</text>
+<text x="192" y="144" font-size="50" fill="#f4b184">0</text>
+<text x="192" y="176" font-size="18">Faux positifs</text>
+<text x="351" y="144" font-size="50" fill="#f4b184">17</text>
+<text x="351" y="176" font-size="18">Faux négatifs</text>
+<text x="510" y="144" font-size="50" fill="#95e1cc">8</text>
+<text x="510" y="176" font-size="18">Vrais négatifs</text>
+<text x="669" y="144" font-size="50" fill="#f4b184">0</text>
+<text x="669" y="176" font-size="18">Indéterminés</text>
+<text x="32" y="235" font-size="22">Seuil global non atteint · 28 variantes</text>
+</g>
+</svg>

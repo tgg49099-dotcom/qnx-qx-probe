@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a self-contained HTML playground from the checker and archived evidence."""
 
+import base64
 import json
 from pathlib import Path
 import re
@@ -74,6 +75,16 @@ def proof_data():
     return {"captures": captures, "matrix": matrix, "matrixDate": "2026-12-01"}
 
 
+def receipt_data():
+    manifest = ROOT / "proofs/judge-receipts.sha256"
+    entries = []
+    for line in manifest.read_text(encoding="ascii").splitlines():
+        digest, path = line.split()
+        raw = (ROOT / path).read_bytes()
+        entries.append({"sha256": digest, "path": path, "raw": base64.b64encode(raw).decode("ascii")})
+    return entries
+
+
 def main():
     examples = []
     for label, path in EXAMPLES:
@@ -88,6 +99,7 @@ def main():
         "analyser": (ROOT / "qx_probe.py").read_text(encoding="utf-8"),
         "sources": sources,
         "proofs": proof_data(),
+        "receipts": receipt_data(),
         "pyodide": {"base": PYODIDE, "integrity": INTEGRITY},
     }
     # Script raw text treats a literal closing script tag as markup.

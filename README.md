@@ -2,15 +2,29 @@
 
 QX-PROBE flags deviations from the documented QNX 8.0 resource-manager protocol in C before you boot the target.
 
-## See it in 2 minutes
+## Judge walkthrough
+
+![Held-out QNX 8 target matrix](docs/MATRICE-CIBLE.svg)
+
+Run `./demo.sh` from the clone with Python 3.11 for an offline REPLAY. No SDK needed.
+
+| Claim | Command | Evidence |
+|---|---|---|
+| QX004 read finding on the archived witness | `./demo.sh` | [Receipt and serial archive](proofs/receipts/) |
+| QX004 is the only rule checked on target in the 12-rule matrix | `./demo.sh` | [Archived matrix](bench/target_matrix/results.json) |
+| The two archived x1 receipts and their serial logs match their SHA-256 digests | `./demo.sh` | [Receipt manifest](proofs/judge-receipts.sha256) |
+
+[Open the browser playground and Receipts tab](docs/index.html) · [Verify the figures](PREUVES.md)
 
 | Route | Start here |
 |---|---|
-| Page | Run `python3 -B demo/serve.py`, then open [the local judge page](http://127.0.0.1:8765/). Pick an example, paste C, or expand the dated target evidence. |
-| Offline terminal | Run `python3 qx_probe.py --demo` for the faulty handler, corrected handler, official example and archived serial replay. |
-| Live QNX target | Run `./demo.sh` after loading the QNX SDK environment or setting `QNX_SDP` to the SDK root. The script uses QEMU and a serial console. Without the SDK, it runs the offline demo. |
+| Local judge page | Run `python3 -B demo/serve.py`, then open [the local judge page](http://127.0.0.1:8765/). |
+| CLI examples | Run `python3 qx_probe.py --demo` for the faulty handler, corrected handler, documentation example and archived serial output. |
+| Live interrupt witness | Run `./demo.sh --live` with QNX SDP 8.0 and QEMU. |
 
 ## For judges
+
+Historical native a9 result: 11 of 20 initial drafts failed on QNX, then 1 of 20 after revisions. In the archived public-file sample, 0 of 40 files had a false ERROR (95% Wilson interval: 0–8.8%). [Evidence and revisions](PREUVES.md)
 
 | Criterion | Evidence | Repository file |
 |---|---|---|
@@ -27,8 +41,7 @@ QX-PROBE flags deviations from the documented QNX 8.0 resource-manager protocol 
 | Target | QEMU x86-64 using a serial console. [Live demo](demo.sh) |
 | Toolchain | Python standard library for PROBE and `qcc -Vgcc_ntox86_64` for the live witness. [Live demo](demo.sh) |
 
-The static finding in `rpi-thermal` is a deviation from the documented pattern.
-The upstream report and a before/after target measurement are pending.
+At commit `4ba4fdc`, the `rpi-thermal` read handler omits `iofunc_read_verify()`. QX004 flags this source finding. The [upstream issue](https://gitlab.com/qnx/projects/rpi-thermal/-/issues/1) records it. The [corrected control](proofs/corrected-control/README.md) is a separate QNX 8.0.0 x86-64 QEMU witness.
 
 [Rule reference](RULES.md) · [CI and SARIF](docs/CI.md) · [Archived target evidence](proofs/target-2026-12/README.md)
 
@@ -207,7 +220,7 @@ copy of the rules that we saved and compared word by word on 12 November 2026
 This repository answers that passage with the following evidence, each of them named
 where a reviewer can open it, and each of them re-playable:
 
-* **the eleven protocol rules and the migration advisory** — one line each in the table above, every one of them
+* **the ten active protocol checks and the migration advisory** — one line each in the table above, every one of them
   backed by an official BlackBerry QNX SDP 8.0 documentation page, with the
   quotation and the URL in **[RULES.md](RULES.md)**;
 * **the benchmark on public QNX 8.0 code** — the linter is run on **17 real
