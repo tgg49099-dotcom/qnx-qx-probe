@@ -35,3 +35,6 @@ qnx-setup-*.run.part
 !proofs/codelab/
 !proofs/codelab/README.md
 !proofs/codelab/*-serial.log
+
+# Raw target-matrix evidence
+!bench/target_matrix/archive/**/*.log

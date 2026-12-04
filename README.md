@@ -41,7 +41,7 @@ Historical native a9 result: 11 of 20 initial drafts failed on QNX, then 1 of 20
 | Target | QEMU x86-64 using a serial console. [Live demo](demo.sh) |
 | Toolchain | Python standard library for PROBE and `qcc -Vgcc_ntox86_64` for the live witness. [Live demo](demo.sh) |
 
-At commit `4ba4fdc`, the `rpi-thermal` read handler omits `iofunc_read_verify()`. QX004 flags this source finding. The [upstream issue](https://gitlab.com/qnx/projects/rpi-thermal/-/issues/1) records it. The [corrected control](proofs/corrected-control/README.md) is a separate QNX 8.0.0 x86-64 QEMU witness.
+At commit `4ba4fdc`, the `rpi-thermal` read handler omits `iofunc_read_verify()`. QX004 flags this source finding. The [upstream issue](https://gitlab.com/qnx/projects/rpi-thermal/-/issues/1) records it. The [corrected control](proofs/corrected-control/README.md) is a separate QNX 8.0.0 x86-64 QEMU witness. **Update, 3 December 2026.** QNX merged our [fix](https://gitlab.com/qnx/projects/rpi-thermal/-/merge_requests/2) and closed the issue. We compiled the patched driver with qcc; we did not run it on a Raspberry Pi.
 
 [Rule reference](RULES.md) · [CI and SARIF](docs/CI.md) · [Archived target evidence](proofs/target-2026-12/README.md)
 
@@ -97,20 +97,7 @@ it is about. See **[docs/CI.md](docs/CI.md)**.
 
 ### What was corrected in this version
 
-Seven rules (QX001, QX002, QX003, QX004, QX006, QX007, QX011) had a known
-defect that contradicted the official documentation. They are now corrected,
-and each correction is covered by a test that **fails on the previous code**
-and **passes on the current one** — a rule that was simply deleted would
-prove nothing. The rule-by-rule description is in
-**[RULES.md](RULES.md)**, section "What was corrected in this version, and
-how it is proved".
-
-The last three of them were found by running the tool on **17 real resource
-managers written by other people** — seven of them published by QNX or
-BlackBerry themselves — and by reading every finding by hand. The corpus,
-the measurement and the five defects of the tool it exposed — nine false
-positives in five files — are in
-**[docs/BENCHMARK.md](docs/BENCHMARK.md)**.
+The [rule reference](RULES.md) records changes to the source checks. The [historical 17-file benchmark](docs/BENCHMARK.md) and [later public-file audit](bench/fresh/README.md) describe their datasets and revisions. The [public patch audit](bench/public-recall/observations.json) contained zero labelled defects within the current rules’ scope, so it leaves recall unknown.
 
 ## What is in the repository
 
@@ -123,7 +110,7 @@ README.md                                    this file
 RULES.md                                     each rule + its official QNX 8.0 source
 pyproject.toml                               optional packaging: `pip install .` gives the `qx-probe` command
 qx_probe.py                                  the linter (one file, no dependency)
-docs/AI-ASSISTED-RULES.md                    how the eleven rules were written, and how each one was proved
+docs/AI-ASSISTED-RULES.md                    historical notes on AI-assisted rule development
 docs/BENCHMARK.md                            the benchmark: QX-PROBE on 17 real QNX resource managers
 docs/CI.md                                   JSON and SARIF output, and a GitHub Actions example
 docs/CODELAB.md                              the hands-on tutorial (Python replay or QNX 8.0 in QEMU)
@@ -133,7 +120,7 @@ docs/SUBMISSION-EN.md                        the DevPost submission text, field 
 docs/YOUTUBE-VIDEO.md                        the YouTube upload package (title, description, file, thumbnail, steps)
 examples/blackberry_eventfd_mgr.c            BlackBerry's public resource manager (Apache-2.0)
 examples/qnx80_resmgr_minimal.c              canonical resource manager (written for this repository)
-examples/qnx80_resmgr_official_example.c     the official example of the QNX 8.0 documentation
+examples/qnx80_resmgr_official_example.c     an example based on the QNX 8.0 documentation
 examples/qnx80_resmgr_readonly.c             read-only, mounted outside /dev/
 examples/qnx80_resmgr_relative_path.c        triggers exactly one QX005 warning
 examples/qnx80_interrupt_migration.c          triggers one QX020 migration advisory
@@ -146,12 +133,12 @@ scripts/check_qnx_elf.py                     reads the ELF header: is a built fi
 scripts/qnx8-proof.sh                        the QNX 8.0 proof in one command: build, ELF check and linter
 scripts/run_tests.sh                         runs the test suite
 tests/fixtures/qnx80_resmgr_qx004_no_gate.c  the sabotaged file used by the tests and the video
-tests/test_qx_probe.py                       32 tests: protocol and migration checks
-tests/test_output_formats.py                 14 tests: line numbers, JSON and SARIF output, no QX003 on NULL
-tests/test_build_qcc.py                      4 tests: the qcc variant and target of scripts/build_qcc.sh (fake qcc)
-tests/test_robustness.py                     8 tests: 20 variants of the official example in ordinary C styles (#if 0, '}' literal, gate two helpers deep, = &handler, table pointer, set-up function, gate macro, delegation to iofunc_*_default())
-tests/test_qnx_target.py                     8 tests: ELF validation and SDP environment setup
-tests/test_multifile.py                      19 tests: a resource manager split over several files read as one program, the command line (--help, unknown option, missing file) without a traceback
+tests/test_qx_probe.py                       protocol and migration checks
+tests/test_output_formats.py                 line numbers, JSON and SARIF output, no QX003 on NULL
+tests/test_build_qcc.py                      the qcc variant and target of scripts/build_qcc.sh (fake qcc)
+tests/test_robustness.py                     20 variants of the official example in ordinary C styles (#if 0, '}' literal, gate two helpers deep, = &handler, table pointer, set-up function, gate macro, delegation to iofunc_*_default())
+tests/test_qnx_target.py                     ELF validation and SDP environment setup
+tests/test_multifile.py                      a resource manager split over several files read as one program, the command line (--help, unknown option, missing file) without a traceback
 video/SCENARIO.md                            the video demonstration scenario
 ```
 
@@ -200,27 +187,9 @@ headers and runs the linter. The separate target measurement from 25 November
 
 ## Why this tool counts as QNX 8.0 evidence
 
-The contest rules say exactly what a host tool may offer. Line 149 of the
-copy of the rules that we saved and compared word by word on 12 November 2026
-(the rules were fetched from <https://qnx.devpost.com/rules>, HTTP 200) reads:
+The [official rules](https://qnx.devpost.com/rules) accept host-based tools with evidence of a meaningful connection to QNX 8.0. QX-PROBE runs on the host. Its QNX build and guest evidence concern the C examples and witness.
 
-> Evidence of QNX use: Your submission must explain how the project uses or
-> supports QNX. Evidence may include QNX-specific source code or APIs; QNX
-> libraries, headers, buildfiles, toolchains, system images, or configuration
-> files in the repository; a demonstration running on QNX 8.0; or, for
-> host-based developer tools, output or functionality specifically intended to
-> build, analyze, test, deploy, debug, or manage software for QNX 8.0. This
-> list is illustrative, not exhaustive. POSIX-compatible code, interpreted
-> languages, ports of existing software, and tools that run on another
-> operating system remain eligible when the submission clearly demonstrates a
-> meaningful connection to QNX. Entrants should identify the relevant files,
-> functions, output, or demonstration in their submission description so that
-> reviewers can verify the QNX connection.
-
-This repository answers that passage with the following evidence, each of them named
-where a reviewer can open it, and each of them re-playable:
-
-* **the ten active protocol checks and the migration advisory** — one line each in the table above, every one of them
+* **ten protocol checks and the QX020 migration advisory** — one line each in the table above, every one of them
   backed by an official BlackBerry QNX SDP 8.0 documentation page, with the
   quotation and the URL in **[RULES.md](RULES.md)**;
 * **the benchmark on public QNX 8.0 code** — the linter is run on **17 real
@@ -231,7 +200,7 @@ where a reviewer can open it, and each of them re-playable:
 * **the QNX connection in the rules themselves** — they are not about generic
   C, they are about the QNX 8.0 resource-manager protocol
   (`resmgr_attach()`, `iofunc_read_verify()`, `iofunc_func_init()`,
-  `_RESMGR_NPARTS()`), and the code they analyse is QNX 8.0 resource-manager
+  `_RESMGR_NPARTS()`), and the code they analyse includes QNX resource-manager
   code (`examples/`, and the seventeen files of the benchmark).
 
 What this repository claims, and measures: the **compilation** of the three
@@ -259,5 +228,4 @@ repository and are under Apache-2.0; the full licence header is kept at the
 top of each file and the notice is in `NOTICE`.
 
 AI assistance: this project was written with the assistance of a language
-model. The official QNX 8.0 documentation and BlackBerry's public reference
-code are the only factual sources cited.
+model. The rule reference and evidence files identify the sources used.

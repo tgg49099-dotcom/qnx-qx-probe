@@ -15,8 +15,7 @@ seeks and closes the file.
   boot image and run the manager and witness over the emulator's serial
   console. The guest has networking disabled.
 
-**Measured replay** was **4 min 32 s** with the SDK and **55 s** for
-the Python transcript replay. See the [dry-run record](CODELAB-DRYRUN.md)
+On a prepared Linux host, the author’s SDK walkthrough took **4 min 32 s**. Repeating the commands with archived output took **55 s** after reading the lab. See the [dry-run record](CODELAB-DRYRUN.md)
 for how these were timed.
 
 The exercise assumes you can read basic C. SDK installation and licence setup
@@ -354,8 +353,7 @@ QX_EXIT 0
 
 ## Run PROBE on a pull request
 
-PROBE exits 0 when it reports no errors or warnings, 1 for an error or
-warning, and 2 for a usage error. The native witness measures a different
+PROBE exits 0 when it reports no ERROR, including scans with WARN or INFO. It exits 1 when it reports an ERROR and 2 for an invocation or input error. The native witness measures a different
 part of correctness. A clean static check is the starting point for the
 runtime checks you just ran.
 

@@ -10,4 +10,16 @@ proofs/receipts/**/serial.log -text whitespace=cr-at-eol
 proofs/receipts/**/current text eol=lf
 proofs/receipts/**/*.json text eol=lf
 witness/receipt-fixtures/reference.c text eol=lf
+
+bench/target_matrix/archive/**/*.log -text whitespace=cr-at-eol
+bench/target_matrix/archive/**/current text eol=lf
+bench/target_matrix/archive/**/*.json text eol=lf
+bench/target_matrix/*.sha256 text eol=lf
+bench/target_matrix/generate.py text eol=lf
+bench/target_matrix/protocole.md text eol=lf
+qx_probe.py text eol=lf
+qx_prove.py text eol=lf
+witness/*.c text eol=lf
+witness/*.h text eol=lf
+witness/capture-serial.py text eol=lf
 proofs/corrected-control/*-serial.log -text whitespace=cr-at-eol
