@@ -1,0 +1,10 @@
+=== mutex-seul ===
+client: pid=339989
+gestionnaire: SET_SELECT gpio=17 value=1
+cycle 1 setup=0 cleanup=0
+MsgSend: Bad file descriptor
+gpio_send_msg(inout): Bad file descriptor
+close: Bad file descriptor
+cycle 2 setup=-2 cleanup=-5
+retour=1
+=== fin mutex-seul ===

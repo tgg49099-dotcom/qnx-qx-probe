@@ -1,0 +1,8 @@
+=== fd-seul ===
+client: pid=348181
+gestionnaire: SET_SELECT gpio=17 value=1
+cycle 1 setup=0 cleanup=0
+gestionnaire: SET_SELECT gpio=17 value=1
+cycle 2 setup=0 cleanup=0
+retour=0
+=== fin fd-seul ===

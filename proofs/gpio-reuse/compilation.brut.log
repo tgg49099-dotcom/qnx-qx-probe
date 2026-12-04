@@ -1,0 +1,57 @@
++ qcc -Vgcc_ntox86_64 -Wall -Wextra -I/tmp/preuve-gpio-qnx.2LHWHw1k/src/common/system/gpio /work/preuve-gpio-qnx/gpio-essai.c -o /tmp/preuve-gpio-qnx.2LHWHw1k/gpio-essai
++ for variante in avant mutex-seul apres
++ qcc -Vgcc_ntox86_64 -I/tmp/preuve-gpio-qnx.2LHWHw1k/src/common/system/gpio -c /tmp/preuve-gpio-qnx.2LHWHw1k/src/common/rpi_gpio/rpi_gpio-avant.c -o /tmp/preuve-gpio-qnx.2LHWHw1k/rpi_gpio-avant.o
++ /opt/qnx800/host/linux/x86_64/usr/bin/ntox86_64-ar rcs /tmp/preuve-gpio-qnx.2LHWHw1k/librpi_gpio-avant.a /tmp/preuve-gpio-qnx.2LHWHw1k/rpi_gpio-avant.o
++ qcc -Vgcc_ntox86_64 -Wall -Wextra -I/tmp/preuve-gpio-qnx.2LHWHw1k/src/common/rpi_gpio /work/preuve-gpio-qnx/deux-cycles.c /tmp/preuve-gpio-qnx.2LHWHw1k/librpi_gpio-avant.a -o /tmp/preuve-gpio-qnx.2LHWHw1k/test-avant
++ for variante in avant mutex-seul apres
++ qcc -Vgcc_ntox86_64 -I/tmp/preuve-gpio-qnx.2LHWHw1k/src/common/system/gpio -c /tmp/preuve-gpio-qnx.2LHWHw1k/src/common/rpi_gpio/rpi_gpio-mutex-seul.c -o /tmp/preuve-gpio-qnx.2LHWHw1k/rpi_gpio-mutex-seul.o
++ /opt/qnx800/host/linux/x86_64/usr/bin/ntox86_64-ar rcs /tmp/preuve-gpio-qnx.2LHWHw1k/librpi_gpio-mutex-seul.a /tmp/preuve-gpio-qnx.2LHWHw1k/rpi_gpio-mutex-seul.o
++ qcc -Vgcc_ntox86_64 -Wall -Wextra -I/tmp/preuve-gpio-qnx.2LHWHw1k/src/common/rpi_gpio /work/preuve-gpio-qnx/deux-cycles.c /tmp/preuve-gpio-qnx.2LHWHw1k/librpi_gpio-mutex-seul.a -o /tmp/preuve-gpio-qnx.2LHWHw1k/test-mutex-seul
++ for variante in avant mutex-seul apres
++ qcc -Vgcc_ntox86_64 -I/tmp/preuve-gpio-qnx.2LHWHw1k/src/common/system/gpio -c /tmp/preuve-gpio-qnx.2LHWHw1k/src/common/rpi_gpio/rpi_gpio-apres.c -o /tmp/preuve-gpio-qnx.2LHWHw1k/rpi_gpio-apres.o
++ /opt/qnx800/host/linux/x86_64/usr/bin/ntox86_64-ar rcs /tmp/preuve-gpio-qnx.2LHWHw1k/librpi_gpio-apres.a /tmp/preuve-gpio-qnx.2LHWHw1k/rpi_gpio-apres.o
++ qcc -Vgcc_ntox86_64 -Wall -Wextra -I/tmp/preuve-gpio-qnx.2LHWHw1k/src/common/rpi_gpio /work/preuve-gpio-qnx/deux-cycles.c /tmp/preuve-gpio-qnx.2LHWHw1k/librpi_gpio-apres.a -o /tmp/preuve-gpio-qnx.2LHWHw1k/test-apres
++ cat
++ printf '/bin/sh /proc/boot/cycles-qnx.sh\n'
++ mkqnximage --type=qemu --arch=x86_64 --build
+Options changed
+
+To allow root ssh, you need an ssh identity file.  You probably want to use
+an option such as:
+
+    --ssh-ident=~/.ssh/id_ed25519.pub
+
+To just avoid future messages use --ssh-ident=none
+
+Run mkqnximage --help=ssh-ident for more information
+
+Could not determine IP address of build machine. Will not be able to automatically detect IP address.
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    /opt/qnx800/target/qnx
+
+Options with non-default values:
+
+
+For full list of options, run "mkqnximage --options"
