@@ -1,6 +1,6 @@
 # GPIO test under QNX 8.0
 
-Scope limited to the two cycles and the two changes requested.
+Scope: two setup/cleanup cycles in one process, and two changes to the library.
 
 File names in this folder are French: `avant` = before, `apres` = after, `mutex-seul` = mutex only, `brut` = raw, `code-retour` = exit code, `rejouer.sh` = replay script.
 
@@ -27,7 +27,7 @@ qemu-system-x86_64 -smp 2 -cpu max -m 1G \
   -kernel output/ifs.bin -display none -serial stdio -monitor none -nic none
 ```
 
-The script `cycles-qnx.sh` is started by the guest boot. `console.py` keeps the serial stream and stops QEMU at the end marker. A reference image built earlier with `mkqnximage` served as the model for the boot options. The image used for the measurement was generated with the test executables.
+The script `cycles-qnx.sh` is started by the guest boot. `console.py` keeps the serial stream and stops QEMU at the end marker. A reference image served as the model for the boot options. The image used for the measurement was generated with the test executables.
 
 ## QX-PROBE
 

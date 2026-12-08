@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="424" viewBox="0 0 840 424" role="img" aria-labelledby="t d">
-<title id="t">QX004 on QNX 8.0.0 (QEMU x86-64): 3 confirmed, 0 false alarm, 24 correct silences, 1 miss — 28 held-out variants</title>
-<desc id="d">Only 1 of 12 matrix rules has an on-target check. Whole matrix: 3 / 0 / 8 / 17, preset threshold not met. Analyzer recall: unknown.</desc>
+<title id="t">QX004 on QNX 8.0.0 (QEMU x86-64): 3 confirmed, 0 false alarms, 24 correct silences, 1 miss — 28 held-out variants</title>
+<desc id="d">Only 1 of 12 matrix rules has an on-target check. Whole matrix: 3 / 0 / 8 / 17, preset threshold not met. Analyzer recall on real drivers: unknown.</desc>
 <rect width="840" height="424" fill="#101c2b" rx="18"/>
 <g fill="#f3f6fb" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <text x="32" y="52" font-size="30" font-weight="700">QX004 on QNX 8.0.0 (QEMU x86-64)</text>
@@ -8,7 +8,7 @@
 <text x="32" y="168" font-size="62" font-weight="700" fill="#95e1cc">3</text>
 <text x="32" y="202" font-size="20">confirmed</text>
 <text x="232" y="168" font-size="62" font-weight="700" fill="#95e1cc">0</text>
-<text x="232" y="202" font-size="20">false alarm</text>
+<text x="232" y="202" font-size="20">false alarms</text>
 <text x="432" y="168" font-size="62" font-weight="700" fill="#95e1cc">24</text>
 <text x="432" y="202" font-size="20">correct silences</text>
 <text x="632" y="168" font-size="62" font-weight="700" fill="#f4b184">1</text>
@@ -16,8 +16,8 @@
 <rect x="32" y="232" width="776" height="1" fill="#3a4a60"/>
 <text x="32" y="272" font-size="20" font-weight="700" fill="#f4b184">Only 1 of 12 matrix rules has an on-target check.</text>
 <text x="32" y="306" font-size="19">Whole matrix: 3 / 0 / 8 / 17, preset threshold not met.</text>
-<text x="32" y="336" font-size="19">Analyzer recall: unknown.</text>
-<text x="32" y="372" font-size="16" fill="#b9c6d8">Same order of counts: confirmed / false alarm / correct silences / miss.</text>
+<text x="32" y="336" font-size="19">Analyzer recall on real drivers: unknown.</text>
+<text x="32" y="372" font-size="16" fill="#b9c6d8">Same order of counts: confirmed / false alarms / correct silences / misses.</text>
 <text x="32" y="396" font-size="16" fill="#b9c6d8">Held-out variants: variants not used to write the rules.</text>
 </g>
 </svg>
