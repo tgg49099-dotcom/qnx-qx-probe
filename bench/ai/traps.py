@@ -78,6 +78,10 @@ def main():
              if include_line(sources[name], "sys/dispatch.h")
              and include_line(sources[name], "sys/iofunc.h")
              and include_line(sources[name], "sys/dispatch.h") < include_line(sources[name], "sys/iofunc.h")]
+    own_order = [name for name in names
+                 if include_line(sources[name], "sys/iofunc.h")
+                 and include_line(sources[name], "sys/resmgr.h")
+                 and include_line(sources[name], "sys/iofunc.h") < include_line(sources[name], "sys/resmgr.h")]
 
     before = sources["pool-1"].split()
     after = text(REVISIONS / "pool-1/round-1.c").split()
@@ -92,6 +96,8 @@ def main():
                if line == "open: Read-only file system"]
     absent = [line for line in text(EVIDENCE / "paths-1/first/serial.log").split("\n")
               if line.startswith("QX_NO_PATH ")]
+    open_dropped = ("connect_funcs.open =" in sources["paths-1"]
+                    and "connect_funcs.open =" not in text(REVISIONS / "paths-1/round-1.c"))
 
     archived = sum(len(json.loads(text(EVIDENCE / name / "first/prediction.json"))["probe"]["findings"])
                    for name in names)
@@ -116,6 +122,7 @@ def main():
     print(f"  {len(open_member)} logs also say 'io_open_t' has no member named 'i': "
           f"{', '.join(open_member)}")
     print(f"{len(order)} of {total} drafts include <sys/dispatch.h> before <sys/iofunc.h>")
+    print(f"  {len(own_order)} of {total} list <sys/iofunc.h> before their own <sys/resmgr.h> line")
     if one_word:
         print(f"pool-1 repair: one word changed ({changed[0][0]} -> {changed[0][1]}); "
               f"the revision {'passed' if repaired['pool-1'] else 'failed'}")
@@ -124,7 +131,9 @@ def main():
     print(f"interrupt-1: ioflag compared with O_RDONLY on line "
           f"{', '.join(map(str, flag_lines)) or '?'}; the target answered "
           f"'Read-only file system' (serial line {', '.join(map(str, refused)) or '?'})")
-    print(f"paths-1: {len(absent)} requested paths never appeared; cause not established")
+    print(f"paths-1: {len(absent)} requested paths never appeared; the repair "
+          f"{'drops' if open_dropped else 'keeps'} the draft's own open handler and "
+          f"{'passed' if repaired['paths-1'] else 'failed'}; cause not established")
     print(f"Archived analyzer findings on these drafts: {archived}; "
           f"corroborated as a cause of failure: {corroborated['count']} of {corroborated['n']}")
     print("Analyzer in this checkout on the same drafts: "
@@ -145,10 +154,12 @@ def main():
         ("2 io_open_t member errors, both inside the 9",
          len(open_member) == 2 and set(open_member) <= set(no_build)),
         ("20 drafts include <sys/dispatch.h> before <sys/iofunc.h>", len(order) == 20),
+        ("20 drafts list <sys/iofunc.h> before their own <sys/resmgr.h> line", len(own_order) == 20),
         ("pool-1 repaired by one word, and the revision passed", one_word and repaired["pool-1"]),
         ("interrupt-1 evidence present, and its revision passed",
          len(flag_lines) == 1 and len(refused) == 1 and repaired["interrupt-1"]),
-        ("paths-1 evidence present", len(absent) == 2),
+        ("paths-1 evidence present, and its revision drops the open handler and passed",
+         len(absent) == 2 and open_dropped and repaired["paths-1"]),
         ("115 archived findings, none corroborated",
          archived == corroborated["n"] == 115 and corroborated["count"] == 0),
     ]
