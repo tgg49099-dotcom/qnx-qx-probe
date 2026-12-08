@@ -385,6 +385,8 @@ async function startPython() {
     run.disabled = !source.value.trim();
     if (selected) check();
     else if (source.value.trim()) resultStatus.textContent = "Ready to analyse the edited code.";
+    // Nothing chosen or typed yet: open on the faulty handler (listed before the other examples) and analyse it.
+    else examples.firstElementChild?.click();
   } catch (error) {
     controller.abort();
     console.warn("Pyodide could not start", error);
