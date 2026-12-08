@@ -76,7 +76,7 @@ caption { text-align: left; font-weight: 700 }
   <p class="brand">QX-PROBE / QNX SDP 8.0</p>
   <h1>Try it without installing</h1>
   <p class="subtitle">Check a C resource manager against the QNX 8.0 protocol.</p>
-  <p class="muted">Pasted code never leaves this page. The only background network requests load Pyodide. Documentation links open when you follow them.</p>
+  <p class="muted">Pasted code never leaves this page. Background network requests load Pyodide and nothing else. Documentation links open when you follow them.</p>
 </header>
 <nav role="tablist" aria-label="Playground views">
   <button type="button" id="try-tab" role="tab" aria-selected="true" aria-controls="playground">Playground</button>
@@ -267,6 +267,8 @@ for (const example of data.examples) {
   });
   examples.append(button);
 }
+// Open on the faulty handler (listed before the other examples): its saved result needs neither Python nor the network.
+examples.firstElementChild?.click();
 
 source.addEventListener("input", () => {
   selected = null;
@@ -385,8 +387,6 @@ async function startPython() {
     run.disabled = !source.value.trim();
     if (selected) check();
     else if (source.value.trim()) resultStatus.textContent = "Ready to analyse the edited code.";
-    // Nothing chosen or typed yet: open on the faulty handler (listed before the other examples) and analyse it.
-    else examples.firstElementChild?.click();
   } catch (error) {
     controller.abort();
     console.warn("Pyodide could not start", error);
