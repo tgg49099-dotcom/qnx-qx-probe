@@ -45,7 +45,7 @@ def fake_elf(machine=62, interp=b"/usr/lib/ldqnx-64.so.2", bits=2, e_type=3):
 
 
 def check(arch, *files):
-    r = subprocess.run([sys.executable, "-I", "-B", str(CHECK), "--arch", arch,
+    r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-B", str(CHECK), "--arch", arch,
                         *map(str, files)], capture_output=True, text=True)
     return r.returncode, r.stdout + r.stderr
 

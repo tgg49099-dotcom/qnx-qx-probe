@@ -13,6 +13,9 @@ jobs:
       PYTHONUTF8: "1"
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Allow long paths on Windows (proof archives use 64-character hashes)
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - uses: actions/checkout@v6
         with:
           persist-credentials: false

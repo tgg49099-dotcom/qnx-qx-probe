@@ -31,7 +31,7 @@ class ProveTests(unittest.TestCase):
 
     def invoke(self, source, *options, archive=ARCHIVES):
         return subprocess.run(
-            [sys.executable, "-I", str(ROOT / "qx_probe.py"), "prove", str(source),
+            [sys.executable, "-I", "-X", "utf8", str(ROOT / "qx_probe.py"), "prove", str(source),
              "--receipts", str(archive), "--sarif", str(self.output), *options],
             cwd=self.work, env=self.env, capture_output=True, text=True, timeout=10,
         )

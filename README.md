@@ -158,6 +158,10 @@ The suite checks both sides of the contract: valid cases must produce **no**
 actionable finding, and broken cases must produce the expected finding. A
 rule that was simply deleted proves nothing.
 
+The suite runs on Linux, macOS and Windows (Python 3.10 and 3.12) in CI. On Windows,
+the proof archives use 64-character hash names, so enable long paths before cloning:
+`git config --global core.longpaths true`.
+
 ## Build for QNX 8.0
 
 ```console

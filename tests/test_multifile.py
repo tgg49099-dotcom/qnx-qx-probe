@@ -36,7 +36,7 @@ import qx_probe  # noqa: E402
 
 
 def run(*args):
-    p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "qx_probe.py"), *args],
+    p = subprocess.run([sys.executable, "-I", "-X", "utf8", "-B", str(ROOT / "qx_probe.py"), *args],
                        capture_output=True, text=True, cwd=ROOT)
     return p.returncode, p.stdout, p.stderr
 
