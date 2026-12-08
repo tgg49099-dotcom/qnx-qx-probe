@@ -30,6 +30,8 @@ Both revisions of QX-PROBE scanned the unmodified upstream `rpi_gpio.c`.
 
 ## Replay
 
+The file names are French: `rejouer.sh` is the replay script and `rejeu-v3/` holds the third replay (`avant` = before, `apres` = after, `seul` = only, `brut` = raw).
+
 With QNX SDP 8.0 and QEMU installed, run `./rejouer.sh /path/to/output` from this directory. The script uses the Git objects for the two QX-PROBE revisions, builds the four variants with `qcc -Vgcc_ntox86_64`, builds the guest image with `mkqnximage`, and boots it with networking disabled. Set `GPIO_AMONT` to an existing upstream clone for an offline replay. Set `QNX_ENV` if the SDP environment script is outside `/opt/qnx800`.
 
-The original three-variant captures and French report are at the top level. The original `qx-probe.brut.log` records a scan of the reduced test server. The captures in `rejeu-v3/` record the four-variant run and the two scans of the upstream client.
+The original three-variant captures and their report, [UPSTREAM-FIX.md](UPSTREAM-FIX.md), are at the top level. The original `qx-probe.brut.log` records a scan of the reduced test server. The captures in `rejeu-v3/` record the four-variant run and the two scans of the upstream client.

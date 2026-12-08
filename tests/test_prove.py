@@ -58,8 +58,8 @@ class ProveTests(unittest.TestCase):
     def test_implicit_replay_without_sdk(self):
         result = self.invoke(self.read_fault)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("REJEU (SDK absent)", result.stdout)
-        self.assertEqual(self.results()[0]["properties"]["targetMode"], "REJEU")
+        self.assertIn("REPLAY (SDK not found)", result.stdout)
+        self.assertEqual(self.results()[0]["properties"]["targetMode"], "REPLAY")
 
     def test_red_receipts_for_read_and_write(self):
         for number, check in ((1, "read-access"), (2, "write-access")):
@@ -94,7 +94,7 @@ class ProveTests(unittest.TestCase):
         finding = qx_probe.Finding("ERROR", "QX009", "candidate.c", "IOV", 12)
         receipts, properties = qx_prove.receipts_for("candidate.c", [finding], {}, [], False)
         self.assertEqual(receipts, {})
-        self.assertEqual(properties, [{"targetStatus": "non vérifiable sur cible"}])
+        self.assertEqual(properties, [{"targetStatus": "not verifiable on target"}])
 
     def test_altered_receipt_is_rejected(self):
         archive, directory = self.copy_evidence()
@@ -104,7 +104,7 @@ class ProveTests(unittest.TestCase):
         receipt.write_bytes(qx_prove.json_bytes(payload))
         result = self.invoke(self.read_fault, "--replay", archive=archive)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("reçu altéré", result.stderr)
+        self.assertIn("tampered receipt", result.stderr)
         self.assertFalse(self.output.exists())
 
     def test_missing_receipt_is_rejected(self):
@@ -119,12 +119,15 @@ class ProveTests(unittest.TestCase):
         serial.write_bytes(serial.read_bytes() + b"\x11")
         result = self.invoke(self.read_fault, "--replay", archive=archive)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("journal série altéré", result.stderr)
+        self.assertIn("tampered serial log", result.stderr)
 
     def test_changed_source_is_rejected(self):
         self.read_fault.write_bytes(self.read_fault.read_bytes() + b"\n")
         result = self.invoke(self.read_fault, "--replay")
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("No archived receipt for this file", result.stderr)
+        self.assertIn("witness/receipt-fixtures/reference.c --replay", result.stderr)
+        self.assertNotIn("Errno", result.stderr)
 
     def test_replay_preserves_target_timestamp_and_serial_hash(self):
         archive, directory = self.copy_evidence()

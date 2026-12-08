@@ -1,5 +1,7 @@
 # QEMU, pas un Pi · corrected control
 
+"QEMU, pas un Pi", in this title and in the banner of the serial log, is French for "QEMU, not a Pi".
+
 On 2 December 2026, `qcc -Vgcc_ntox86_64` built a minimal
 [corrected thermal control](thermal-control.c) and the [control client](verify-corrected.c). The guest booted a minimal `mkifs`
 image under x86-64 QEMU/TCG with networking off. The handler formats a
