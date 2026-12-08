@@ -47,13 +47,18 @@ def text_of(relative):
 
 
 def upstream():
-    say("1. Upstream: line archived from the benchmark run of 14 November 2026")
+    # The archived line says ERROR; QX004 is a WARN today (see the dated note in docs/BENCHMARK.md).
+    say("1. Upstream: line archived from the benchmark run of 14 November 2026 "
+        "(today the analyzer prints WARN)")
     try:
         archived = next(line.strip() for line in text_of(BENCH_RUN).splitlines() if BENCH_LINE in line)
     except (OSError, StopIteration):
         archived = f"(not found in {BENCH_RUN})"
-    while len(archived) > WIDTH - 3 and ": " in archived:
+    cut = len(archived) > WIDTH - 3
+    while len(archived) > WIDTH - 8 and ": " in archived:
         archived = archived.rsplit(": ", 1)[0]
+    if cut:
+        archived += ": ..."  # the end of the archived line is left out, and the cut is shown
     say(f"   {archived}")
     say(f"   QNX merged the fix on 3 December 2026: {MERGE}")
 
@@ -97,13 +102,15 @@ def target_verdict(verified):
         seen = receipt["observation"]
         if seen["id"] != "read-access":
             continue
-        say(f"3. Target verdict (archived receipt): {receipt['rule']} {receipt['file']}:{receipt['line']}, "
-            f"{seen['verdict']}, {receipt['timestamp']}, x86-64/QEMU")
+        # The receipt files are built by witness/receipt-fixtures/make-variants.py, not stored here.
+        origin = " (generated witness variant)" if receipt["file"].startswith("variant-") else ""
+        say(f"3. Target verdict (archived receipt): {receipt['rule']} {receipt['file']}:{receipt['line']}"
+            f"{origin}, {seen['verdict']}, x86-64/QEMU")
         outcome = "served" if seen["verdict"] == "FAIL" else "refused"
         prefix = "Without the check, the" if seen["verdict"] == "FAIL" else "The"
         say(f"   {prefix} QNX {receipt['qnxVersion']} target {outcome} a read on a write-only descriptor "
             f"(value={seen['value']}, errno={seen['errno']}).")
-        say(f"   Receipt: {short(path)}")
+        say(f"   Receipt of {receipt['timestamp']}: {short(path)}")
         return
     say("3. Target verdict (archived receipt): no verified read receipt to show")
 
@@ -124,7 +131,9 @@ def limits():
             f"{row['unknown']} undetermined")
     met = "was met" if matrix["global_threshold_passed"] else "was not met"
     say(f"   {'/'.join(map(str, sorted(sizes)))} held-out variants each; the preset overall threshold {met}")
-    say("   Analyzer recall: unknown")
+    run = matrix["run"]
+    say(f"   Source: {MATRIX} (analyzer {run['commit'][:7]}, run of {run['started_utc'][:10]})")
+    say("   Analyzer recall on real drivers: unknown")
 
 
 def main():

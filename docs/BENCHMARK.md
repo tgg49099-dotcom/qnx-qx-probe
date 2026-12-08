@@ -90,6 +90,10 @@ On 8 December 2026 one third-party repository was no longer public; 14 of
 17 files can still be fetched and the script then prints
 `VERDICT: NOT CHECKED`. The run of 14 November 2026 is archived in
 [`tests/fixtures/benchmark/benchmark-output-20261114.txt`](../tests/fixtures/benchmark/benchmark-output-20261114.txt).
+With today's analyzer the `rpi-thermal` line is printed as `WARN QX004` and
+the total is `0 ERROR`: QX004 is now a WARN (see [`RULES.md`](../RULES.md)),
+and the last section of this page says that the numbered sections keep the
+diagnostics of the versions under test.
 
 The script does, for each entry:
 
@@ -164,6 +168,10 @@ On 8 December 2026 one third-party repository was no longer public; 14 of
 17 files can still be fetched and the script then prints
 `VERDICT: NOT CHECKED`. The run of 14 November 2026 is archived in
 [`tests/fixtures/benchmark/benchmark-output-20261114.txt`](../tests/fixtures/benchmark/benchmark-output-20261114.txt).
+With today's analyzer the `rpi-thermal` line is printed as `WARN QX004` and
+the total is `0 ERROR`: QX004 is now a WARN (see [`RULES.md`](../RULES.md)),
+and the last section of this page says that the numbered sections keep the
+diagnostics of the versions under test.
 
 ---
 
@@ -231,6 +239,10 @@ devu-uvc/uvc_rm.c                                3 finding(s), 1 ERROR, 0 WARN (
 
 (the script of 11/11/2026 is used because the current one calls `Finding.loc()`,
 added to the linter on 13/11/2026)
+
+On 8 December 2026 this older pair, run the same way in a scratch directory,
+fetched 14 of 17 files (one third-party repository was no longer public) and
+printed `14/17 files analysed, 3 ERROR in total`, then `VERDICT: NOT CHECKED`.
 
 **Nine false positives in five files**, one of them at ERROR level. The
 "after" measurement of § 4 — the same corpus, the same commits, the current
@@ -373,6 +385,10 @@ On 8 December 2026 one third-party repository was no longer public; 14 of
 17 files can still be fetched and the script then prints
 `VERDICT: NOT CHECKED`. The run of 14 November 2026 is archived in
 [`tests/fixtures/benchmark/benchmark-output-20261114.txt`](../tests/fixtures/benchmark/benchmark-output-20261114.txt).
+With today's analyzer the `rpi-thermal` line is printed as `WARN QX004` and
+the total is `0 ERROR`: QX004 is now a WARN (see [`RULES.md`](../RULES.md)),
+and the last section of this page says that the numbered sections keep the
+diagnostics of the versions under test.
 
 The script needs `git` and the network. It writes nothing in the
 repository. With `--json` the same result is produced in machine-readable
