@@ -20,7 +20,7 @@ def make_variants(output):
             direction = "read" if number == 1 else "write"
             variant = variant.replace(f"iofunc_{direction}_verify(ctp, msg, ocb, NULL)", "EOK")
             variant = variant.replace(f"int status = EOK;", "(void)ocb;\n    int status = EOK;")
-        (output / f"variant-{number:02}.c").write_text(variant, encoding="utf-8")
+        (output / f"variant-{number:02}.c").write_bytes(variant.encode("utf-8"))  # bytes: same hash on every OS
 
 
 if __name__ == "__main__":
