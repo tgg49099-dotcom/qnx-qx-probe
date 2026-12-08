@@ -20,6 +20,10 @@ CHECKS = (
 )
 COVERAGE = {("QX004", "read"): "read-access", ("QX004", "write"): "write-access"}
 SHA256 = re.compile(r"[0-9a-f]{64}")
+NO_ARCHIVE = """No archived receipt for this file ({name}, device {device}).
+  A replay needs a receipt recorded for this exact file content; a live run needs the QNX SDP 8.0.
+  Example that works, from the repository root:
+    python3 qx_probe.py prove witness/receipt-fixtures/reference.c --replay"""
 DEVICE = re.compile(r"/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+")
 
 
@@ -113,22 +117,22 @@ def read_serial(raw, digest, device):
     endings = list(re.finditer(r"^QX_MATRIX_COMPLETE$", clean, re.MULTILINE))
     if len(blocks) != 1 or len(re.findall(r"^QX_RECEIPT ", clean, re.MULTILINE)) != 1 or (
             len(endings) != 1 or endings[0].start() < blocks[0].end()):
-        raise ValueError("journal série incomplet ou ambigu")
+        raise ValueError("incomplete or ambiguous serial log")
     header, payload, exit_code = blocks[0].groups()
     system, release, machine, timestamp, source_sha, endpoint = header.split()
     if system != "QNX" or not re.fullmatch(r"8\.0\.\d+", release) or machine not in {"x86pc", "x86_64"}:
-        raise ValueError("version QNX 8 x86_64 absente")
+        raise ValueError("no QNX 8 x86_64 version in the serial log")
     datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%SZ")
     if (source_sha, endpoint) != (digest, device):
-        raise ValueError("source ou périphérique différent dans le journal")
+        raise ValueError("the serial log names another source or device")
     doc = json.loads(payload)
     checks = doc["checks"]
     if tuple(check["id"] for check in checks) != CHECKS or doc["version"] != 1:
-        raise ValueError("liste des contrôles inattendue")
+        raise ValueError("unexpected list of checks")
     verdicts = {check["verdict"] for check in checks}
     expected = 1 if "FAIL" in verdicts else 3 if "SKIP" in verdicts else 0
     if verdicts - {"PASS", "FAIL", "SKIP"} or doc["exit"] != expected or int(exit_code) != expected:
-        raise ValueError("verdict du témoin incohérent")
+        raise ValueError("inconsistent witness verdict")
     return {"qnxVersion": release, "machine": machine, "timestamp": timestamp,
             "sourceSha256": digest, "serialSha256": sha256(raw), "device": device}, checks
 
@@ -145,13 +149,13 @@ def receipts_for(name, findings, metadata, checks, replay):
     for index, finding in enumerate(findings):
         observation = observations.get(check_for(finding))
         if observation is None or observation["verdict"] == "SKIP":
-            properties.append({"targetStatus": "non vérifiable sur cible"})
+            properties.append({"targetStatus": "not verifiable on target"})
             continue
         receipt = dict(metadata, rule=finding.code, file=name, line=finding.line,
                        prediction="FAIL", observation=observation)
         filename = f"{index:04}-{finding.code}.json"
         receipts[filename] = json_bytes(receipt)
-        properties.append({"targetReceipt": receipt, "targetMode": "REJEU" if replay else "CIBLE"})
+        properties.append({"targetReceipt": receipt, "targetMode": "REPLAY" if replay else "TARGET"})
     return receipts, properties
 
 
@@ -159,7 +163,7 @@ def verify_receipts(directory, receipts):
     files = {path.name for path in directory.glob("*.json")}
     if files != receipts.keys() or any(
             (directory / name).read_bytes() != content for name, content in receipts.items()):
-        raise ValueError("reçu altéré, absent ou inattendu")
+        raise ValueError("tampered receipt (changed, missing or unexpected)")
 
 
 def prove(args, analyse, sarif):
@@ -169,27 +173,29 @@ def prove(args, analyse, sarif):
     source_text = data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
     findings = analyse([(str(source), source_text)])
     for finding in findings:
-        status = " — non vérifiable sur cible" if check_for(finding) is None else ""
+        status = " — not verifiable on target" if check_for(finding) is None else ""
         print(f"{finding.level:5} {finding.code} {finding.loc()}: {finding.message}{status}")
-    print(f"{len(findings)} constat(s)")
+    print(f"{len(findings)} finding(s)")
     key = sha256(json_bytes([source.name, digest, args.device]))
     archive = args.receipts.resolve() / key
     env = None if args.replay else sdk_environment()
     replay = env is None
     if replay:
-        print("REJEU" if args.replay else "REJEU (SDK absent)", flush=True)
+        print("REPLAY" if args.replay else "REPLAY (SDK not found)", flush=True)
+        if not (archive / "current").is_file():
+            raise ValueError(NO_ARCHIVE.format(name=source.name, device=args.device))
         serial_sha = (archive / "current").read_text(encoding="ascii").strip()
         if not SHA256.fullmatch(serial_sha):
-            raise ValueError("empreinte série archivée invalide")
+            raise ValueError("invalid archived serial log hash")
         directory = archive / serial_sha
         raw = (directory / "serial.log").read_bytes()
         if sha256(raw) != serial_sha:
-            raise ValueError("journal série altéré")
+            raise ValueError("tampered serial log")
         metadata, checks = read_serial(raw, digest, args.device)
         receipts, properties = receipts_for(source.name, findings, metadata, checks, replay)
         verify_receipts(directory, receipts)
     else:
-        print("CIBLE QNX 8", flush=True)
+        print("QNX 8 TARGET", flush=True)
         archive.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix=".prove-", dir=archive) as stage:
             stage = Path(stage)
@@ -207,7 +213,7 @@ def prove(args, analyse, sarif):
                                                          dir=archive, delete=False)
                     with failed:
                         failed.write(serial.read_bytes())
-                    print(f"Journal brut conservé dans {failed.name}", file=sys.stderr)
+                    print(f"Raw log kept in {failed.name}", file=sys.stderr)
                 raise
             receipts, properties = receipts_for(source.name, findings, metadata, checks, replay)
             for name, content in receipts.items():
@@ -219,7 +225,7 @@ def prove(args, analyse, sarif):
                 if not directory.is_dir():
                     raise
                 if (directory / "serial.log").read_bytes() != serial.read_bytes():
-                    raise ValueError("journal série altéré")
+                    raise ValueError("tampered serial log")
                 verify_receipts(directory, receipts)
             pointer = stage / "current"
             pointer.write_text(directory.name + "\n", encoding="ascii")
@@ -237,7 +243,7 @@ def prove(args, analyse, sarif):
         print(f"{finding.code} {finding.loc()} — {status}")
     document = json.loads(sarif(findings, properties))
     document["runs"][0]["properties"] = {
-        "targetMode": "REJEU" if replay else "CIBLE",
+        "targetMode": "REPLAY" if replay else "TARGET",
         "targetExecution": dict(metadata, file=source.name, checks=checks),
     }
     args.sarif.write_bytes(json_bytes(document))
@@ -254,7 +260,7 @@ def main(argv, analyse, sarif):
     parser.add_argument("--sarif", type=Path, default=Path("qx-probe.sarif"))
     args = parser.parse_args(argv)
     if not DEVICE.fullmatch(args.device):
-        parser.error("--device attend un chemin absolu sans espace")
+        parser.error("--device expects an absolute path without spaces")
     try:
         return prove(args, analyse, sarif)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:

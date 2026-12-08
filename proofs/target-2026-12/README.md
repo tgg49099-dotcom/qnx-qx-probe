@@ -10,7 +10,7 @@ Both captures are from the QNX 8.0 x86-64 QEMU interrupt witness on
 
 The serial files preserve the original bytes. The CLI and page filter
 terminal controls for display. The captures cover the interrupt APIs.
-The rpi-thermal before/after target evidence is pending.
+The rpi-thermal before/after target evidence was not run.
 
 Use the same UTC timestamp prefix and `-serial.log` suffix for future
 captures in `proofs/rpi-thermal/`. Replay discovers both directories.
