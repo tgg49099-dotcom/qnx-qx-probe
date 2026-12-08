@@ -1,5 +1,15 @@
 # The eleven rules, written with an AI — and how each of them was proved
 
+> **A dated review.** This file reviews the eleven rules QX001 to QX011 as they
+> were drafted and corrected in **November 2026**. The tool has changed since:
+> QX020, a migration advisory, was added on 28 November 2026 (commit
+> `ecf0a32`); on 2 December 2026 (commit `d5527c2`) QX008 was retired, the
+> levels of QX001, QX004, QX006, QX007 and QX009 were recalibrated and three
+> of the tests named below were renamed or removed (each case is marked where
+> it occurs). The levels in the headings of § 2 and the test and failure counts
+> of § 3 and § 4 are those of the dates they carry. The rules in force today,
+> with their levels, are in [`../RULES.md`](../RULES.md).
+
 This file answers one question: **for each of the eleven rules of QX-PROBE,
 where does it come from, what did it look like when it was first written, and
 what proves it is right today?** Every statement in it can be checked in this
@@ -19,7 +29,7 @@ proof.
 | The corrections of the five defective rules found on the examples | the same AI agent, in the commit `9706199` (05/11/2026) | by the **counter-proof** of § 4: the current test suite was run against the *previous* code, and the tests that cover the corrections **failed** | `git show 9706199`, `git show 9706199^:qx_probe.py` |
 | The corrections of the two rules the **benchmark on real code** found (QX006, QX007) and of the three false positives of QX011 | the same AI agent, on 11/11/2026, after running the tool on 17 resource managers published by other people | by the same **counter-proof**: the current test suite run against the code of the previous commit (`eeb99e4`) **fails** on 4 assertions, and passes on the current code | `docs/BENCHMARK.md`, `git show eeb99e4:qx_probe.py` |
 | The text submitted to the contest, and the decision to submit | the **project owner** | the owner pastes the blocks of `docs/SUBMISSION-EN.md`; every block carries its measured character count | `docs/SUBMISSION-EN.md` |
-| The QNX 8.0 compilation of the examples, and the run on a QNX 8.0 target | **the AI agent, with the free non-commercial SDP 8.0 licence of the owner** | the compilation was measured on 24 November 2026 (the real `qcc -Vgcc_ntox86_64`, and the ELF header of each binary read: 3/3 are QNX 8.0 x86_64 executables); the run on the QEMU image of the SDP 8.0 was measured on 25 November 2026 (each resource manager attached its path). Both are proved command by command, and re-read by the control | `docs/QNX8-PROOF.md`, `scripts/qnx8-proof.sh`, `scripts/qnx8-target-run.sh` |
+| The QNX 8.0 compilation of the examples, and the run on a QNX 8.0 target | **the AI agent, with the free non-commercial SDP 8.0 licence of the owner** | the compilation was measured on 24 November 2026 (the real `qcc -Vgcc_ntox86_64`, and the ELF header of each binary read: 3/3 are QNX 8.0 x86_64 executables); the run on the QEMU image of the SDP 8.0 was measured on 25 November 2026 (each resource manager attached its path). Both are proved command by command, and re-read by the control. The control example was rewritten in December 2026; the build and target runs of 24–25 November were made on the earlier version | `docs/QNX8-PROOF.md`, `scripts/qnx8-proof.sh`, `scripts/qnx8-target-run.sh` |
 
 The AI assistance is declared in [`../NOTICE`](../NOTICE) and in
 [`../README.md`](../README.md). **Nothing in this repository was published by
@@ -338,6 +348,13 @@ passes on the first draft as well: it locks the level, it does not prove a
 correction. The same commit made the rule count the slots wired by a C99
 initialiser, and report unwired slots **per table** instead of per file.
 
+**Since then.** QX008 was retired on 2 December 2026 (commit `d5527c2`):
+`RULES.md` now says "QX008 was retired because optional callbacks and standard
+defaults are ordinary code." The rule, its test and the sentence of `RULES.md`
+quoted above left the repository with that commit;
+`git show d5527c2^:tests/test_qx_probe.py` and `git show d5527c2^:RULES.md`
+show them as they were.
+
 ### QX009 — the reply returns more parts than the IOV holds · **ERROR**
 
 **Official source.** `resmgr_attach()`, `resmgr_context_t()`,
@@ -377,6 +394,12 @@ rule was never defective.
 `test_qx010_literal_slot_count`. The first was added by commit
 `9706199` (the rule had no test of its own before) and passes on the first
 draft as well: it locks the behaviour, it does not prove a correction.
+
+**Since then.** On 2 December 2026 (commit `d5527c2`)
+`test_qx010_slot_count_is_macro` was replaced by
+`test_qx010_distinguishes_sdk_macro_from_unknown_macro`: the two SDK macros
+quoted above are now silent, and another unresolved count expression yields
+the INFO finding.
 
 ### QX011 — an automatic dispatch table is never initialised · **WARN**
 
@@ -533,8 +556,10 @@ own bound with `resmgr_open_bind()` is an INFO and not an ERROR (QX004), and
 the command line reports `--help`, an unknown option and a missing file
 without a traceback. The thirteenth test,
 `test_iofunc_ocb_without_gate_stays_error`, passes on both versions: it
-guards the case the rule must keep catching. The current code passes the
-whole file:
+guards the case the rule must keep catching (it was renamed
+`test_iofunc_ocb_without_gate_warns` on 2 December 2026, commit `d5527c2`,
+when the level of QX004 moved from ERROR to WARN). The current code passes
+the whole file:
 
 ```
 Ran 19 tests in 0.717s
@@ -578,20 +603,15 @@ declares in `RULES.md` (each rule has its own "Known limit" section there).
   "no SDK" path is still verified and it stops with an explicit message and
   exit code 2 when `qcc` is missing; it never simulates compiler output. The
   whole proof is in `docs/QNX8-PROOF.md`, and the submission says so in the
-  same words.
-* **The video still shows only the host tool.** The video was recorded on
-  15 November 2026, before the licence arrived: QX-PROBE is a **host** tool
-  that reads C source, and that is what the video shows. The compilation and
-  the run on the target are proved in the repository, not in the video, and
-  the submission says so in the same words.
+  same words. The control example was rewritten in December 2026; the build
+  and target runs of 24–25 November were made on the earlier version.
 * **The AI did not decide what is true about QNX.** It read the official
   pages; the sentences are quoted, the pages are cited, and
   `scripts/verifier-citations.py` re-reads them. Where the documentation and a
   rule disagreed, **the rule gave way** — seven times — and each correction is
   now covered by a test that failed before it.
 * **The AI did not publish anything.** No account was created, no submission
-  was made, no video was uploaded by it. The owner decides and does — and on
-  17 November 2026 the owner published the video.
+  was made, no video was uploaded by it. The owner decides and does.
 * **The AI did not write the facts of this file from memory.** Every commit
   name, file name, test name, quotation and figure here was re-read against
   the files of this repository, and the quotations of the official pages were
@@ -601,6 +621,6 @@ declares in `RULES.md` (each rule has its own "Known limit" section there).
 ---
 
 *QX-PROBE — a static checker for the QNX 8.0 resource-manager protocol.
-Apache-2.0. Written with the assistance of a language model; the only factual
+Apache-2.0. Written with the assistance of a language model; its factual
 sources are the official BlackBerry QNX SDP 8.0 documentation and BlackBerry's
 public reference code.*

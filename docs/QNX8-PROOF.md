@@ -71,7 +71,6 @@ Reference, and the line of `RULES.md` that carries the citation says so.
 | R05 | QX005 — the path mounted by `resmgr_attach()` is relative | resmgr_attach | https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html | RULES.md:188 |
 | R06 | QX006 — no message loop | resmgr_block | https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_block.html | RULES.md:208 |
 | R07 | QX007 — the loop blocks but no handler is called | resmgr_handler | https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_handler.html | RULES.md:249 |
-| R08 | QX008 — an `io_funcs` slot is not wired | resmgr_io_funcs_t | https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_io_funcs_t.html | RULES.md:274 |
 | R09 | QX009 — the reply returns more parts than the IOV holds | resmgr_attach | https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html | RULES.md:292 |
 | R10 | QX010 — the number of slots of `iofunc_func_init()` is a macro | iofunc_func_init | https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_func_init.html | RULES.md:312 |
 | R11 | QX011 — an automatic dispatch table is never initialised | iofunc_func_init | https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_func_init.html | RULES.md:320 |
