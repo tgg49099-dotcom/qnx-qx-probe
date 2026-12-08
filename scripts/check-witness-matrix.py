@@ -4,6 +4,7 @@ The serial capture holds eleven witness runs on QNX 8.0.0.  Case 0 is the
 reference resource manager.  Cases 1 to 10 are the same manager with one
 fault that we seeded ourselves.  The script recounts the verdicts from the
 capture and exits 0 when the matrix is complete, 1 when a condition is missing.
+The "10/10" line is printed only when every condition holds.
 
 This calibrates the on-target witness.  It says nothing about the recall of
 the static analyzer.
@@ -98,10 +99,14 @@ def main(argv=None):
         print(f"{str(name):<20} {state:<20} {seeded}")
     for label, held in conditions:
         print(f"{'OK     ' if held else 'MISSING'}  {label}")
-    print(f"{len(distinct)}/10 seeded faults failed exactly one check each, all different")
+    complete = all(held for _, held in conditions)
+    if complete:
+        print(f"{len(distinct)}/10 seeded faults failed exactly one check each, all different")
+    else:
+        print("matrix incomplete: see the MISSING lines above")
     print("The faults were seeded by us: this calibrates the witness, "
           "not the analyzer's recall.")
-    return 0 if all(held for _, held in conditions) else 1
+    return 0 if complete else 1
 
 
 if __name__ == "__main__":

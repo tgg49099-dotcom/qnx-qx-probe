@@ -50,13 +50,15 @@ python3 -I -B scripts/check-witness-matrix.py
 
 The script reads the capture as bytes, looks for the `8.0.0` banner and the
 `QX_MATRIX_COMPLETE` marker, recounts the verdicts of the eleven cases, prints
-the table and `10/10`, and exits 0. It exits 1 when a condition is missing.
+the table and `10/10`, and exits 0. When a condition is missing it prints
+`matrix incomplete` instead of `10/10` and exits 1.
 To check another capture, pass `--log <path>`.
 
 ## Limits
 
-- The script that drove the eleven boots is not in this repository. What is
-  replayed here is the recount of the archived capture, not the boots.
+- The capture holds one boot of the guest, followed by the eleven cases. The
+  guest script that ran the eleven cases is not in this repository. What is
+  replayed here is the recount of the archived capture, not the runs.
 - One guest, one architecture (x86-64 under QEMU), one reference manager.
 - A fault outside these ten behaviours is outside what this matrix shows.
 - The matrix says nothing about `qx_probe.py`, the static analyzer. Its

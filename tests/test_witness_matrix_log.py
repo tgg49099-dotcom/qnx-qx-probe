@@ -1,4 +1,4 @@
-"""The archived witness fault matrix is checked offline, and tampering is noticed."""
+"""The archived witness fault matrix is checked offline, and an altered verdict is refused."""
 from pathlib import Path
 import subprocess
 import sys
@@ -34,6 +34,8 @@ class WitnessMatrixLogTests(unittest.TestCase):
             result = check("--log", str(copy))
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("MISSING  case 0: 10 PASS", result.stdout)
+        self.assertIn("matrix incomplete", result.stdout)
+        self.assertNotIn("10/10", result.stdout)
 
 
 if __name__ == "__main__":
