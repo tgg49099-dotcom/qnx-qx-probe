@@ -1,61 +1,81 @@
 # QX-PROBE
 
-QX-PROBE flags deviations from the documented QNX 8.0 resource-manager protocol in C before you boot the target.
+![tests](https://github.com/tgg49099-dotcom/qnx-qx-probe/actions/workflows/ci.yml/badge.svg)
 
-## Judge walkthrough
+QX-PROBE is a host-side linter for QNX 8.0 resource managers. It [flagged a missing access check](docs/BENCHMARK.md#4-the-measurement) in QNX's own `rpi-thermal` sample; QNX [merged the fix](https://gitlab.com/qnx/projects/rpi-thermal/-/merge_requests/2) on 3 December 2026, and the `qnx-ports` package [now builds from that commit](https://github.com/qnx-ports/aports/pull/916).
 
-![Held-out QNX 8 target matrix](docs/MATRICE-CIBLE.svg)
+**Why it is hard:** the mistake compiles, links and boots. In our witness, on QNX 8.0.0 under QEMU, a manager without the check [served a read on a descriptor opened write-only](proofs/receipts/2897ddd463587130608456709bd865d1c92b4ea46c9062f1028a6382ff351938/9da5e6834c14c3dadf9d646736dec95f20d1b99d96e5c7c413e9e44a99b6a8f9/0000-QX004.json); with the check, [QNX returns -1, errno 9](proofs/corrected-control/corrected-serial.log).
 
-Run `./demo.sh` from the clone with Python 3.11 for an offline REPLAY. No SDK needed.
+![QX-PROBE prints WARN QX004 for rpi_thermal.c line 465. With the check, a QNX 8.0.0 guest under QEMU refuses a read on a write-only descriptor. Fix merged by QNX on 3 Dec 2026.](docs/hero.svg)
 
-| Claim | Command | Evidence |
-|---|---|---|
-| QX004 read finding on the archived witness | `./demo.sh` | [Receipt and serial archive](proofs/receipts/) |
-| QX004 is the only rule checked on target in the 12-rule matrix | `./demo.sh` | [Archived matrix](bench/target_matrix/results.json) |
-| The two archived x1 receipts and their serial logs match their SHA-256 digests | `./demo.sh` | [Receipt manifest](proofs/judge-receipts.sha256) |
+**[Try it in your browser](https://tgg49099-dotcom.github.io/qnx-qx-probe/)** · [Evidence](EVIDENCE.md) · [Rules](RULES.md) · [Codelab](docs/CODELAB.md)
 
-[Open the browser playground and Receipts tab](docs/index.html) · [Verify the figures](PREUVES.md)
+## Try it in one minute (no SDK)
 
-| Route | Start here |
-|---|---|
-| Local judge page | Run `python3 -B demo/serve.py`, then open [the local judge page](http://127.0.0.1:8765/). |
-| CLI examples | Run `python3 qx_probe.py --demo` for the faulty handler, corrected handler, documentation example and archived serial output. |
-| Live interrupt witness | Run `./demo.sh --live` with QNX SDP 8.0 and QEMU. |
+You need Git, Bash and Python 3.10 or newer ([CI](.github/workflows/ci.yml) runs 3.10 and 3.12). Nothing else to install.
+
+```sh
+git clone https://github.com/tgg49099-dotcom/qnx-qx-probe.git
+cd qnx-qx-probe
+./demo.sh
+python3 -B -m unittest discover -s tests
+```
+
+On Windows, run `python scripts/judge-replay.py` in place of `./demo.sh`: it is the script that `demo.sh` starts.
+
+`./demo.sh` replays archived evidence with [one script](scripts/judge-replay.py) and exits 0. These lines are copied from a real run (`[...]` marks lines left out):
+
+```text
+QX-PROBE offline replay (archived QNX 8.0 evidence; no SDK, no network)
+1. Upstream: line archived from the benchmark run of 14 November 2026 (today the analyzer prints WARN)
+   ERROR QX004 rpi-thermal/rpi_thermal.c:465: resmgr_read() never calls iofunc_read_verify(): ...
+   QNX merged the fix on 3 December 2026: https://gitlab.com/qnx/projects/rpi-thermal/-/merge_requests/2
+[...]
+3. Target verdict (archived receipt): QX004 variant-01.c:39 (generated witness variant), FAIL, x86-64/QEMU
+   Without the check, the QNX 8.0.0 target served a read on a write-only descriptor (value=1, errno=0).
+[...]
+2 receipts verified, 0 tampered
+```
+
+The test command ends with `OK`. [EVIDENCE.md](EVIDENCE.md) traces each figure of the replay to its file and its command.
 
 ## For judges
 
-Historical native a9 result: 11 of 20 initial drafts failed on QNX, then 1 of 20 after revisions. In the archived public-file sample, 0 of 40 files had a false ERROR (95% Wilson interval: 0–8.8%). [Evidence and revisions](PREUVES.md)
-
-| Criterion | Evidence | Repository file |
-|---|---|---|
-| Technological Implementation | Golden, regression and output-format tests run without the SDK. | [.github/workflows/ci.yml](.github/workflows/ci.yml) |
-| Design | The local page puts editable examples and dated target output together. | [demo/index.html](demo/index.html) |
-| Potential Impact | A pinned public corpus shows where the checker finds a missing documented read check. | [docs/BENCHMARK.md](docs/BENCHMARK.md) |
-| Innovation & AI Creativity | The AI-assisted rule review records where corpus evidence overturned initial assumptions. | [docs/AI-ASSISTED-RULES.md](docs/AI-ASSISTED-RULES.md) |
-| Bonus QNX-specific | The serial capture records both interrupt API return values on the x86-64 target. | [Dated serial capture](proofs/target-2026-12/2026-12-01T083932Z-x86_64-serial.log) |
-| Bonus Codelab | A hands-on exercise walks through a resource manager and its diagnostics. | [docs/CODELAB.md](docs/CODELAB.md) |
-
-| Build detail | Configuration |
+| Official criterion | Evidence in this repository |
 |---|---|
-| QNX version | QNX SDP 8.0 and QNX OS 8.0. [Build and target evidence](docs/QNX8-PROOF.md) |
-| Target | QEMU x86-64 using a serial console. [Live demo](demo.sh) |
-| Toolchain | Python standard library for PROBE and `qcc -Vgcc_ntox86_64` for the live witness. [Live demo](demo.sh) |
+| Technological Implementation | [`proofs/`](proofs/): raw serial logs of QNX 8.0.0 guests · [witness fault matrix](docs/WITNESS-MATRIX.md) · [`tests/`](tests/) |
+| Design | browser playground (link above, page in [`docs/index.html`](docs/index.html)) · [pull-request action](action.yml) with [SARIF output](docs/CI.md) · [MCP server](docs/MCP.md) · [codelab](docs/CODELAB.md) |
+| Potential Impact | [the fix merged by QNX](https://gitlab.com/qnx/projects/rpi-thermal/-/merge_requests/2) · [the package update](https://github.com/qnx-ports/aports/pull/916) · [benchmark on public QNX code](docs/BENCHMARK.md) |
+| Innovation & AI Creativity | [AI drafts judged on the target](docs/AI-BENCH.md) · [why they failed](docs/AI-TRAPS.md) · [recorded agent session](docs/mcp-session/README.md) · [MCP tools](docs/MCP.md) · [AI-assisted rule review](docs/AI-ASSISTED-RULES.md) |
+| Bonus: QNX-specific Technologies | [Where QNX is in this repository](#where-qnx-is-in-this-repository) |
+| Bonus: Codelab / Tutorial | [docs/CODELAB.md](docs/CODELAB.md) |
 
-At commit `4ba4fdc`, the `rpi-thermal` read handler omits `iofunc_read_verify()`. QX004 flags this source finding. The [upstream issue](https://gitlab.com/qnx/projects/rpi-thermal/-/issues/1) records it. The [corrected control](proofs/corrected-control/README.md) is a separate QNX 8.0.0 x86-64 QEMU witness. **Update, 3 December 2026.** QNX merged our [fix](https://gitlab.com/qnx/projects/rpi-thermal/-/merge_requests/2) and closed the issue. We compiled the patched driver with qcc; we did not run it on a Raspberry Pi.
+## For AI agents (MCP)
 
-[Rule reference](RULES.md) · [CI and SARIF](docs/CI.md) · [Archived target evidence](proofs/target-2026-12/README.md)
+- [`qx_probe_mcp.py`](qx_probe_mcp.py) is an MCP server over stdio: `python3 -I -B qx_probe_mcp.py --root ./examples` ([docs/MCP.md](docs/MCP.md)).
+- It offers [three read-only tools](docs/MCP.md): `probe_source`, `probe_files` and `explain_rule`.
+- `python3 scripts/mcp-selftest.py` prints each request and each response, then `MCP self-test OK`.
+- A recorded agent session, with the C excerpt before and after: [docs/mcp-session/](docs/mcp-session/README.md).
 
-```console
-$ python3 qx_probe.py tests/fixtures/qnx80_resmgr_qx004_no_gate.c
-WARN  QX004  tests/fixtures/qnx80_resmgr_qx004_no_gate.c:52: qx_read() never calls iofunc_read_verify() directly or through a recognised helper; review access validation
-```
+### AI drafts, judged by the QNX target
 
-The Python CLI also supports `--format json` and `--format sarif`.
+- One model, 20 drafts, judged by `qcc` and then by a QNX 8.0.0 guest: [11 of 20 first drafts failed, and 1 of 20 after repair](docs/AI-BENCH.md).
+- [9 of 9 compile failures share one diagnostic](docs/AI-TRAPS.md); `python3 -I -B bench/ai/traps.py` recounts it offline.
+- What we do not claim: in the archived run, none of the analyzer's 115 findings explained a failure, and the current revision reports nothing on these drafts ([docs/AI-TRAPS.md](docs/AI-TRAPS.md)).
+- The repairs also used compiler and serial diagnostics: the archive cannot attribute the drop to one feedback source ([EVIDENCE.md](EVIDENCE.md)).
 
-## Scope
+## Where QNX is in this repository
 
-PROBE reviews the source text supplied to it. Supply the related translation
-units together. A compiler, linker and target test cover additional behaviour.
+| QNX technology | Source (file:line) | Archived output |
+|---|---|---|
+| Native message passing: `MsgSend()` with `_IO_READ` and `_IO_WRITE` headers | [`witness/checks.c:38`](witness/checks.c#L38), [`:47`](witness/checks.c#L47), [`:55`](witness/checks.c#L55), [`:57`](witness/checks.c#L57) | `PASS read-access (value=-1 errno=9)` and `PASS write-access (value=-1 errno=9)` in the [witness log](proofs/witness/x86_64-serial.log) |
+| Combined messages: `_IO_COMBINE_FLAG` | [`witness/checks.c:142`](witness/checks.c#L142) | `PASS combine-order (value=0 errno=0)` in the [witness log](proofs/witness/x86_64-serial.log) |
+| Extended message types: `_IO_XTYPE_OFFSET` | [`witness/checks.c:97`](witness/checks.c#L97) | `PASS positioned-eof (value=0 errno=0)` in the [witness log](proofs/witness/x86_64-serial.log) |
+| Resource manager: `dispatch_create_channel()`, `iofunc_func_init()`, `resmgr_attach()`, `dispatch_block()` | [`witness/receipt-fixtures/reference.c:115`](witness/receipt-fixtures/reference.c#L115), [`:125`](witness/receipt-fixtures/reference.c#L125), [`:148`](witness/receipt-fixtures/reference.c#L148), [`:160`](witness/receipt-fixtures/reference.c#L160) | `QX_REF_READY 0` in [its serial log](proofs/receipts/34add9e386cfca3524cae0a321723a7abb604cddeeece91ac690a88f8b446164/43893cf694d0d2be9f73c466ea21fed855e0e2fbcabefb88382ecc12f7831580/serial.log) |
+| `iofunc_read_verify()` | [`witness/receipt-fixtures/reference.c:41`](witness/receipt-fixtures/reference.c#L41); rule QX004 at [`qx_probe.py:932`](qx_probe.py#L932) | `"id":"read-access","verdict":"PASS"` with `"value":-1,"errno":9` in [the same serial log](proofs/receipts/34add9e386cfca3524cae0a321723a7abb604cddeeece91ac690a88f8b446164/43893cf694d0d2be9f73c466ea21fed855e0e2fbcabefb88382ecc12f7831580/serial.log) |
+| `InterruptAttach()` against `InterruptAttachThread()` | [`examples/qnx80_interrupt_witness.c:37`](examples/qnx80_interrupt_witness.c#L37), [`:42`](examples/qnx80_interrupt_witness.c#L42) | `InterruptAttach irq=7 ret=-1 errno=22`, then `InterruptAttachThread irq=7 ret=1 errno=0`, in the [interrupt log](proofs/target-2026-12/2026-12-01T083932Z-x86_64-serial.log) |
+| Minimal boot image built with `mkifs` | [`demo.sh:63`](demo.sh#L63), [`scripts/codelab-qemu.sh:62`](scripts/codelab-qemu.sh#L62) | `QNX localhost 8.0.0` in the [codelab log](proofs/codelab/0-serial.log) |
+| `qcc -Vgcc_ntox86_64` and `mkqnximage` | [`demo.sh:40`](demo.sh#L40), [`proofs/gpio-reuse/rejouer.sh:39`](proofs/gpio-reuse/rejouer.sh#L39), [`:55`](proofs/gpio-reuse/rejouer.sh#L55) | `+ qcc -Vgcc_ntox86_64` and `+ mkqnximage --type=qemu --arch=x86_64 --build` in the [build log](proofs/gpio-reuse/rejeu-v3/compilation.brut.log) |
 
 ## The rules
 
@@ -73,161 +93,50 @@ units together. A compiler, linker and target test cover additional behaviour.
 | QX011 | an **automatic** dispatch table is never initialised | WARN | `iofunc_func_init()` |
 | QX020 | review legacy interrupt calls during migration | INFO | [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html) |
 
-QX020 flags a gap between legacy interrupt code and the QNX 8.0 documentation and advises migration to `InterruptAttachThread()`. QNX 8.0 no longer supports interrupt service routines (ISRs). On 30 November 2026, a call to `InterruptAttach()` compiled and linked with QNX SDP 8.0 qcc for aarch64le. [QNX SDP 8.0 migration guide](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/kernel.html)
+Ten checks and one migration advisory (QX020), each with its QNX 8.0 documentation page in [RULES.md](RULES.md). The [on-target matrix](docs/RECEIPT.md) counts 12 rules because it still includes QX008, which was retired.
 
-See the [Raspberry Pi driver capture](media/devpost/gallery-qx020.png) and the [command and raw output](medias/QX020-EVIDENCE.md).
+Run it on your sources with `python3 qx_probe.py src/*.c`. An ERROR gives exit 1, WARN and INFO leave exit 0, and exit 2 is an invocation or input error; `--format json` and `--format sarif` carry the same findings ([docs/CI.md](docs/CI.md)).
 
-**ERROR** means strong evidence of a source contract mismatch and yields
-exit 1. **WARN** asks for review and **INFO** offers advice. Both leave the
-scan at exit 0. Exit 2 reports an invocation or input error.
+## Limits, measured
 
-### Reading the output
+![QX004 on QNX 8.0.0 under QEMU: 3 confirmed, 0 false alarms, 24 correct silences and 1 miss over 28 variants. One of 12 matrix rules has an on-target check.](docs/target-matrix.svg)
 
-Each finding is one line: `LEVEL  CODE  file:line: message`. The messages
-themselves are in English, and so is the summary line:
-
-```console
-RESULT: 0 finding(s), 0 ERROR, 0 WARN, 0 INFO
-```
-
-For a CI chain, `--format json` and `--format sarif` (SARIF 2.1.0, read by
-GitHub code scanning, GitLab and the SARIF viewers of the IDEs) give the
-same findings with the same exit code, each with the line of the source file
-it is about. See **[docs/CI.md](docs/CI.md)**.
-
-### What was corrected in this version
-
-The [rule reference](RULES.md) records changes to the source checks. The [historical 17-file benchmark](docs/BENCHMARK.md) and [later public-file audit](bench/fresh/README.md) describe their datasets and revisions. The [public patch audit](bench/public-recall/observations.json) contained zero labelled defects within the current rules’ scope, so it leaves recall unknown.
-
-## What is in the repository
-
-```
-.gitignore                                   what git ignores (build artefacts, Python caches)
-LICENSE                                      Apache-2.0, the full text
-NOTICE                                       attribution of the third-party code and the AI notice
-PROGRESSION.md                               the map of this repository, and the dated log of its progress
-README.md                                    this file
-RULES.md                                     each rule + its official QNX 8.0 source
-pyproject.toml                               optional packaging: `pip install .` gives the `qx-probe` command
-qx_probe.py                                  the linter (one file, no dependency)
-docs/AI-ASSISTED-RULES.md                    historical notes on AI-assisted rule development
-docs/BENCHMARK.md                            the benchmark: QX-PROBE on 17 real QNX resource managers
-docs/CI.md                                   JSON and SARIF output, and a GitHub Actions example
-docs/CODELAB.md                              the hands-on tutorial (Python replay or QNX 8.0 in QEMU)
-docs/QNX8-PROOF.md                          the QNX 8.0 proof, line by line: the claim, the exact command, the real output, the file that carries it
-docs/README.md                               what the files under docs/ are
-docs/SUBMISSION-EN.md                        the DevPost submission text, field by field
-docs/YOUTUBE-VIDEO.md                        the YouTube upload package (title, description, file, thumbnail, steps)
-examples/blackberry_eventfd_mgr.c            BlackBerry's public resource manager (Apache-2.0)
-examples/qnx80_resmgr_minimal.c              canonical resource manager (written for this repository)
-examples/qnx80_resmgr_official_example.c     an example based on the QNX 8.0 documentation
-examples/qnx80_resmgr_readonly.c             read-only, mounted outside /dev/
-examples/qnx80_resmgr_relative_path.c        triggers exactly one QX005 warning
-examples/qnx80_interrupt_migration.c          triggers one QX020 migration advisory
-examples/sys/eventfd.h                       the header of the example above (Apache-2.0)
-media/qx-demo-thumbnail.png                  the thumbnail of the video (PNG, 1280x720)
-media/qx-probe-validation.mp4             demonstration video
-scripts/benchmark-corpus.py                  runs the linter on a pinned corpus of 17 real QNX resource managers
-scripts/build_qcc.sh                         QNX 8.0 build (requires the SDP 8.0)
-scripts/check_qnx_elf.py                     reads the ELF header: is a built file really a QNX 8.0 executable?
-scripts/qnx8-proof.sh                        the QNX 8.0 proof in one command: build, ELF check and linter
-scripts/run_tests.sh                         runs the test suite
-tests/fixtures/qnx80_resmgr_qx004_no_gate.c  the sabotaged file used by the tests and the video
-tests/test_qx_probe.py                       protocol and migration checks
-tests/test_output_formats.py                 line numbers, JSON and SARIF output, no QX003 on NULL
-tests/test_build_qcc.py                      the qcc variant and target of scripts/build_qcc.sh (fake qcc)
-tests/test_robustness.py                     20 variants of the official example in ordinary C styles (#if 0, '}' literal, gate two helpers deep, = &handler, table pointer, set-up function, gate macro, delegation to iofunc_*_default())
-tests/test_qnx_target.py                     ELF validation and SDP environment setup
-tests/test_multifile.py                      a resource manager split over several files read as one program, the command line (--help, unknown option, missing file) without a traceback
-video/SCENARIO.md                            the video demonstration scenario
-```
-
-## The hands-on codelab
-
-[Build a resource manager and change it seven ways](docs/CODELAB.md).
-Replay the recorded QNX SDP 8.0 evidence with Python or run the same
-cases live under QEMU with the SDK.
-
-## Run the tests
-
-```console
-$ bash scripts/run_tests.sh
-```
-
-The suite checks both sides of the contract: valid cases must produce **no**
-actionable finding, and broken cases must produce the expected finding. A
-rule that was simply deleted proves nothing.
-
-CI runs the suite on Linux, macOS and Windows with Python 3.10 and 3.12.
+- **Recall on real drivers is unknown.** One rule of 12 (QX004) has an on-target check, and over the whole matrix the preset threshold was not met ([EVIDENCE.md](EVIDENCE.md)).
+- **QEMU x86-64 only, no physical board.** The corrected read comes from our control handler; the Raspberry Pi driver itself was outside that run ([proofs/corrected-control/](proofs/corrected-control/README.md)).
+- **One defect the tool did not see.** QX-PROBE reports 0 findings on a QNX GPIO client library whose second setup and cleanup cycle fails in one process. The defect was found by source review, then measured under QEMU ([proofs/gpio-reuse/](proofs/gpio-reuse/README.md)).
+- **False positives.** An earlier version raised 9 false positives in 5 files of the 17-file benchmark; each fix has a test ([docs/BENCHMARK.md](docs/BENCHMARK.md#6-the-false-positives-the-benchmark-found-and-the-fixes)).
+- **The benchmark replays only in part.** On 8 December 2026 one third-party repository was no longer public: 14 of 17 files can still be fetched, and the script then prints `VERDICT: NOT CHECKED` ([docs/BENCHMARK.md](docs/BENCHMARK.md#3-the-method)). The run of 14 November 2026 is [archived](tests/fixtures/benchmark/benchmark-output-20261114.txt).
 
 ## Build for QNX 8.0
 
-```console
-$ bash scripts/build_qcc.sh
+`bash scripts/build_qcc.sh` needs the QNX SDP 8.0. Without `qcc` it [stops with exit code 2](scripts/build_qcc.sh) and simulates nothing. What was built and run for each example, and on which date, is in [docs/QNX8-PROOF.md](docs/QNX8-PROOF.md).
+
+## Run the tests
+
+```sh
+python3 -B -m unittest discover -s tests   # the suite CI runs
+bash scripts/run_tests.sh                  # the examples, then the test files one by one
 ```
 
-This script uses `qcc` from the SDP 8.0, so it is **not runnable without the
-SDK**. It stops with an explicit message if `qcc` is absent, and it never
-invents a compiler output.
+[CI](.github/workflows/ci.yml) runs the suite on Linux, macOS and Windows with Python 3.10 and 3.12.
 
-**The compilation is MEASURED.** The SDP 8.0 was installed on 24 November
-2026 (the free non-commercial *QNX Everywhere* licence): the three examples
-compile with the real `qcc -Vgcc_ntox86_64`, and the binaries are read back
-as QNX 8.0 ELF executables.  Before that licence existed, this repository
-said so everywhere — and it still says it, in the block below, on every
-machine: **no compiler output is ever simulated.**
+## What is in the repository
 
-**One command:**
-
-```console
-$ bash scripts/qnx8-proof.sh
+```text
+qx_probe.py, qx_prove.py    the linter (one file, standard library) and the receipt replay
+qx_probe_mcp.py             the MCP server
+RULES.md, EVIDENCE.md       each rule with its QNX 8.0 source; each figure with its command
+docs/                       benchmark, AI pages, codelab, CI, MCP, QNX 8.0 proof, playground
+examples/, witness/         C examples; the on-target witness and its reference manager
+proofs/, bench/             raw serial logs and receipts; corpora, AI drafts, target matrix
+scripts/, tests/            replay, build and check scripts; the test suite and its fixtures
+demo.sh, demo/, action.yml  offline replay, local page, pull-request action
 ```
-
-The script loads the SDP environment, builds the three examples, checks their ELF
-headers and runs the linter. The separate target measurement from 25 November
-2026 is recorded in [the QNX 8.0 proof](docs/QNX8-PROOF.md).
-
-## Why this tool counts as QNX 8.0 evidence
-
-The [official rules](https://qnx.devpost.com/rules) accept host-based tools with evidence of a meaningful connection to QNX 8.0. QX-PROBE runs on the host. Its QNX build and guest evidence concern the C examples and witness.
-
-* **ten protocol checks and the QX020 migration advisory** — one line each in the table above, every one of them
-  backed by an official BlackBerry QNX SDP 8.0 documentation page, with the
-  quotation and the URL in **[RULES.md](RULES.md)**;
-* **the benchmark on public QNX 8.0 code** — the linter is run on **17 real
-  resource managers**, **seven of them published by QNX or BlackBerry
-  themselves**, every file pinned to the exact commit that was read, with
-  historical findings recorded on earlier revisions (see
-  **[docs/BENCHMARK.md](docs/BENCHMARK.md)**);
-* **the QNX connection in the rules themselves** — they are not about generic
-  C, they are about the QNX 8.0 resource-manager protocol
-  (`resmgr_attach()`, `iofunc_read_verify()`, `iofunc_func_init()`,
-  `_RESMGR_NPARTS()`), and the code they analyse includes QNX resource-manager
-  code (`examples/`, and the seventeen files of the benchmark).
-
-What this repository claims, and measures: the **compilation** of the three
-examples with the real `qcc -Vgcc_ntox86_64` of the SDP 8.0 (**24 November
-2026**), and their **run on a live QNX 8.0 target** — the QEMU image of the
-SDP 8.0 — where each resource manager attached its path in the QNX pathname
-space (**25 November 2026**).  Both are proved, command by command, in
-**[docs/QNX8-PROOF.md](docs/QNX8-PROOF.md)**.  `scripts/build_qcc.sh`
-stops with an explicit message and the exit code 2 when `qcc` is absent, and
-**no compiler output is simulated anywhere in this repository**.
-
-## The demonstration video
-
-The [local video](media/qx-probe-validation.mp4) shows the CLI severity
-contract, the [corrected QEMU control](proofs/corrected-control/README.md)
-and the [frozen draw of public files](bench/fresh/README.md).
-The [shot plan](video/SCENARIO.md) identifies the evidence shown.
 
 ## Licence
 
-QX-PROBE code: Apache-2.0 (see `LICENSE`).
-The example `examples/blackberry_eventfd_mgr.c` and the header
-`examples/sys/eventfd.h` come from BlackBerry's public `shim-demo`
-repository and are under Apache-2.0; the full licence header is kept at the
-top of each file and the notice is in `NOTICE`.
+Apache-2.0 ([LICENSE](LICENSE)). Third-party files and the note on the QNX documentation are listed in [NOTICE](NOTICE).
 
-AI assistance: this project was written with the assistance of a language
-model. The rule reference and evidence files identify the sources used.
+AI assistance: this project was written with the assistance of AI language models ([NOTICE](NOTICE), [who wrote what](docs/AI-ASSISTED-RULES.md#0-who-wrote-what)).
+
+QNX is a trademark of BlackBerry Limited; QX-PROBE is not affiliated with BlackBerry.

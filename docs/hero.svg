@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="384" viewBox="0 0 840 384" role="img" aria-labelledby="t d">
+<title id="t">QX-PROBE flags a read handler that never calls iofunc_read_verify(); with the check, a QNX 8.0.0 guest refuses a read on a write-only descriptor; fix merged by QNX on 3 Dec 2026</title>
+<desc id="d">Left: the WARN QX004 line printed by QX-PROBE for rpi_thermal.c line 465. Right: two lines of the serial log of our corrected control handler on QNX 8.0.0 under x86-64 QEMU: O_RDONLY read=5 errno=0, then O_WRONLY read=-1 errno=9. The control handler is not the Raspberry Pi driver.</desc>
+<rect width="840" height="384" fill="#101c2b" rx="18"/>
+<g fill="#f3f6fb" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="24" y="46" font-size="24" font-weight="700">One missing call: iofunc_read_verify()</text>
+<rect x="24" y="66" width="412" height="218" rx="10" fill="#0b1522" stroke="#3a4a60"/>
+<rect x="452" y="66" width="364" height="218" rx="10" fill="#0b1522" stroke="#3a4a60"/>
+<text x="42" y="96" font-size="15" font-weight="700" fill="#f4b184">Host · what QX-PROBE prints</text>
+<text x="470" y="96" font-size="15" font-weight="700" fill="#95e1cc">Target · QNX 8.0.0 on x86-64 QEMU</text>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono', monospace" font-size="14">
+<text x="42" y="128"><tspan fill="#f4b184" font-weight="700">WARN QX004</tspan> rpi-thermal/rpi_thermal.c:465:</text>
+<text x="42" y="150">resmgr_read() never calls</text>
+<text x="42" y="172">iofunc_read_verify() directly or through</text>
+<text x="42" y="194">a recognised helper;</text>
+<text x="42" y="216">review access validation</text>
+<text x="470" y="128">O_RDONLY open=ok read=5 errno=0</text>
+<text x="470" y="150">O_WRONLY open=ok <tspan fill="#95e1cc" font-weight="700">read=-1 errno=9</tspan></text>
+</g>
+<g font-size="13" fill="#b9c6d8">
+<text x="42" y="248">QNX's rpi-thermal sample at commit 4ba4fdc,</text>
+<text x="42" y="266">read on the host by today's analyzer. No SDK.</text>
+<text x="470" y="186">With the check in place, a read on a</text>
+<text x="470" y="204">write-only descriptor is refused (errno 9, EBADF).</text>
+<text x="470" y="248">Serial log of our corrected control handler,</text>
+<text x="470" y="266">not the Raspberry Pi driver itself.</text>
+</g>
+<rect x="24" y="302" width="792" height="58" rx="10" fill="#95e1cc"/>
+<text x="420" y="340" font-size="26" font-weight="700" fill="#101c2b" text-anchor="middle">Fix merged by QNX · 3 Dec 2026</text>
+</g>
+</svg>
