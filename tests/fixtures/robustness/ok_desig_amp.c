@@ -17,7 +17,7 @@
 /* ROBUSTNESS VARIANT (v6): C99 designated initialiser with an address-of operator (.read = &my_io_read). */
 
 /*
- * qnx80_resmgr_official_example.c
+ * ok_desig_amp.c
  *
  * Analyzer test input written for QX-PROBE; it reuses the names of the snippet below.
  *
@@ -33,12 +33,12 @@
  *
  * This file exercises two things the checker ignored before cycle 156:
  *   1. the table name: here "my_io_functions", not "io_funcs";
- *   2. the member name: here "io_read", written as in the official example,
- *      while the resmgr_io_funcs_t() structure declares "read".
+ *   2. the member name: the snippet writes "io_read"; this variant writes "read",
+ *      as the resmgr_io_funcs_t() structure declares.
  *
  * What the checker reports on this file: NOTHING.  No actionable finding
- * (0 ERROR, 0 WARN).  Host-side test input only: the '.io_read' spelling follows
- * the documentation snippet; qcc of SDP 8.0 expects the member 'read'.
+ * (0 ERROR, 0 WARN).  Host-side test input only: this variant writes 'read',
+ * the member qcc of SDP 8.0 expects.
  *
  * Official QNX SDP 8.0 sources:
  *   iofunc_func_init()   https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_func_init.html
@@ -91,7 +91,7 @@ int main(void)
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &my_connect_functions,
                      _RESMGR_IO_NFUNCS, &my_io_functions);
 
-    /* ... then the override, written as in the official example. */
+    /* ... and the override is the designated initialiser of the table above. */
 
     iofunc_attr_init(&attr, S_IFNAM | 0666, 0, 0);
 

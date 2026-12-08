@@ -17,7 +17,7 @@
 /* ROBUSTNESS VARIANT (v6): another structure with a 'read' member is filled through a pointer: it is not a dispatch table. */
 
 /*
- * qnx80_resmgr_official_example.c
+ * ok_other_struct_arrow.c
  *
  * Analyzer test input written for QX-PROBE; it reuses the names of the snippet below.
  *
@@ -33,7 +33,7 @@
  *
  * This file exercises two things the checker ignored before cycle 156:
  *   1. the table name: here "my_io_functions", not "io_funcs";
- *   2. the member name: here "io_read", written as in the official example,
+ *   2. the member name: here "io_read", written as in the documentation snippet,
  *      while the resmgr_io_funcs_t() structure declares "read".
  *
  * What the checker reports on this file: NOTHING.  No actionable finding
@@ -94,7 +94,7 @@ int main(void)
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &my_connect_functions,
                      _RESMGR_IO_NFUNCS, &my_io_functions);
 
-    /* ... then the override, written as in the official example. */
+    /* ... then the override, written as in the documentation snippet. */
     my_io_functions.io_read = &my_io_read;
     struct log_ops *lo = &ops_store;
     lo->read = log_read;

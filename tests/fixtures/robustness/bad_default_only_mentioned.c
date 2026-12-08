@@ -15,7 +15,7 @@
  */
 
 /*
- * qnx80_resmgr_official_example.c
+ * bad_default_only_mentioned.c
  *
  * Analyzer test input written for QX-PROBE; it reuses the names of the snippet below.
  *
@@ -31,11 +31,11 @@
  *
  * This file exercises two things the checker ignored before cycle 156:
  *   1. the table name: here "my_io_functions", not "io_funcs";
- *   2. the member name: here "io_read", written as in the official example,
+ *   2. the member name: here "io_read", written as in the documentation snippet,
  *      while the resmgr_io_funcs_t() structure declares "read".
  *
- * What the checker reports on this file: NOTHING.  No actionable finding
- * (0 ERROR, 0 WARN).  Host-side test input only: the '.io_read' spelling follows
+ * What the checker reports on this file: one WARN QX004 (the access gate is
+ * missing).  Host-side test input only: the '.io_read' spelling follows
  * the documentation snippet; qcc of SDP 8.0 expects the member 'read'.
  *
  * Official QNX SDP 8.0 sources:
@@ -89,7 +89,7 @@ int main(void)
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &my_connect_functions,
                      _RESMGR_IO_NFUNCS, &my_io_functions);
 
-    /* ... then the override, written as in the official example. */
+    /* ... then the override, written as in the documentation snippet. */
     my_io_functions.io_read = my_io_read;
 
     iofunc_attr_init(&attr, S_IFNAM | 0666, 0, 0);
