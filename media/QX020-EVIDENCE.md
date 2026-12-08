@@ -25,5 +25,5 @@ The screenshots used headless Chromium 159.0.8154.6 with `--no-sandbox`. Regular
 | File | Dimensions | SHA-256 |
 |---|---:|---|
 | [Raw output](QX020.txt) | — | `aa40cf85d2ae2d9cadb95ee29610ba2177e779693029fe4c60d22c9bb63ad243` |
-| [Devpost gallery](../media/devpost/gallery-qx020.png) | 1698 × 1132 | `b534af271088b6a383f7f85d25f88f67ecad209e364a8c1c5236e7eab188165f` |
-| [Shot C-P5](../media/qx020-c-p5.png) | 1920 × 1080 | `3944449430654398d77c29845fac7159ad1a5ead6b45d1be43216bb32f498ebd` |
+| [Devpost gallery](devpost/gallery-qx020.png) | 1698 × 1132 | `b534af271088b6a383f7f85d25f88f67ecad209e364a8c1c5236e7eab188165f` |
+| [Shot C-P5](qx020-c-p5.png) | 1920 × 1080 | `3944449430654398d77c29845fac7159ad1a5ead6b45d1be43216bb32f498ebd` |

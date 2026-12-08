@@ -86,6 +86,11 @@ documentation, not to guess the version of the file.
 $ python3 -I scripts/benchmark-corpus.py
 ```
 
+On 8 December 2026 one third-party repository was no longer public; 14 of
+17 files can still be fetched and the script then prints
+`VERDICT: NOT CHECKED`. The run of 14 November 2026 is archived in
+[`tests/fixtures/benchmark/benchmark-output-20261114.txt`](../tests/fixtures/benchmark/benchmark-output-20261114.txt).
+
 The script does, for each entry:
 
 1. `git init` in a **temporary directory** (or in `--cache`), then
@@ -154,6 +159,11 @@ devu-uvc/uvc_rm.c                                                       3 findin
 VERDICT: 17/17 FILES ANALYSED, 1 ERROR IN TOTAL
 ```
 <!-- /BENCH:CONSOLE -->
+
+On 8 December 2026 one third-party repository was no longer public; 14 of
+17 files can still be fetched and the script then prints
+`VERDICT: NOT CHECKED`. The run of 14 November 2026 is archived in
+[`tests/fixtures/benchmark/benchmark-output-20261114.txt`](../tests/fixtures/benchmark/benchmark-output-20261114.txt).
 
 ---
 
@@ -359,6 +369,11 @@ $ cd qnx-qx-probe
 $ python3 -I scripts/benchmark-corpus.py
 ```
 
+On 8 December 2026 one third-party repository was no longer public; 14 of
+17 files can still be fetched and the script then prints
+`VERDICT: NOT CHECKED`. The run of 14 November 2026 is archived in
+[`tests/fixtures/benchmark/benchmark-output-20261114.txt`](../tests/fixtures/benchmark/benchmark-output-20261114.txt).
+
 The script needs `git` and the network. It writes nothing in the
 repository. With `--json` the same result is produced in machine-readable
 form; with `--only <project>` a single entry of the corpus is measured.
@@ -480,26 +495,26 @@ group. Exit codes 0 and 1 are completed runs and code 2 is a failed
 invocation. [Codex review](../bench/corpus/REVIEW-codex.md) records each
 initial alert and the official reference it was checked against.
 
-## 12. Seconde lecture b2 et recensement de QNX Ports (1er décembre 2026)
+## 12. Second reading (b2) and QNX Ports inventory (1 December 2026)
 
-La première passe b1 contenait 15 alertes distinctes. Les 15 ont été relues
-dans un ordre tiré sans remise (graine `20261201`) avec les étiquettes
-individuelles masquées. Les totaux et les familles de cas avaient déjà été
-lus dans le bilan b1, ce qui limite l’aveugle. La comparaison donne un
-accord brut de 15/15, avec 2 vraies, 13 fausses et 0 indéterminée dans
-chaque lecture. Les indéterminées restent dans le dénominateur. Les
-13 alertes QX006 partagent le même contexte de dispatch. Aucune
-vérification sur cible pendant b2 ni aucun signalement.
+Pass b1 held 15 distinct alerts. All 15 were read again in an
+order drawn without replacement (seed `20261201`), with the individual
+labels hidden. The totals and the families of cases had already been read
+in the b1 summary, which limits the blinding. The comparison gives a raw
+agreement of 15/15, with 2 true, 13 false and 0 undetermined in each
+reading. Undetermined alerts stay in the denominator. The 13 QX006 alerts
+share the same dispatch context. No check on a target was made during b2,
+and nothing was reported upstream.
 
-[Inventaire QNX Ports](../bench/corpus/QNX-PORTS.tsv) consigne les branches,
-les commits, le mode de lecture, le nombre de fichiers parcourus et les
-chemins contenant les appels recherchés.
-Les 238 dépôts supplémentaires portent le recensement à 247/247 branches
-par défaut de la liste b1. B2 a parcouru 254 941 fichiers C et C++ avec
-le filtre textuel `resmgr_attach(` ou `iofunc_func_init(`.
-`epoll-mgr.c`, trouvé en b1, reste la seule correspondance recensée.
-Le périmètre des archives dépend des règles d’export et exclut le
-contenu des sous-modules.
+[QNX Ports inventory](../bench/corpus/QNX-PORTS.tsv) records the branches,
+the commits, the reading mode, the number of files walked and the paths
+that contain the calls searched for.
+The 238 additional repositories bring the inventory to 247/247 default
+branches of the b1 list. B2 walked 254,941 C and C++ files with the text
+filter `resmgr_attach(` or `iofunc_func_init(`.
+`epoll-mgr.c`, found in b1, remains the single match recorded.
+The scope of the archives depends on the export rules and excludes the
+content of submodules.
 
 ## Public-file validation, 2 December 2026
 
