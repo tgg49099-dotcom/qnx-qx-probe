@@ -15,33 +15,38 @@
  */
 
 /*
- * qnx80_resmgr_official_example.c
+ * qnx80_resmgr_official_example.c -- control example (no expected finding)
  *
- * The OFFICIAL EXAMPLE of the QNX SDP 8.0 documentation, made to compile.
+ * Provenance.  This file was written from scratch for QX-PROBE in December
+ * 2026.  It contains no code copied from the QNX documentation.  It replaces
+ * an earlier file that adapted the example of the iofunc_func_init() page;
+ * the file name is kept so that existing links and scripts keep working.
  *
- * Source: iofunc_func_init() — "Fill a connect and I/O function table with the
- * POSIX-layer defaults".  The page overrides the read handler with:
+ * What it shows.  The QNX SDP 8.0 reference pages describe, in words, one
+ * way to build the dispatch tables of a resource manager: fill them with
+ * the POSIX-layer defaults (iofunc_func_init()), then replace the handlers
+ * you need.  This program follows that pattern with its own names:
  *
- *     my_io_functions.io_read = my_io_read;
+ *   - the I/O table is called "sample_io", not "io_funcs": the checker must
+ *     find a dispatch table whatever its name (rule QX001);
+ *   - only the read handler is replaced, through the member ".read" that
+ *     <sys/resmgr.h> of the SDP 8.0 declares;
+ *   - the read handler starts with the iofunc_read_verify() gate (QX004);
+ *   - the mount point is absolute (QX005) and the program has a message
+ *     loop that calls the handlers (QX006, QX007).
  *
- * The real qcc of the SDP 8.0 (gcc_ntox86_64, 24 November 2026) REJECTS that
- * line: "'resmgr_io_funcs_t' {aka 'struct _resmgr_io_funcs'} has no member
- * named 'io_read'; did you mean 'read'?".  <sys/resmgr.h> of the SDP 8.0
- * declares the member "read".  This file therefore writes ".read": it is
- * the documentation's example, with the one change the compiler requires.
+ * What the checker reports on this file: nothing actionable (0 ERROR,
+ * 0 WARN).  This version uses the same QNX calls as the earlier file, which
+ * built with qcc -Vgcc_ntox86_64 -Werror on 24 November 2026; this exact
+ * version has not been rebuilt with qcc.
  *
- * This file exercises one thing the checker ignored before cycle 156:
- *   the table name: here "my_io_functions", not "io_funcs".
- *
- * What the checker reports on this file: NOTHING.  No actionable finding
- * (0 ERROR, 0 WARN), and qcc -Vgcc_ntox86_64 -Werror builds it.
- *
- * Official QNX SDP 8.0 sources:
+ * QNX SDP 8.0 reference pages (BlackBerry; not part of this repository):
  *   iofunc_func_init()   https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_func_init.html
  *   resmgr_io_funcs_t()  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_io_funcs_t.html
  *   iofunc_read_verify() https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_read_verify.html
- *   <sys/resmgr.h>       the header of the SDP 8.0 (target/qnx/usr/include)
  *
+ * QNX is a trademark of BlackBerry Limited.  QX-PROBE is not affiliated with
+ * or endorsed by BlackBerry.
  */
 
 #include <stdio.h>
@@ -51,63 +56,68 @@
 #include <sys/dispatch.h>
 #include <sys/resmgr.h>
 
-static resmgr_connect_funcs_t my_connect_functions;
-static resmgr_io_funcs_t my_io_functions;
-static iofunc_attr_t attr;
+static resmgr_connect_funcs_t sample_connect;
+static resmgr_io_funcs_t      sample_io;
+static iofunc_attr_t          sample_attr;
 
-static int my_io_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
+/* Every read returns the same status byte. */
+static char sample_status = '1';
+
+static int sample_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
 {
-    int status;
-    char value = 'x';
+    int rc = iofunc_read_verify(ctp, msg, ocb, NULL);
 
-    /* The access gate: mandatory for every read handler. */
-    if ((status = iofunc_read_verify(ctp, msg, ocb, NULL)) != EOK)
-        return status;
+    if (rc != EOK) {
+        return rc;          /* access refused: reply with the error */
+    }
 
     _IO_SET_READ_NBYTES(ctp, 1);
-    SETIOV(ctp->iov, &value, 1);
+    SETIOV(ctp->iov, &sample_status, 1);
     return _RESMGR_NPARTS(1);
+}
+
+static int fail(const char *what)
+{
+    fprintf(stderr, "qx-probe-sample: %s failed\n", what);
+    return EXIT_FAILURE;
 }
 
 int main(void)
 {
+    resmgr_attr_t       rattr;
     dispatch_t         *dpp;
     dispatch_context_t *ctp;
-    resmgr_attr_t       resmgr_attr;
-    int                 id;
+
+    iofunc_attr_init(&sample_attr, S_IFNAM | 0666, 0, 0);
+
+    /* Defaults first, then the one handler this program provides. */
+    iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &sample_connect,
+                     _RESMGR_IO_NFUNCS, &sample_io);
+    sample_io.read = sample_read;
 
     dpp = dispatch_create();
     if (dpp == NULL) {
-        fprintf(stderr, "qx-probe-official: unable to create dispatch handle\n");
-        return EXIT_FAILURE;
+        return fail("dispatch_create");
     }
 
-    memset(&resmgr_attr, 0, sizeof resmgr_attr);
-    resmgr_attr.nparts_max  = 1;
+    memset(&rattr, 0, sizeof rattr);
+    rattr.nparts_max = 1;   /* sample_read replies with one part */
 
-    /* The POSIX defaults ... */
-    iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &my_connect_functions,
-                     _RESMGR_IO_NFUNCS, &my_io_functions);
-
-    /* ... then the override (".read": the member declared by QNX 8.0). */
-    my_io_functions.read = my_io_read;
-
-    iofunc_attr_init(&attr, S_IFNAM | 0666, 0, 0);
-
-    id = resmgr_attach(dpp, &resmgr_attr, "/dev/qxprobe-official",
-                       _FTYPE_ANY, 0, &my_connect_functions, &my_io_functions, &attr);
-    if (id == -1) {
-        fprintf(stderr, "qx-probe-official: unable to attach name\n");
-        return EXIT_FAILURE;
+    if (resmgr_attach(dpp, &rattr, "/dev/qxprobe-official", _FTYPE_ANY, 0,
+                      &sample_connect, &sample_io, &sample_attr) == -1) {
+        return fail("resmgr_attach");
     }
 
     ctp = dispatch_context_alloc(dpp);
-    while (1) {
-        if ((ctp = dispatch_block(ctp)) == NULL) {
-            fprintf(stderr, "qx-probe-official: block error\n");
-            return EXIT_FAILURE;
+    if (ctp == NULL) {
+        return fail("dispatch_context_alloc");
+    }
+
+    for (;;) {
+        ctp = dispatch_block(ctp);
+        if (ctp == NULL) {
+            return fail("dispatch_block");
         }
         dispatch_handler(ctp);
     }
-    return EXIT_SUCCESS;
 }

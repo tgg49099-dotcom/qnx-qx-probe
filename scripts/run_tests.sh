@@ -10,7 +10,7 @@ echo "=============================================================="
 echo "QX-PROBE — test suite"
 echo "=============================================================="
 echo
-echo "--- 1. the reference code published by BlackBerry must pass with no error and no warning ---"
+echo "--- 1. the BlackBerry reference file and our control examples must pass with no error and no warning ---"
 for f in examples/blackberry_eventfd_mgr.c examples/qnx80_resmgr_minimal.c \
          examples/qnx80_resmgr_readonly.c examples/qnx80_resmgr_official_example.c; do
   out=$(python3 -I -B qx_probe.py "$f")
@@ -52,7 +52,7 @@ python3 -I -B tests/test_output_formats.py
 rc4=$?
 [ "$rc" -eq 0 ] && rc=$rc4
 echo
-echo "--- 5. the QNX 8.0 build script, with a fake qcc (the real build stays NOT MEASURED) ---"
+echo "--- 5. the QNX 8.0 build script, with a fake qcc ---"
 python3 -I -B tests/test_build_qcc.py
 rc5=$?
 [ "$rc" -eq 0 ] && rc=$rc5

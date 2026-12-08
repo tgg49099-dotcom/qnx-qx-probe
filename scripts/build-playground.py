@@ -13,7 +13,7 @@ import qx_probe
 
 EXAMPLES = (
     ("Faulty handler", qx_probe.DEMO_CASES[0][1]),
-    ("Official example", qx_probe.DEMO_CASES[2][1]),
+    ("Control example", qx_probe.DEMO_CASES[2][1]),
     ("Case to fix", "examples/qnx80_resmgr_relative_path.c"),
 )
 LIB = "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/"

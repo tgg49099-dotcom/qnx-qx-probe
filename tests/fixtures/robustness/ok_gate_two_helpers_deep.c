@@ -17,7 +17,7 @@
 /*
  * qnx80_resmgr_official_example.c
  *
- * The OFFICIAL EXAMPLE of the QNX SDP 8.0 documentation, reproduced here.
+ * Analyzer test input written for QX-PROBE; it reuses the names of the snippet below.
  *
  * Source: iofunc_func_init() — "Fill a connect and I/O function table with the
  * POSIX-layer defaults":
@@ -35,8 +35,8 @@
  *      while the resmgr_io_funcs_t() structure declares "read".
  *
  * What the checker reports on this file: NOTHING.  No actionable finding
- * (0 ERROR, 0 WARN) — this is valid QNX 8.0 code, taken from the
- * documentation.
+ * (0 ERROR, 0 WARN).  Host-side test input only: the '.io_read' spelling follows
+ * the documentation snippet; qcc of SDP 8.0 expects the member 'read'.
  *
  * Official QNX SDP 8.0 sources:
  *   iofunc_func_init()   https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_func_init.html

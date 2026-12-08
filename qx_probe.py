@@ -1140,7 +1140,7 @@ def analyse_sources(sources: list[tuple[str, str]]) -> list[Finding]:
 DEMO_CASES = (
     ("Faulty resource manager", "tests/fixtures/qnx80_resmgr_qx004_no_gate.c"),
     ("Corrected resource manager", "examples/qnx80_resmgr_minimal.c"),
-    ("Official documentation example", "examples/qnx80_resmgr_official_example.c"),
+    ("Control example", "examples/qnx80_resmgr_official_example.c"),
 )
 
 

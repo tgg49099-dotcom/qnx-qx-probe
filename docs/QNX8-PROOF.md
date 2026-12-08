@@ -5,7 +5,7 @@ The evidence below covers the host checks, the SDK build and the dated QNX targe
 ## What is proved here, and what is not
 
 * **PROVED, and replayable today:** the linter runs on QNX 8.0 code -- on the
-  official example of the QNX 8.0 documentation, and on 17 real QNX resource
+  control example written after the QNX 8.0 documentation, and on 17 real QNX resource
   managers written by other people, seven of them published by QNX or
   BlackBerry themselves.  The corpus is pinned to a commit: the result does not
   depend on what those repositories look like today.
@@ -27,6 +27,8 @@ The evidence below covers the host checks, the SDK build and the dated QNX targe
   SDP 8.0, built by `mkqnximage`), started there, and each resource manager
   **attached its path** in the QNX pathname space (`/dev/qxprobe-demo`,
   `/var/run/qxprobe-status`, `/dev/qxprobe-official`).
+
+The control example was rewritten in December 2026; the build and target runs of 24–25 November were made on the earlier version.
 
 Reproduce the host checks with `bash scripts/run_tests.sh`. With SDP 8.0
 installed, reproduce the build and ELF checks with `bash scripts/qnx8-proof.sh`.
@@ -81,7 +83,6 @@ The terminal commands shown are from the dated captures.
 | ID | the image | the command that produced it | the sha256 of the image | what it shows |
 |---|---|---|---|---|
 | C01 | media/qx-proof-1-real-corpus.png | python3 -I scripts/benchmark-corpus.py | 697e70ad1033c3dca9b96b059c1be38fa3cc5b36448821d8e5b80c89de8fb888 | the linter on 17 real QNX resource managers, one real defect found |
-| C02 | media/qx-proof-2-official-example.png | python3 -I qx_probe.py examples/qnx80_resmgr_official_example.c | 2ff69e0aaa73cede483a9e360938adc8d7f46df11b74e528c29de7a6ea325320 | the official example of the QNX 8.0 documentation: 0 ERROR, 0 WARN |
 | C04 | media/qx-proof-4-qnx8-target.png | Archived target run, 25 November 2026 | b6eaf765b4febbb6c6696d7b16655eba26bad7ff13b9ac726d589c023585754e | the three binaries built by the real qcc ran on a live QNX 8.0 target: each resource manager attached its path |
 
 ## The codelab

@@ -21,7 +21,7 @@ class OfflineDemo(unittest.TestCase):
         self.assertIn("Act 1 - Faulty resource manager", text)
         self.assertIn("WARN QX004", text)
         self.assertIn("Act 2 - Corrected resource manager", text)
-        self.assertIn("Act 3 - Official documentation example", text)
+        self.assertIn("Act 3 - Control example", text)
         self.assertEqual(text.count("Actionable findings: 0"), 2)
         self.assertIn("Act 4 - REPLAY", text)
         self.assertIn("No archived target serial logs are available.", text)

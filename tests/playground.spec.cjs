@@ -82,7 +82,7 @@ async function run() {
 
     const examples = [
       ["Faulty handler", "tests/fixtures/qnx80_resmgr_qx004_no_gate.c"],
-      ["Official example", "examples/qnx80_resmgr_official_example.c"],
+      ["Control example", "examples/qnx80_resmgr_official_example.c"],
       ["Case to fix", "examples/qnx80_resmgr_relative_path.c"]
     ];
     for (const [label, file] of examples) {

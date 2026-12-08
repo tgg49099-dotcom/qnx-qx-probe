@@ -2,8 +2,8 @@
 """Robustness of QX-PROBE on correct code written in ordinary C styles.
 
 The golden rule of the linter is zero false positives.  Each fixture of
-tests/fixtures/robustness/ is the official QNX 8.0 iofunc_func_init()
-example (examples/qnx80_resmgr_official_example.c) with ONE realistic
+tests/fixtures/robustness/ is an analyzer test input derived from one
+control resource manager, with ONE realistic
 change.  Before this suite, three of these CORRECT files produced a false
 ERROR QX004, and two REAL bugs were missed:
 

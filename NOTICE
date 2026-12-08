@@ -27,11 +27,42 @@ examples/sys/eventfd.h
   content of the original repository.
 
 ----------------------------------------------------------------------
+QNX documentation
+----------------------------------------------------------------------
+
+  The BlackBerry QNX SDP 8.0 documentation is not distributed with this
+  project and is not covered by its licence.  It remains the property of
+  BlackBerry Limited.
+
+  examples/qnx80_resmgr_official_example.c was rewritten from scratch for
+  QX-PROBE in December 2026 and contains no code copied from that
+  documentation.  It follows a pattern the documentation describes (fill
+  the dispatch tables with the POSIX defaults, then replace one handler).
+  Its file name is kept so that existing links keep working.
+
+  The 20 files of tests/fixtures/robustness/ are test inputs for the
+  analyzer, not programs meant to be compiled.  On purpose, they reuse
+  the three identifiers (my_connect_functions, my_io_functions,
+  my_io_read) of the snippet shown on the iofunc_func_init() page of the
+  QNX SDP 8.0 documentation (BlackBerry), and 16 of them also keep its
+  ".io_read" member spelling.  The header of each of these files quotes
+  that snippet with the address of the page.
+
+  RULES.md, the documents under docs/ and the tests also quote short
+  passages of that documentation (for example
+  "my_io_functions.io_read = my_io_read;") and name the pages they come
+  from, to explain what the checker tests.
+
+  QNX is a trademark of BlackBerry Limited.  QX-PROBE is not affiliated
+  with or endorsed by BlackBerry.
+
+----------------------------------------------------------------------
 QX-PROBE code
 ----------------------------------------------------------------------
 
   qx_probe.py, examples/qnx80_resmgr_*.c, tests/, scripts/, RULES.md,
-  README.md, NOTICE: written for this project, under Apache-2.0.
+  README.md, NOTICE: written for this project, under Apache-2.0, except
+  the short quotations of the QNX documentation described above.
 
 ----------------------------------------------------------------------
 AI assistance
