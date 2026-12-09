@@ -28,9 +28,9 @@ SDK license, QEMU, and Python 3:
 ```sh
 sha256sum --check bench/ai/PROMPTS.sha256
 sha256sum --check bench/ai/drafts/codex/SOURCES.sha256
-bench/ai/judge.sh --out /work/tmp/ai-bench-first --jobs 3
-python3 bench/ai/feedback.py /work/tmp/ai-bench-first/RESULTS.json --ai codex
-bench/ai/judge.sh --out /work/tmp/ai-bench-arbitrated --jobs 3 --revision
+bench/ai/judge.sh --out build/tmp/ai-bench-first --jobs 3
+python3 bench/ai/feedback.py build/tmp/ai-bench-first/RESULTS.json --ai codex
+bench/ai/judge.sh --out build/tmp/ai-bench-arbitrated --jobs 3 --revision
 ```
 
 Choose fresh output directories for each judge run. The feedback command creates
@@ -101,6 +101,6 @@ draft are dependent. The repair comparison measures the combined workflow
 with MCP, native diagnostics, and source inspection.
 
 The frozen threshold permits a cohort-specific AI sentence at 55.0% observed
-failure. The 24-prompt, three-AI comparison described in the plan remains open.
+failure. Only the Codex cohort was collected and judged; no other assistant was run on these prompts, so this page compares nothing across assistants.
 
 > On QNX SDP 8.0 x86-64, 11 of the 20 first drafts returned by Codex failed the native build or serial smoke test. Four of the 24 prompts yielded no draft.
