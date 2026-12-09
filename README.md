@@ -4,7 +4,7 @@
 
 QX-PROBE is a host-side linter for QNX 8.0 resource managers. It [flagged a missing access check](docs/BENCHMARK.md#4-the-measurement) in QNX's own `rpi-thermal` sample; QNX [merged the fix](https://gitlab.com/qnx/projects/rpi-thermal/-/merge_requests/2) on 3 December 2026, and the `qnx-ports` package [now builds from that commit](https://github.com/qnx-ports/aports/pull/916).
 
-**Why it is hard:** the mistake compiles, links and boots. In our witness, on QNX 8.0.0 under QEMU, a manager without the check [served a read on a descriptor opened write-only](proofs/receipts/2897ddd463587130608456709bd865d1c92b4ea46c9062f1028a6382ff351938/9da5e6834c14c3dadf9d646736dec95f20d1b99d96e5c7c413e9e44a99b6a8f9/0000-QX004.json); with the check, [QNX returns -1, errno 9](proofs/corrected-control/corrected-serial.log).
+**Why it is hard:** the mistake compiles, links and boots. In our witness, on QNX 8.0.0 under QEMU, a manager without the check [served a read on a descriptor opened write-only](proofs/receipts/2897ddd463587130608456709bd865d1c92b4ea46c9062f1028a6382ff351938/9da5e6834c14c3dadf9d646736dec95f20d1b99d96e5c7c413e9e44a99b6a8f9/0000-QX004.json); with the check, [QNX returns -1, errno 9](proofs/receipts/34add9e386cfca3524cae0a321723a7abb604cddeeece91ac690a88f8b446164/43893cf694d0d2be9f73c466ea21fed855e0e2fbcabefb88382ecc12f7831580/serial.log).
 
 ![QX-PROBE prints WARN QX004 for rpi_thermal.c line 465. With the check, a QNX 8.0.0 guest under QEMU refuses a read on a write-only descriptor. Fix merged by QNX on 3 Dec 2026.](docs/hero.svg)
 
@@ -23,7 +23,7 @@ python3 -B -m unittest discover -s tests
 
 On Windows, run `python scripts/judge-replay.py` in place of `./demo.sh`: it is the script that `demo.sh` starts.
 
-`./demo.sh` replays archived evidence with [one script](scripts/judge-replay.py) and exits 0. These lines are copied from a real run (`[...]` marks lines left out):
+`./demo.sh` replays archived evidence with [one script](scripts/judge-replay.py) and exits 0. These lines are copied from a real run (`[...]` marks lines left out). The archived benchmark line says ERROR; today's analyzer says WARN, as in the image above:
 
 ```text
 QX-PROBE offline replay (archived QNX 8.0 evidence; no SDK, no network)
@@ -35,6 +35,7 @@ QX-PROBE offline replay (archived QNX 8.0 evidence; no SDK, no network)
    Without the check, the QNX 8.0.0 target served a read on a write-only descriptor (value=1, errno=0).
 [...]
 2 receipts verified, 0 tampered
+[...]
 ```
 
 The test command ends with `OK`. [EVIDENCE.md](EVIDENCE.md) traces each figure of the replay to its file and its command.
@@ -44,11 +45,11 @@ The test command ends with `OK`. [EVIDENCE.md](EVIDENCE.md) traces each figure o
 | Official criterion | Evidence in this repository |
 |---|---|
 | Technological Implementation | [`proofs/`](proofs/): raw serial logs of QNX 8.0.0 guests · [witness fault matrix](docs/WITNESS-MATRIX.md) · [`tests/`](tests/) |
-| Design | browser playground (link above, page in [`docs/index.html`](docs/index.html)) · [pull-request action](action.yml) with [SARIF output](docs/CI.md) · [MCP server](docs/MCP.md) · [codelab](docs/CODELAB.md) |
+| Design | browser playground ([`docs/index.html`](docs/index.html)) · [pull-request action](action.yml) with [SARIF output](docs/CI.md) · [MCP server](docs/MCP.md) · [codelab](docs/CODELAB.md) |
 | Potential Impact | [the fix merged by QNX](https://gitlab.com/qnx/projects/rpi-thermal/-/merge_requests/2) · [the package update](https://github.com/qnx-ports/aports/pull/916) · [benchmark on public QNX code](docs/BENCHMARK.md) |
 | Innovation & AI Creativity | [AI drafts judged on the target](docs/AI-BENCH.md) · [why they failed](docs/AI-TRAPS.md) · [recorded agent session](docs/mcp-session/README.md) · [MCP tools](docs/MCP.md) · [AI-assisted rule review](docs/AI-ASSISTED-RULES.md) |
-| Bonus: QNX-specific Technologies | [Where QNX is in this repository](#where-qnx-is-in-this-repository) |
-| Bonus: Codelab / Tutorial | [docs/CODELAB.md](docs/CODELAB.md) |
+| Bonus: Best use of QNX-specific Technologies | [Where QNX is in this repository](#where-qnx-is-in-this-repository) |
+| Bonus: Best Codelab / Tutorial | [docs/CODELAB.md](docs/CODELAB.md) |
 
 ## For AI agents (MCP)
 
@@ -103,7 +104,7 @@ Run it on your sources with `python3 qx_probe.py src/*.c`. An ERROR gives exit 1
 
 - **Recall on real drivers is unknown.** One rule of 12 (QX004) has an on-target check, and over the whole matrix the preset threshold was not met ([EVIDENCE.md](EVIDENCE.md)).
 - **QEMU x86-64 only, no physical board.** The corrected read comes from our control handler; the Raspberry Pi driver itself was outside that run ([proofs/corrected-control/](proofs/corrected-control/README.md)).
-- **One defect the tool did not see.** QX-PROBE reports 0 findings on a QNX GPIO client library whose second setup and cleanup cycle fails in one process. The defect was found by source review, then measured under QEMU ([proofs/gpio-reuse/](proofs/gpio-reuse/README.md)).
+- **One defect the tool did not see.** Two archived revisions of QX-PROBE report 0 findings on a QNX GPIO client library whose second setup and cleanup cycle fails in one process; the failure was measured under QEMU ([proofs/gpio-reuse/](proofs/gpio-reuse/README.md)).
 - **False positives.** An earlier version raised 9 false positives in 5 files of the 17-file benchmark; each fix has a test ([docs/BENCHMARK.md](docs/BENCHMARK.md#6-the-false-positives-the-benchmark-found-and-the-fixes)).
 - **The benchmark replays only in part.** On 8 December 2026 one third-party repository was no longer public: 14 of 17 files can still be fetched, and the script then prints `VERDICT: NOT CHECKED` ([docs/BENCHMARK.md](docs/BENCHMARK.md#3-the-method)). The run of 14 November 2026 is [archived](tests/fixtures/benchmark/benchmark-output-20261114.txt).
 
@@ -118,7 +119,7 @@ python3 -B -m unittest discover -s tests   # the suite CI runs
 bash scripts/run_tests.sh                  # the examples, then the test files one by one
 ```
 
-[CI](.github/workflows/ci.yml) runs the suite on Linux, macOS and Windows with Python 3.10 and 3.12.
+[CI](.github/workflows/ci.yml) is configured to run the suite on Linux, macOS and Windows with Python 3.10 and 3.12.
 
 ## What is in the repository
 
