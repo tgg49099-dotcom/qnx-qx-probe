@@ -12,7 +12,7 @@ QX-PROBE is a host-side linter for QNX 8.0 resource managers. It [flagged a miss
 
 ## Try it in one minute (no SDK)
 
-You need Git, Bash and Python 3.10 or newer ([CI](.github/workflows/ci.yml) runs 3.10 and 3.12). Nothing else to install.
+You need Git, Bash and Python 3.10 or newer ([CI](.github/workflows/ci.yml) is configured for 3.10 and 3.12). Nothing else to install.
 
 ```sh
 git clone https://github.com/tgg49099-dotcom/qnx-qx-probe.git
@@ -45,7 +45,7 @@ The test command ends with `OK`. [EVIDENCE.md](EVIDENCE.md) traces each figure o
 | Official criterion | Evidence in this repository |
 |---|---|
 | Technological Implementation | [`proofs/`](proofs/): raw serial logs of QNX 8.0.0 guests · [witness fault matrix](docs/WITNESS-MATRIX.md) · [`tests/`](tests/) |
-| Design | browser playground ([`docs/index.html`](docs/index.html)) · [pull-request action](action.yml) with [SARIF output](docs/CI.md) · [MCP server](docs/MCP.md) · [codelab](docs/CODELAB.md) |
+| Design | playground page (open [`docs/index.html`](docs/index.html) in a browser) · [pull-request action](action.yml) with [SARIF output](docs/CI.md) · [MCP server](docs/MCP.md) · [codelab](docs/CODELAB.md) |
 | Potential Impact | [the fix merged by QNX](https://gitlab.com/qnx/projects/rpi-thermal/-/merge_requests/2) · [the package update](https://github.com/qnx-ports/aports/pull/916) · [benchmark on public QNX code](docs/BENCHMARK.md) |
 | Innovation & AI Creativity | [AI drafts judged on the target](docs/AI-BENCH.md) · [why they failed](docs/AI-TRAPS.md) · [recorded agent session](docs/mcp-session/README.md) · [MCP tools](docs/MCP.md) · [AI-assisted rule review](docs/AI-ASSISTED-RULES.md) |
 | Bonus: Best use of QNX-specific Technologies | [Where QNX is in this repository](#where-qnx-is-in-this-repository) |
