@@ -1,4 +1,9 @@
-"""Capture la console brute et extrait les quatre blocs sans les modifier."""
+"""Capture the raw QEMU console and extract the four blocks without changing them.
+
+The guest prints French markers kept byte-identical to the archived logs:
+"fin" = end, "retour" = exit code, "essai" = test; the variant names are
+explained in rejouer.sh.
+"""
 import os
 from pathlib import Path
 import re
@@ -8,29 +13,29 @@ import sys
 import time
 
 destination = Path(sys.argv[1])
-commande = sys.argv[2:]
-nom_variantes = ("avant", "mutex-seul", "fd-seul", "apres")
-fin = b"=== fin essai GPIO ==="
-sortie = bytearray()
+command = sys.argv[2:]
+variant_names = ("avant", "mutex-seul", "fd-seul", "apres")
+end_marker = b"=== fin essai GPIO ==="
+output = bytearray()
 
-with (destination / "qemu.brut.log").open("wb") as journal:
+with (destination / "qemu.brut.log").open("wb") as log:
     with subprocess.Popen(
-        commande, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
-    ) as qemu, selectors.DefaultSelector() as selecteur:
-        selecteur.register(qemu.stdout, selectors.EVENT_READ)
-        echeance = time.monotonic() + 240
+    ) as qemu, selectors.DefaultSelector() as selector:
+        selector.register(qemu.stdout, selectors.EVENT_READ)
+        deadline = time.monotonic() + 240
         try:
-            while fin not in sortie:
-                reste = echeance - time.monotonic()
-                if reste <= 0 or not selecteur.select(reste):
-                    sys.exit("Délai QEMU dépassé avant la fin du test")
-                bloc = os.read(qemu.stdout.fileno(), 65536)
-                if not bloc:
-                    sys.exit(f"QEMU arrêté avant la fin du test (code {qemu.wait()})")
-                journal.write(bloc)
-                journal.flush()
-                sortie.extend(bloc)
+            while end_marker not in output:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not selector.select(remaining):
+                    sys.exit("QEMU timed out before the end of the test")
+                chunk = os.read(qemu.stdout.fileno(), 65536)
+                if not chunk:
+                    sys.exit(f"QEMU stopped before the end of the test (code {qemu.wait()})")
+                log.write(chunk)
+                log.flush()
+                output.extend(chunk)
         finally:
             if qemu.poll() is None:
                 qemu.terminate()
@@ -39,26 +44,26 @@ with (destination / "qemu.brut.log").open("wb") as journal:
                 except subprocess.TimeoutExpired:
                     qemu.kill()
 
-resultats = {}
-for nom in nom_variantes:
-    marque = nom.encode()
-    motif = rb"(?m)^=== " + marque + rb" ===\r?\n.*?^=== fin " + marque + rb" ===\r?\n"
-    bloc = re.search(motif, sortie, re.DOTALL)
-    if bloc is None:
-        sys.exit(f"Bloc absent dans la console QEMU : {nom}")
-    brut = bloc.group()
-    (destination / f"{nom}.brut.log").write_bytes(brut)
-    codes = re.findall(rb"(?m)^cycle (\d+) setup=(-?\d+) cleanup=(-?\d+)\r?$", brut)
-    retour = re.findall(rb"(?m)^retour=(\d+)\r?$", brut)
-    resultats[nom] = (codes, retour)
+results = {}
+for name in variant_names:
+    marker = name.encode()
+    pattern = rb"(?m)^=== " + marker + rb" ===\r?\n.*?^=== fin " + marker + rb" ===\r?\n"
+    block = re.search(pattern, output, re.DOTALL)
+    if block is None:
+        sys.exit(f"Block missing from the QEMU console: {name}")
+    raw = block.group()
+    (destination / f"{name}.brut.log").write_bytes(raw)
+    codes = re.findall(rb"(?m)^cycle (\d+) setup=(-?\d+) cleanup=(-?\d+)\r?$", raw)
+    exit_code = re.findall(rb"(?m)^retour=(\d+)\r?$", raw)
+    results[name] = (codes, exit_code)
 
-echec_attendu = ([(b"1", b"0", b"0"), (b"2", b"-2", b"-5")], [b"1"])
-succes_attendu = ([(b"1", b"0", b"0"), (b"2", b"0", b"0")], [b"0"])
-attendus = {
-    "avant": echec_attendu,
-    "mutex-seul": echec_attendu,
-    "fd-seul": succes_attendu,
-    "apres": succes_attendu,
+expected_failure = ([(b"1", b"0", b"0"), (b"2", b"-2", b"-5")], [b"1"])
+expected_success = ([(b"1", b"0", b"0"), (b"2", b"0", b"0")], [b"0"])
+expected = {
+    "avant": expected_failure,
+    "mutex-seul": expected_failure,
+    "fd-seul": expected_success,
+    "apres": expected_success,
 }
-if resultats != attendus:
-    sys.exit(f"Résultats différents des valeurs attendues : {resultats}")
+if results != expected:
+    sys.exit(f"Results differ from the expected values: {results}")

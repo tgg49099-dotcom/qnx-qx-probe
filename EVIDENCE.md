@@ -12,6 +12,8 @@ Run the commands at the root of the clone, with Python 3.10 or newer. The QNX ob
 | CLI examples | The control example has no finding. The relative-path example has 1 WARN QX005 and exit code 0. | `python3 qx_probe.py examples/qnx80_resmgr_official_example.c; python3 qx_probe.py examples/qnx80_resmgr_relative_path.c; echo $?` | [Examples](examples/), current revision |
 | Read on the corrected control | `O_RDONLY` read of 5 bytes, then `O_WRONLY` read returns −1 with errno 9 | `grep -a '^O_[RW][DR]ONLY' proofs/corrected-control/corrected-serial.log` | [Raw console](proofs/corrected-control/corrected-serial.log), `d5527c2` |
 
+The target-matrix [results](bench/target_matrix/results.json) are archived as captured and keep a few French keys: `split: "cach&eacute;"` and the `cach&eacute;` block = held-out, `Tous contr&ocirc;les` = all checks (whole matrix), `signale tout` = flags everything (always-positive baseline), `ne signale rien` = flags nothing (always-negative baseline).
+
 See also:
 
 - [Witness matrix](docs/WITNESS-MATRIX.md): the on-target witness checks, one by one, replayable offline.

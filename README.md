@@ -76,7 +76,7 @@ The test command ends with `OK`. [EVIDENCE.md](EVIDENCE.md) traces each figure o
 | `iofunc_read_verify()` | [`witness/receipt-fixtures/reference.c:41`](witness/receipt-fixtures/reference.c#L41); rule QX004 at [`qx_probe.py:932`](qx_probe.py#L932) | `"id":"read-access","verdict":"PASS"` with `"value":-1,"errno":9` in [the same serial log](proofs/receipts/34add9e386cfca3524cae0a321723a7abb604cddeeece91ac690a88f8b446164/43893cf694d0d2be9f73c466ea21fed855e0e2fbcabefb88382ecc12f7831580/serial.log) |
 | `InterruptAttach()` against `InterruptAttachThread()` | [`examples/qnx80_interrupt_witness.c:37`](examples/qnx80_interrupt_witness.c#L37), [`:42`](examples/qnx80_interrupt_witness.c#L42) | `InterruptAttach irq=7 ret=-1 errno=22`, then `InterruptAttachThread irq=7 ret=1 errno=0`, in the [interrupt log](proofs/target-2026-12/2026-12-01T083932Z-x86_64-serial.log) |
 | Minimal boot image built with `mkifs` | [`demo.sh:63`](demo.sh#L63), [`scripts/codelab-qemu.sh:62`](scripts/codelab-qemu.sh#L62) | `QNX localhost 8.0.0` in the [codelab log](proofs/codelab/0-serial.log) |
-| `qcc -Vgcc_ntox86_64` and `mkqnximage` | [`demo.sh:40`](demo.sh#L40), [`proofs/gpio-reuse/rejouer.sh:39`](proofs/gpio-reuse/rejouer.sh#L39), [`:55`](proofs/gpio-reuse/rejouer.sh#L55) | `+ qcc -Vgcc_ntox86_64` and `+ mkqnximage --type=qemu --arch=x86_64 --build` in the [build log](proofs/gpio-reuse/rejeu-v3/compilation.brut.log) |
+| `qcc -Vgcc_ntox86_64` and `mkqnximage` | [`demo.sh:40`](demo.sh#L40), [`proofs/gpio-reuse/rejouer.sh:47`](proofs/gpio-reuse/rejouer.sh#L47), [`:63`](proofs/gpio-reuse/rejouer.sh#L63) | `+ qcc -Vgcc_ntox86_64` and `+ mkqnximage --type=qemu --arch=x86_64 --build` in the [build log](proofs/gpio-reuse/rejeu-v3/compilation.brut.log) |
 
 ## The rules
 

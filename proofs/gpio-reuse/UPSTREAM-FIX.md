@@ -2,7 +2,7 @@
 
 Scope: two setup/cleanup cycles in one process, and two changes to the library.
 
-File names in this folder are French: `avant` = before, `apres` = after, `mutex-seul` = mutex only, `brut` = raw, `code-retour` = exit code, `rejouer.sh` = replay script.
+File names in this folder are French: `avant` = before, `apres` = after, `mutex-seul` = mutex only, `brut` = raw, `code-retour` = exit code, `rejouer.sh` = replay script. The raw logs are archived as captured, in a container where these sources sat under `/work/preuve-gpio-qnx/`; their French words are translated in [README.md](README.md#replay).
 
 ## Build and scope
 
@@ -31,7 +31,7 @@ The script `cycles-qnx.sh` is started by the guest boot. `console.py` keeps the 
 
 ## QX-PROBE
 
-Run of `python3 qx_probe.py gpio-essai.c` with the Python file extracted from commit `ba726a8987a9b95e2dc55389de471be0a3d8156d`. Exit code recorded in `qx-probe.code-retour`, raw output in `qx-probe.brut.log`.
+Run of `python3 qx_probe.py gpio-essai.c` (`gpio-essai.c` = the GPIO test server) with the Python file extracted from commit `ba726a8987a9b95e2dc55389de471be0a3d8156d`. Exit code recorded in `qx-probe.code-retour`, raw output in `qx-probe.brut.log`.
 
 ```text
 

@@ -30,7 +30,7 @@ Both revisions of QX-PROBE scanned the unmodified upstream `rpi_gpio.c`.
 
 ## Replay
 
-The file names are French: `rejouer.sh` is the replay script and `rejeu-v3/` holds the third replay (`avant` = before, `apres` = after, `seul` = only, `brut` = raw).
+The file names are French: `rejouer.sh` is the replay script and `rejeu-v3/` holds the third replay (`avant` = before, `apres` = after, `seul` = only, `fd-seul` = descriptor reset only, `brut` = raw, `code-retour` = exit code). The sources keep French names too: `gpio-essai.c` = GPIO test server, `deux-cycles.c` = two-cycle client, `preparer.py` = prepares the four variants, `cycles-qnx.sh` = guest script. The raw logs are archived as captured and are not rewritten. Their French words: `gestionnaire: pr&ecirc;t` = manager: ready, `gestionnaire` = manager, `retour` = exit code, `fin` = end, `essai` = test. The `*.brut.log` files were captured in a container where this folder's sources sat under `/work/preuve-gpio-qnx/` (`preuve` = proof); the `/tmp/preuve-gpio-qnx.*` paths are the temporary build folder.
 
 With QNX SDP 8.0 and QEMU installed, run `./rejouer.sh /path/to/output` from this directory. The script uses the Git objects for the two QX-PROBE revisions, builds the four variants with `qcc -Vgcc_ntox86_64`, builds the guest image with `mkqnximage`, and boots it with networking disabled. Set `GPIO_AMONT` to an existing upstream clone for an offline replay. Set `QNX_ENV` if the SDP environment script is outside `/opt/qnx800`.
 

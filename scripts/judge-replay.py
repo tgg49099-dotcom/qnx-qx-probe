@@ -21,8 +21,9 @@ MERGE = "https://gitlab.com/qnx/projects/rpi-thermal/-/merge_requests/2"
 FAULTY = "tests/fixtures/qnx80_resmgr_qx004_no_gate.c"
 CONTROL = "examples/qnx80_resmgr_official_example.c"
 WIDTH = 110
-# The archived matrix keeps its original French keys.
-HELD_OUT, ALL_CHECKS = "caché", "Tous contrôles"
+# The archived matrix keeps its original French keys ("held-out" split and
+# "all checks" scope).  They are only looked up, never printed.
+HELD_OUT, ALL_CHECKS = "cach\u00e9", "Tous contr\u00f4les"
 
 
 def say(text=""):

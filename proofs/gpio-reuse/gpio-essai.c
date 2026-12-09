@@ -1,3 +1,9 @@
+/* Reduced GPIO resource manager for the descriptor-reuse test.
+ * French names: gpio-essai = GPIO test, configurer = configure,
+ * requete = request, attributs = attributes, contexte = context,
+ * gestionnaire = manager.  The console lines stay French so that a replay
+ * prints the same bytes as the archived logs ("pr\303\252t" is UTF-8
+ * for "ready" with an accent). */
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -50,7 +56,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    puts("gestionnaire: prêt /dev/gpio/msg");
+    puts("gestionnaire: pr\303\252t /dev/gpio/msg");
     while ((contexte = dispatch_block(contexte)) != NULL)
         dispatch_handler(contexte);
 

@@ -1,3 +1,4 @@
+/* Two-cycle GPIO client (deux-cycles = two cycles; resultat = result). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
