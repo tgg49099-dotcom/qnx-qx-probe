@@ -1,0 +1,24 @@
+date: 2026-12-09T13:10:13Z
+$ qcc -Vgcc_ntox86_64 -Werror -o qxprobe-official examples/qnx80_resmgr_official_example.c
+exit code: 0
+$ sha256sum examples/qnx80_resmgr_official_example.c
+476410b84c716ae0e2ecb4c4fbde855d94f0a4a8fc450000064f7382798e66f8  examples/qnx80_resmgr_official_example.c
+$ sha256sum qxprobe-official
+ad57e199fe7b4d123ac5b57dc8266b9e4537702aa2faa4927eafa74e197dec11  qxprobe-official
+$ python3 -I -B scripts/check_qnx_elf.py --arch x86_64 qxprobe-official
+QNX 8.0 BINARY      /work/tmp/v2-01/bin-x86/qxprobe-official : ELF64 x86_64 ET_DYN, interpreter /usr/lib/ldqnx-64.so.2
+ELF CHECK: 1/1 file(s) are QNX 8.0 x86_64 executables
+exit code: 0
+
+# Rebuild after the header comment of the example was updated to record this build (comment-only change).
+date: 2026-12-09T13:20:59Z
+$ qcc -Vgcc_ntox86_64 -Werror -o qxprobe-official examples/qnx80_resmgr_official_example.c
+exit code: 0
+$ sha256sum examples/qnx80_resmgr_official_example.c
+84e80bf861fa867fe46c898a3b752e1b4361f27dc39afe9b54edcfca273f5191  examples/qnx80_resmgr_official_example.c
+$ sha256sum qxprobe-official
+ad57e199fe7b4d123ac5b57dc8266b9e4537702aa2faa4927eafa74e197dec11  qxprobe-official
+$ python3 -I -B scripts/check_qnx_elf.py --arch x86_64 qxprobe-official
+QNX 8.0 BINARY      /work/tmp/v2-01/bin-x86/qxprobe-official-2 : ELF64 x86_64 ET_DYN, interpreter /usr/lib/ldqnx-64.so.2
+ELF CHECK: 1/1 file(s) are QNX 8.0 x86_64 executables
+exit code: 0

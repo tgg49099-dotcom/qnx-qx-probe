@@ -1,0 +1,11 @@
+QX-PROBE - QNX 8.0 proof
+date            : 2026-12-09T13:12:24Z
+qcc             : /opt/qnx800/host/linux/x86_64/usr/bin/qcc
+sdp             : /opt/qnx800/host/linux/x86_64
+target          : aarch64
+qcc variant     : gcc_ntoaarch64le
+build exit code : 0
+linter exit code: 0
+ELF check code  : 0
+target run code : 3 (0 ran on QNX 8.0, 1 failed, 3 not measured)
+files           : proofs/build-2026-12/aarch64-20261209T131220Z

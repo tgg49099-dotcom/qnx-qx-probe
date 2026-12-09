@@ -1,0 +1,8 @@
+date: 2026-12-09T13:16:36Z
+$ qcc -Vgcc_ntox86_64 -c -o dispatch-first.o dispatch-first.c
+dispatch-first.c: In function 'trap_offset':
+dispatch-first.c:8:15: warning: dereferencing 'void *' pointer
+    8 |     return ocb->offset;
+      |               ^~
+dispatch-first.c:8:15: error: request for member 'offset' in something not a structure or union
+exit code: 1

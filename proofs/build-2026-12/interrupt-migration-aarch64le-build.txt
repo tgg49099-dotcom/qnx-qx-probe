@@ -1,0 +1,31 @@
+date: 2026-12-09T13:12:24Z
+$ qcc -Vgcc_ntoaarch64le -Werror -o qxprobe-interrupt-migration examples/qnx80_interrupt_migration.c
+/opt/qnx800/host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-ld: /opt/qnx800/target/qnx/aarch64le/lib/crt1.o: in function `_start':
+/builds/workspace/qnxos_be-800/code/lib/c/startup/aarch64/crt1.S:80:(.text+0x88): undefined reference to `main'
+exit code: 1
+$ sha256sum examples/qnx80_interrupt_migration.c
+09718ec70f8bcfd93b811b35e95b9d8d31b860444a6153585069967822c70f6f  examples/qnx80_interrupt_migration.c
+$ sha256sum qxprobe-interrupt-migration
+sha256sum: qxprobe-interrupt-migration: No such file or directory
+$ python3 -I -B scripts/check_qnx_elf.py --arch aarch64 qxprobe-interrupt-migration
+NOT A QNX 8.0 BINARY /work/tmp/v2-01/bin-a64/qxprobe-interrupt-migration : cannot be read (No such file or directory)
+ELF CHECK: 0/1 file(s) are QNX 8.0 aarch64 executables
+exit code: 1
+
+# examples/qnx80_interrupt_migration.c has no main(): it is a migration fragment (see its header),
+# so the link above fails by design.  It is compiled to an object file below (-c).
+date: 2026-12-09T13:16:35Z
+$ qcc -Vgcc_ntoaarch64le -Werror -c -o qnx80_interrupt_migration.o examples/qnx80_interrupt_migration.c
+exit code: 0
+$ sha256sum qnx80_interrupt_migration.o
+9a1b74fef87a71ed4464fffec0cc004ffc21891c2823f6624ba9ddb8c84bbb5a  qnx80_interrupt_migration.o
+$ ntoaarch64-readelf -h qnx80_interrupt_migration.o (selected lines)
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  OS/ABI:                            UNIX - System V
+  Type:                              REL (Relocatable file)
+  Machine:                           AArch64
+$ python3 -I -B scripts/check_qnx_elf.py --arch aarch64 qnx80_interrupt_migration.o
+NOT A QNX 8.0 BINARY /work/tmp/v2-01/bin-a64/qnx80_interrupt_migration.o : is not an executable (e_type 1)
+ELF CHECK: 0/1 file(s) are QNX 8.0 aarch64 executables
+exit code: 1

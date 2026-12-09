@@ -1,0 +1,3 @@
+date: 2026-12-09T13:16:36Z
+$ qcc -Vgcc_ntox86_64 -c -o iofunc-first.o iofunc-first.c
+exit code: 0

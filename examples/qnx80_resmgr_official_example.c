@@ -38,7 +38,8 @@
  * What the checker reports on this file: nothing actionable (0 ERROR,
  * 0 WARN).  This version uses the same QNX calls as the earlier file, which
  * built with qcc -Vgcc_ntox86_64 -Werror on 24 November 2026; this exact
- * version has not been rebuilt with qcc.
+ * version was rebuilt with qcc -Vgcc_ntox86_64 -Werror on 9 December 2026
+ * (logs in proofs/build-2026-12/).
  *
  * QNX SDP 8.0 reference pages (BlackBerry; not part of this repository):
  *   iofunc_func_init()   https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_func_init.html

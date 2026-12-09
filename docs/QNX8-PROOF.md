@@ -28,7 +28,7 @@ The evidence below covers the host checks, the SDK build and the dated QNX targe
   **attached its path** in the QNX pathname space (`/dev/qxprobe-demo`,
   `/var/run/qxprobe-status`, `/dev/qxprobe-official`).
 
-The control example was rewritten in December 2026; the build and target runs of 24–25 November were made on the earlier version.
+The control example was rewritten in December 2026; the build and target runs of 24–25 November were made on the earlier version. On 9 December 2026 the rewritten example was built again with `qcc -Vgcc_ntox86_64 -Werror` (exit code 0, ELF header read: a QNX 8.0 x86_64 executable; `proofs/build-2026-12/control-example-x86_64-build.txt`, `proofs/build-2026-12/qnx8-proof-x86_64-console.txt`), and it was run on a QNX 8.0 x86_64 image under QEMU without network: `/dev/qxprobe-official` appeared and a one-byte read returned `1` (`proofs/build-2026-12/control-example-x86_64-serial.log`). The same day the three examples were compiled for aarch64le with `qcc -Vgcc_ntoaarch64le` (`proofs/build-2026-12/qnx8-proof-aarch64-console.txt`); they were not run on an aarch64 target.
 
 Reproduce the host checks with `bash scripts/run_tests.sh`. With SDP 8.0
 installed, reproduce the build and ELF checks with `bash scripts/qnx8-proof.sh`.

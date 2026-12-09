@@ -1,0 +1,27 @@
+# step 0 - tools (container, SDP environment loaded from /opt/qnx800/qnxsdp-env.sh)
+date: 2026-12-09T13:10:08Z
+$ command -v qcc mkifs mkqnximage qemu-system-x86_64 qemu-system-aarch64
+/opt/qnx800/host/linux/x86_64/usr/bin/qcc
+/opt/qnx800/host/linux/x86_64/usr/bin/mkifs
+/opt/qnx800/host/common/bin/mkqnximage
+/usr/bin/qemu-system-x86_64
+/usr/bin/qemu-system-aarch64
+$ qcc -V
+cc: targets available in /opt/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntox86_64	(default)
+$ ntox86_64-gcc --version
+ntox86_64-gcc (QNX8.0.0-ra7e8d3cd2255b7b0fd7ed75b5fd7082edd813c9d-1008) 12.2.0
+$ ntoaarch64-gcc --version
+ntoaarch64-gcc (QNX8.0.0-ra7e8d3cd2255b7b0fd7ed75b5fd7082edd813c9d-1008) 12.2.0
+$ qemu-system-x86_64 --version
+QEMU emulator version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)
+$ qemu-system-aarch64 --version
+QEMU emulator version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)
+$ command -v mkifs
+/opt/qnx800/host/linux/x86_64/usr/bin/mkifs
+# (mkifs has no version option: run without arguments it writes an image to stdout; that output was removed from this log)

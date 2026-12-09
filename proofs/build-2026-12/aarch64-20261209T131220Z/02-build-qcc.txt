@@ -1,0 +1,19 @@
+qcc: /opt/qnx800/host/linux/x86_64/usr/bin/qcc
+cc: targets available in /opt/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntox86_64	(default)
+
+--- examples/qnx80_resmgr_minimal.c -> build/aarch64/qxprobe-demo ---
+OK: build/aarch64/qxprobe-demo (14256 bytes)
+
+--- examples/qnx80_resmgr_readonly.c -> build/aarch64/qxprobe-status ---
+OK: build/aarch64/qxprobe-status (14184 bytes)
+
+--- examples/qnx80_resmgr_official_example.c -> build/aarch64/qxprobe-official ---
+OK: build/aarch64/qxprobe-official (14264 bytes)
+
+BUILD OK for target aarch64 (qcc -Vgcc_ntoaarch64le)

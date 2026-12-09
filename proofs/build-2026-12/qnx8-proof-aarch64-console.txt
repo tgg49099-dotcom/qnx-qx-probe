@@ -1,0 +1,68 @@
+$ bash scripts/qnx8-proof.sh --target aarch64 --out proofs/build-2026-12
+======================================================================
+QX-PROBE - the QNX 8.0 proof
+======================================================================
+date       : 2026-12-09T13:12:20Z
+repository : /work/tmp/v2-01/repo
+target     : aarch64 (qcc variant gcc_ntoaarch64le)
+
+qcc        : /opt/qnx800/host/linux/x86_64/usr/bin/qcc
+sdp        : /opt/qnx800/host/linux/x86_64
+
+---- 1/6  the qcc variants installed ----
+cc: targets available in /opt/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntox86_64	(default)
+
+---- 2/6  the compilation of the three C examples ----
+qcc: /opt/qnx800/host/linux/x86_64/usr/bin/qcc
+cc: targets available in /opt/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntox86_64	(default)
+
+--- examples/qnx80_resmgr_minimal.c -> build/aarch64/qxprobe-demo ---
+OK: build/aarch64/qxprobe-demo (14256 bytes)
+
+--- examples/qnx80_resmgr_readonly.c -> build/aarch64/qxprobe-status ---
+OK: build/aarch64/qxprobe-status (14184 bytes)
+
+--- examples/qnx80_resmgr_official_example.c -> build/aarch64/qxprobe-official ---
+OK: build/aarch64/qxprobe-official (14264 bytes)
+
+BUILD OK for target aarch64 (qcc -Vgcc_ntoaarch64le)
+exit code of the build: 0
+
+---- 3/6  QX-PROBE on the QNX 8.0 examples ----
+
+RESULT: 0 finding(s), 0 ERROR, 0 WARN, 0 INFO
+exit code of the linter: 0
+
+---- 4/6  the checksums of what was built ----
+# sha256 of the binaries built by qcc -Vgcc_ntoaarch64le
+66412a196936c2e6047563c85dde256810aa0d70ce0007ae95226b51a075db9e  /work/tmp/v2-01/repo/build/aarch64/qxprobe-demo
+52658564aec10082ca7cdebae04e77f36c73aab12fe1ad7cbde9b103582992dc  /work/tmp/v2-01/repo/build/aarch64/qxprobe-official
+b426bb5df6e8a9be10490d0314c448b5fe29432bda41f2cfc00cd64dcc0f26ae  /work/tmp/v2-01/repo/build/aarch64/qxprobe-status
+
+---- 5/6  are they QNX 8.0 executables? (ELF header read by python3) ----
+QNX 8.0 BINARY      /work/tmp/v2-01/repo/build/aarch64/qxprobe-demo : ELF64 AArch64 ET_DYN, interpreter /usr/lib/ldqnx-64.so.2
+QNX 8.0 BINARY      /work/tmp/v2-01/repo/build/aarch64/qxprobe-status : ELF64 AArch64 ET_DYN, interpreter /usr/lib/ldqnx-64.so.2
+QNX 8.0 BINARY      /work/tmp/v2-01/repo/build/aarch64/qxprobe-official : ELF64 AArch64 ET_DYN, interpreter /usr/lib/ldqnx-64.so.2
+ELF CHECK: 3/3 file(s) are QNX 8.0 aarch64 executables
+
+---- 6/6  QNX 8.0 target execution ----
+NOT MEASURED: this script checks the build and ELF headers.
+
+======================================================================
+VERDICT: THE EXAMPLES BUILD FOR QNX 8.0 (gcc_ntoaarch64le) AND THE LINTER RUNS ON THEM
+         the 3 binaries are QNX 8.0 aarch64 executables (ELF header checked)
+         the run on a QNX 8.0 target is NOT MEASURED (see 06-target-run.txt)
+         the real output is in proofs/build-2026-12/aarch64-20261209T131220Z
+exit code: 0

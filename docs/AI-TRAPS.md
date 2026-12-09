@@ -44,7 +44,7 @@ and that revision passed.
 Each draft does list `<sys/iofunc.h>` before its own `<sys/resmgr.h>` line.
 For the QNX note to apply, `<sys/dispatch.h>`, listed first, would have to
 bring in `<sys/resmgr.h>` already; we have not checked that in the SDK headers.
-The include-order explanation is consistent with the QNX note; it has not been confirmed by a separate build.
+The include-order explanation is consistent with the QNX note; it is confirmed by two ten-line builds (proofs/ai-traps/).
 
 **Access mode.** The benchmark reader opens the path with `O_RDONLY`
 ([`read-check.c` line 30](../bench/ai/read-check.c#L30)) and got "Read-only

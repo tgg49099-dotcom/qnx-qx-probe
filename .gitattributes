@@ -23,3 +23,4 @@ witness/*.c text eol=lf
 witness/*.h text eol=lf
 witness/capture-serial.py text eol=lf
 proofs/corrected-control/*-serial.log -text whitespace=cr-at-eol
+proofs/build-2026-12/*-serial.log -text whitespace=cr-at-eol

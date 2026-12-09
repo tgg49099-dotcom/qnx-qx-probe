@@ -1,0 +1,4 @@
+QNX 8.0 BINARY      /work/tmp/v2-01/repo/build/aarch64/qxprobe-demo : ELF64 AArch64 ET_DYN, interpreter /usr/lib/ldqnx-64.so.2
+QNX 8.0 BINARY      /work/tmp/v2-01/repo/build/aarch64/qxprobe-status : ELF64 AArch64 ET_DYN, interpreter /usr/lib/ldqnx-64.so.2
+QNX 8.0 BINARY      /work/tmp/v2-01/repo/build/aarch64/qxprobe-official : ELF64 AArch64 ET_DYN, interpreter /usr/lib/ldqnx-64.so.2
+ELF CHECK: 3/3 file(s) are QNX 8.0 aarch64 executables

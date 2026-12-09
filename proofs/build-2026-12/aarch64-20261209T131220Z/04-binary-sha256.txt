@@ -1,0 +1,4 @@
+# sha256 of the binaries built by qcc -Vgcc_ntoaarch64le
+66412a196936c2e6047563c85dde256810aa0d70ce0007ae95226b51a075db9e  /work/tmp/v2-01/repo/build/aarch64/qxprobe-demo
+52658564aec10082ca7cdebae04e77f36c73aab12fe1ad7cbde9b103582992dc  /work/tmp/v2-01/repo/build/aarch64/qxprobe-official
+b426bb5df6e8a9be10490d0314c448b5fe29432bda41f2cfc00cd64dcc0f26ae  /work/tmp/v2-01/repo/build/aarch64/qxprobe-status
