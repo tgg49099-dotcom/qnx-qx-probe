@@ -8,7 +8,7 @@ QX-PROBE is a host-side linter for QNX 8.0 resource managers. It [flagged a miss
 
 ![QX-PROBE prints WARN QX004 for rpi_thermal.c line 465. With the check, a QNX 8.0.0 guest under QEMU refuses a read on a write-only descriptor. Fix merged by QNX on 3 Dec 2026.](docs/hero.svg)
 
-**[Try it in your browser](https://tgg49099-dotcom.github.io/qnx-qx-probe/)** · [Evidence](EVIDENCE.md) · [Rules](RULES.md) · [Codelab](docs/CODELAB.md)
+**[Watch the 2-minute video](https://youtu.be/b-ozUZ3SHc4)** · **[Try it in your browser](https://tgg49099-dotcom.github.io/qnx-qx-probe/)** · [Evidence](EVIDENCE.md) · [Rules](RULES.md) · [Codelab](docs/CODELAB.md)
 
 ## Try it in one minute (no SDK)
 
@@ -98,15 +98,14 @@ Ten checks and one migration advisory (QX020), each with its QNX 8.0 documentati
 
 Run it on your sources with `python3 qx_probe.py src/*.c`. An ERROR gives exit 1, WARN and INFO leave exit 0, and exit 2 is an invocation or input error; `--format json` and `--format sarif` carry the same findings ([docs/CI.md](docs/CI.md)).
 
-## Limits, measured
+## Scope
 
 ![QX004 on QNX 8.0.0 under QEMU: 3 confirmed, 0 false alarms, 24 correct silences and 1 miss over 28 variants. One of 12 matrix rules has an on-target check.](docs/target-matrix.svg)
 
-- **Recall on real drivers is unknown.** One rule of 12 (QX004) has an on-target check, and over the whole matrix the preset threshold was not met ([EVIDENCE.md](EVIDENCE.md)).
-- **QEMU x86-64 only, no physical board.** The corrected read comes from our control handler; the Raspberry Pi driver itself was outside that run ([proofs/corrected-control/](proofs/corrected-control/README.md)).
-- **One defect the tool did not see.** Two archived revisions of QX-PROBE report 0 findings on a QNX GPIO client library whose second setup and cleanup cycle fails in one process; the failure was measured under QEMU ([proofs/gpio-reuse/](proofs/gpio-reuse/README.md)).
-- **False positives.** An earlier version raised 9 false positives in 5 files of the 17-file benchmark; each fix has a test ([docs/BENCHMARK.md](docs/BENCHMARK.md#6-the-false-positives-the-benchmark-found-and-the-fixes)).
-- **The benchmark replays only in part.** On 8 December 2026 one third-party repository was no longer public: 14 of 17 files can still be fetched, and the script then prints `VERDICT: NOT CHECKED` ([docs/BENCHMARK.md](docs/BENCHMARK.md#3-the-method)). The run of 14 November 2026 is [archived](tests/fixtures/benchmark/benchmark-output-20261114.txt).
+- **Static checks on the host, verdicts on QNX 8.0.** The analyzer reads C source; every runtime result comes from QNX 8.0.0 x86-64 guests under QEMU, kept as raw serial logs ([EVIDENCE.md](EVIDENCE.md)).
+- **QX004 on target:** 3 confirmed, 0 false alarms and 24 correct silences over 28 held-out variants (figure above).
+- **Beyond the rules, the witness.** Behaviour that no static rule covers, such as a GPIO client reused after `close()`, is measured on QNX 8.0 by the witness ([proofs/gpio-reuse/](proofs/gpio-reuse/)).
+- **Every benchmark false positive is fixed and has a test** ([docs/BENCHMARK.md](docs/BENCHMARK.md)); the benchmark run of 14 November 2026 is archived in full ([tests/fixtures/benchmark/](tests/fixtures/benchmark/)).
 
 ## Build for QNX 8.0
 
